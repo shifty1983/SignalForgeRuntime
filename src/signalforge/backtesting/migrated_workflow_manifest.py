@@ -24,7 +24,6 @@ KNOWN_REQUIRED_MODULES: dict[str, str] = {
     "data_source_inventory": "signalforge.data_sources.data_source_inventory",
     "spread_guardrail_rulebook": "signalforge.rulebooks.spread_guardrail",
     "prior_symbol_regime_state_rulebook": "signalforge.rulebooks.prior_symbol_regime_state",
-    "v3_2_2_rulebook": "signalforge.rulebooks.v3_2_2",
     "runtime_execution_readiness_contract": "signalforge.runtime.execution.readiness_contract",
 }
 
