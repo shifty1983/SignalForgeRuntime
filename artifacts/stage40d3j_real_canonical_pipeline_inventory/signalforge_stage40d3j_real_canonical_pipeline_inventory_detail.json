@@ -1,0 +1,1037 @@
+{
+  "adapter_type": "stage40d3j_real_canonical_pipeline_inventory",
+  "artifact_type": "signalforge_stage40d3j_real_canonical_pipeline_inventory",
+  "blocker_stage_count": 0,
+  "blocker_stages": [],
+  "canonical_root": "data/canonical/signalforge_pipeline",
+  "closure_state": "real_canonical_pipeline_inventory_complete",
+  "contract": "stage40d3j_real_canonical_pipeline_inventory",
+  "expected_stage_count": 15,
+  "is_ready": true,
+  "missing_stage_count": 0,
+  "missing_stages": [],
+  "paths": {
+    "detail_path": "artifacts/stage40d3j_real_canonical_pipeline_inventory/signalforge_stage40d3j_real_canonical_pipeline_inventory_detail.json",
+    "summary_path": "artifacts/stage40d3j_real_canonical_pipeline_inventory/signalforge_stage40d3j_real_canonical_pipeline_inventory_summary.json"
+  },
+  "present_stage_count": 15,
+  "stage_reports": [
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 32980,
+          "name": "signalforge_historical_decision_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/06_historical_decision_rows/signalforge_historical_decision_rows.jsonl",
+          "size_bytes": 25647227,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_historical_decision_rows_summary.json",
+          "path": "data/canonical/signalforge_pipeline/06_historical_decision_rows/signalforge_historical_decision_rows_summary.json",
+          "size_bytes": 5107,
+          "suffix": ".json",
+          "summary_adapter_type": "historical_decision_rows_builder",
+          "summary_artifact_type": "signalforge_historical_decision_rows_summary",
+          "summary_blocker_count": 0,
+          "summary_contract": "historical_decision_rows",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "06_historical_decision_rows",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/06_historical_decision_rows"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 32980,
+          "name": "signalforge_historical_strategy_family_eligibility_enriched_decision_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/07_strategy_family_eligibility/signalforge_historical_strategy_family_eligibility_enriched_decision_rows.jsonl",
+          "size_bytes": 1218326620,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_historical_strategy_family_eligibility_enrichment_summary.json",
+          "path": "data/canonical/signalforge_pipeline/07_strategy_family_eligibility/signalforge_historical_strategy_family_eligibility_enrichment_summary.json",
+          "size_bytes": 1769,
+          "suffix": ".json",
+          "summary_adapter_type": "historical_strategy_family_eligibility_enrichment_builder",
+          "summary_artifact_type": "signalforge_historical_strategy_family_eligibility_enrichment",
+          "summary_blocker_count": 0,
+          "summary_contract": "historical_strategy_family_eligibility_enrichment",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "07_strategy_family_eligibility",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/07_strategy_family_eligibility"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 1109500,
+          "name": "signalforge_resolved_strategy_execution_rules_v21.jsonl",
+          "path": "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21/signalforge_resolved_strategy_execution_rules_v21.jsonl",
+          "size_bytes": 1042618863,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_resolved_strategy_execution_rules_v21_summary.json",
+          "path": "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21/signalforge_resolved_strategy_execution_rules_v21_summary.json",
+          "size_bytes": 3911,
+          "suffix": ".json",
+          "summary_adapter_type": "resolved_strategy_execution_rules_v21_builder",
+          "summary_artifact_type": "signalforge_resolved_strategy_execution_rules_v21",
+          "summary_blocker_count": 0,
+          "summary_contract": "resolved_strategy_execution_rules_v21",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "10_resolved_execution_rules_v21",
+      "stage_dir_count": 2,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21",
+        "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21/metric_overlay_v21_support"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 16319,
+          "name": "signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21.jsonl",
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21.jsonl",
+          "size_bytes": 27097280,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 34163,
+          "name": "signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21.jsonl",
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21.jsonl",
+          "size_bytes": 63704788,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 50482,
+          "name": "signalforge_repaired_historical_strategy_candidates_v13_v21.jsonl",
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21.jsonl",
+          "size_bytes": 90802068,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_repaired_historical_strategy_candidates_v13_v21_summary.json",
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_summary.json",
+          "size_bytes": 47959,
+          "suffix": ".json",
+          "summary_adapter_type": "repaired_historical_strategy_candidates_v13_v21_builder",
+          "summary_artifact_type": "signalforge_repaired_historical_strategy_candidates_v13_v21",
+          "summary_blocker_count": 0,
+          "summary_contract": "repaired_historical_strategy_candidates_v13_v21",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 3,
+      "matched_file_count": 4,
+      "ready_summary_count": 1,
+      "stage": "11_execution_qualified_strategy_candidates",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 19202,
+          "name": "signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "size_bytes": 84421335,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 39722,
+          "name": "signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "size_bytes": 175850501,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 58924,
+          "name": "signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "size_bytes": 260271836,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented_summary.json",
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented_summary.json",
+          "size_bytes": 3257,
+          "suffix": ".json",
+          "summary_adapter_type": "repaired_historical_strategy_candidates_v13_v21_term_structure_augmenter",
+          "summary_artifact_type": "signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented",
+          "summary_blocker_count": 0,
+          "summary_contract": "repaired_historical_strategy_candidates_v13_v21_term_structure_augmented",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 3,
+      "matched_file_count": 4,
+      "ready_summary_count": 1,
+      "stage": "12_term_structure_augmented_candidates",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 19117,
+          "name": "signalforge_v13_v21_primary_execution_qualified_strategy_candidates_term_hpd5.jsonl",
+          "path": "data/canonical/signalforge_pipeline/15_leg_selection_candidate_input_term_hpd5/signalforge_v13_v21_primary_execution_qualified_strategy_candidates_term_hpd5.jsonl",
+          "size_bytes": 92262407,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 1,
+      "ready_summary_count": 0,
+      "stage": "15_leg_selection_candidate_input",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/15_leg_selection_candidate_input_term_hpd5"
+      ],
+      "summary_file_count": 0
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 13412,
+          "name": "signalforge_historical_strategy_leg_selection_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/16_leg_selection/signalforge_historical_strategy_leg_selection_rows.jsonl",
+          "size_bytes": 82071150,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_historical_strategy_leg_selection_rows_summary.json",
+          "path": "data/canonical/signalforge_pipeline/16_leg_selection/signalforge_historical_strategy_leg_selection_rows_summary.json",
+          "size_bytes": 3876,
+          "suffix": ".json",
+          "summary_adapter_type": "historical_strategy_leg_selection_rows_builder",
+          "summary_artifact_type": "signalforge_historical_strategy_leg_selection_rows",
+          "summary_blocker_count": 0,
+          "summary_contract": "historical_strategy_leg_selection_rows",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "16_leg_selection",
+      "stage_dir_count": 2,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/15_leg_selection_candidate_input_term_hpd5",
+        "data/canonical/signalforge_pipeline/16_leg_selection"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 13412,
+          "name": "signalforge_historical_strategy_quote_outcome_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10/signalforge_historical_strategy_quote_outcome_rows.jsonl",
+          "size_bytes": 101485483,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_historical_strategy_quote_outcome_rows_summary.json",
+          "path": "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10/signalforge_historical_strategy_quote_outcome_rows_summary.json",
+          "size_bytes": 2637,
+          "suffix": ".json",
+          "summary_adapter_type": "historical_strategy_quote_outcome_rows_builder",
+          "summary_artifact_type": "signalforge_historical_strategy_quote_outcome_rows",
+          "summary_blocker_count": 0,
+          "summary_contract": "historical_strategy_quote_outcome_rows",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "17_quote_outcomes",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 13412,
+          "name": "signalforge_walk_forward_expectancy_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/18_walk_forward_expectancy/signalforge_walk_forward_expectancy_rows.jsonl",
+          "size_bytes": 108346697,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_walk_forward_expectancy_summary.json",
+          "path": "data/canonical/signalforge_pipeline/18_walk_forward_expectancy/signalforge_walk_forward_expectancy_summary.json",
+          "size_bytes": 10138,
+          "suffix": ".json",
+          "summary_adapter_type": "walk_forward_expectancy_availability_safe_builder",
+          "summary_artifact_type": "signalforge_walk_forward_expectancy",
+          "summary_blocker_count": 0,
+          "summary_contract": "walk_forward_expectancy",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "18_walk_forward_expectancy",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/18_walk_forward_expectancy"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 4371,
+          "name": "signalforge_historical_strategy_selection_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit/signalforge_historical_strategy_selection_rows.jsonl",
+          "size_bytes": 20337160,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_historical_strategy_selection_rows_summary.json",
+          "path": "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit/signalforge_historical_strategy_selection_rows_summary.json",
+          "size_bytes": 2806,
+          "suffix": ".json",
+          "summary_adapter_type": "historical_strategy_selection_rows_builder",
+          "summary_artifact_type": "signalforge_historical_strategy_selection_rows",
+          "summary_blocker_count": 0,
+          "summary_contract": "historical_strategy_selection_rows",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "21_strategy_selection_pruned",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_selected_strategy_outcome_rows.jsonl",
+          "path": "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned/signalforge_selected_strategy_outcome_rows.jsonl",
+          "size_bytes": 29584080,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_selected_strategy_outcome_rows_summary.json",
+          "path": "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned/signalforge_selected_strategy_outcome_rows_summary.json",
+          "size_bytes": 1757,
+          "suffix": ".json",
+          "summary_adapter_type": "selected_strategy_outcome_rows_builder",
+          "summary_artifact_type": "signalforge_selected_strategy_outcome_rows",
+          "summary_blocker_count": 0,
+          "summary_contract": "selected_strategy_outcome_rows",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "22_selected_strategy_outcomes",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_selected_trade_sequence.jsonl",
+          "path": "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned/signalforge_portfolio_selected_trade_sequence.jsonl",
+          "size_bytes": 39435419,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_selected_trade_sequence_summary.json",
+          "path": "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned/signalforge_portfolio_selected_trade_sequence_summary.json",
+          "size_bytes": 2941,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_selected_trade_sequence_builder",
+          "summary_artifact_type": "signalforge_portfolio_selected_trade_sequence",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_selected_trade_sequence",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 1,
+      "matched_file_count": 2,
+      "ready_summary_count": 1,
+      "stage": "23_selected_trade_sequence",
+      "stage_dir_count": 1,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned"
+      ],
+      "summary_file_count": 1
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "size_bytes": 9726737,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_position_sizing_replay_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json",
+          "size_bytes": 17054,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_position_sizing_replay_builder",
+          "summary_artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_position_sizing_replay",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "size_bytes": 9718795,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_position_sizing_replay_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json",
+          "size_bytes": 17028,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_position_sizing_replay_builder",
+          "summary_artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_position_sizing_replay",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "size_bytes": 9721685,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_position_sizing_replay_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json",
+          "size_bytes": 17042,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_position_sizing_replay_builder",
+          "summary_artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_position_sizing_replay",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "size_bytes": 9723656,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_position_sizing_replay_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json",
+          "size_bytes": 17007,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_position_sizing_replay_builder",
+          "summary_artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_position_sizing_replay",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 4,
+      "matched_file_count": 8,
+      "ready_summary_count": 4,
+      "stage": "24_position_sizing",
+      "stage_dir_count": 10,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10/position_sizing",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2/position_sizing",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3/position_sizing",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5",
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5/position_sizing"
+      ],
+      "summary_file_count": 4
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 256,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "size_bytes": 41746,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "size_bytes": 12289278,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "size_bytes": 4762,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "summary_artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_value_ranked_allocator_v2_1",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 249,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "size_bytes": 41106,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "size_bytes": 12191080,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "size_bytes": 4747,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "summary_artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_value_ranked_allocator_v2_1",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 251,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "size_bytes": 41291,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "size_bytes": 12231398,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "size_bytes": 4753,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "summary_artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_value_ranked_allocator_v2_1",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 251,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "size_bytes": 41123,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": 2305,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "size_bytes": 12261271,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json",
+          "size_bytes": 4760,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "summary_artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_value_ranked_allocator_v2_1",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 8,
+      "matched_file_count": 12,
+      "ready_summary_count": 4,
+      "stage": "24A_value_ranked_allocator",
+      "stage_dir_count": 9,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5",
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator"
+      ],
+      "summary_file_count": 4
+    },
+    {
+      "blocker_summary_count": 0,
+      "file_reports": [
+        {
+          "jsonl_row_count": 256,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 278074,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3652,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 249,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 271014,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3654,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 251,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 273075,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3657,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 251,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 273382,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3659,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 322,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 369941,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3615,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 316,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 363110,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3618,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 319,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 366547,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3619,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        },
+        {
+          "jsonl_row_count": 321,
+          "name": "signalforge_portfolio_equity_curve.jsonl",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_curve.jsonl",
+          "size_bytes": 368991,
+          "suffix": ".jsonl",
+          "summary_adapter_type": null,
+          "summary_artifact_type": null,
+          "summary_blocker_count": null,
+          "summary_contract": null,
+          "summary_is_ready": null
+        },
+        {
+          "jsonl_row_count": null,
+          "name": "signalforge_portfolio_equity_reconstruction_summary.json",
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_reconstruction_summary.json",
+          "size_bytes": 3616,
+          "suffix": ".json",
+          "summary_adapter_type": "portfolio_equity_reconstruction_builder",
+          "summary_artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "summary_blocker_count": 0,
+          "summary_contract": "portfolio_equity_reconstruction",
+          "summary_is_ready": true
+        }
+      ],
+      "is_present": true,
+      "jsonl_file_count": 8,
+      "matched_file_count": 16,
+      "ready_summary_count": 8,
+      "stage": "25_equity_reconstruction",
+      "stage_dir_count": 18,
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10/equity",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2/equity",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3/equity",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5",
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5/equity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10/equity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2/equity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3/equity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5/equity"
+      ],
+      "summary_file_count": 8
+    }
+  ]
+}

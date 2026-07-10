@@ -1,0 +1,1192 @@
+{
+  "adapter_type": "stage40d4_canonical_core_ownership_auditor",
+  "artifact_type": "signalforge_stage40d4_canonical_core_ownership_audit",
+  "blocker_count": 1,
+  "blockers": [
+    "legacy_v3_2_2_rulebook_references_found"
+  ],
+  "canonical_root": "data/canonical/signalforge_pipeline",
+  "closure_state": "canonical_core_ownership_blocked",
+  "contract": "stage40d4_canonical_core_ownership_audit",
+  "deferred_blocker_count": 0,
+  "deferred_blockers": [],
+  "deferred_ready_stage_count": 3,
+  "deferred_stage_count": 3,
+  "is_ready": false,
+  "legacy_rulebook_audit": {
+    "hits": [
+      {
+        "matched_needles": [
+          "rulebooks.v3_2_2"
+        ],
+        "path": "src/signalforge/backtesting/migrated_workflow_manifest.py"
+      },
+      {
+        "matched_needles": [
+          "rulebooks/v3_2_2",
+          "src/signalforge/rulebooks/v3_2_2.py"
+        ],
+        "path": "tools/stage40c10_final_core_migration_closure_audit.py"
+      },
+      {
+        "matched_needles": [
+          "rulebooks/v3_2_2",
+          "src/signalforge/rulebooks/v3_2_2.py"
+        ],
+        "path": "tools/stage40c9c_v21_steps_27_29_rule_source_locator.py"
+      },
+      {
+        "matched_needles": [
+          "rulebooks/v3_2_2",
+          "src/signalforge/rulebooks/v3_2_2.py"
+        ],
+        "path": "tools/stage40c9d_v21_steps_27_29_rules_closure_audit.py"
+      },
+      {
+        "matched_needles": [
+          "rulebooks/v3_2_2",
+          "rulebooks.v3_2_2",
+          "src/signalforge/rulebooks/v3_2_2.py"
+        ],
+        "path": "tools/stage40d4_canonical_core_ownership_audit.py"
+      }
+    ],
+    "legacy_rulebook": "src/signalforge/rulebooks/v3_2_2.py",
+    "reference_count": 5
+  },
+  "paths": {
+    "detail_path": "artifacts/stage40d4_canonical_core_ownership_audit/signalforge_stage40d4_canonical_core_ownership_audit_detail.json",
+    "summary_path": "artifacts/stage40d4_canonical_core_ownership_audit/signalforge_stage40d4_canonical_core_ownership_audit_summary.json"
+  },
+  "production_blocker_count": 0,
+  "production_blockers": [],
+  "production_ready_stage_count": 12,
+  "production_stage_count": 12,
+  "stage_count": 15,
+  "stage_reports": [
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 2,
+          "core_reference_hits": [
+            "signalforge.engines.behavior.historical_decision_rows_core",
+            "signalforge.engines.regime.historical_weekly_regime_index"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/historical_decision_rows.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/behavior/historical_decision_rows_core.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/regime/historical_weekly_regime_index.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/06_historical_decision_rows/signalforge_historical_decision_rows.jsonl",
+          "row_count": 32980,
+          "size_bytes": 25647227
+        }
+      ],
+      "stage": "06_historical_decision_rows",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/06_historical_decision_rows"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "historical_decision_rows_builder",
+          "artifact_type": "signalforge_historical_decision_rows_summary",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "historical_decision_rows",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/06_historical_decision_rows/signalforge_historical_decision_rows_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/historical_decision_rows.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "canonical_ready_existing_core",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/07_strategy_family_eligibility/signalforge_historical_strategy_family_eligibility_enriched_decision_rows.jsonl",
+          "row_count": 32980,
+          "size_bytes": 1218326620
+        }
+      ],
+      "stage": "07_strategy_family_eligibility",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/07_strategy_family_eligibility"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "historical_strategy_family_eligibility_enrichment_builder",
+          "artifact_type": "signalforge_historical_strategy_family_eligibility_enrichment",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "historical_strategy_family_eligibility_enrichment",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/07_strategy_family_eligibility/signalforge_historical_strategy_family_eligibility_enrichment_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufefffrom __future__ import annotations', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/resolved_strategy_execution_rules_v21.py"
+        },
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufefffrom __future__ import annotations', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/options_execution/metric_driven_execution_overlay_v21.py"
+        },
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufefffrom __future__ import annotations', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/options_execution/option_contract_execution_features_v21.py"
+        },
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufeff\"\"\"Compatibility wrapper.', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/options_execution/resolved_strategy_execution_rules_v21.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "current_v21_core_source_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21/signalforge_resolved_strategy_execution_rules_v21.jsonl",
+          "row_count": 1109500,
+          "size_bytes": 1042618863
+        }
+      ],
+      "stage": "10_resolved_execution_rules_v21",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "resolved_strategy_execution_rules_v21_builder",
+          "artifact_type": "signalforge_resolved_strategy_execution_rules_v21",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "resolved_strategy_execution_rules_v21",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/10_resolved_execution_rules_v21/signalforge_resolved_strategy_execution_rules_v21_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufefffrom __future__ import annotations', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/execution_qualified_historical_strategy_candidates_v21.py"
+        },
+        {
+          "ast_ok": false,
+          "compile_ok": true,
+          "error": "SyntaxError('invalid non-printable character U+FEFF', ('<unknown>', 1, 1, '\\ufefffrom __future__ import annotations', 1, 1))",
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/repaired_historical_strategy_candidates_v13_v21.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "current_v21_core_source_required",
+      "row_file_count": 3,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21.jsonl",
+          "row_count": 16319,
+          "size_bytes": 27097280
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21.jsonl",
+          "row_count": 34163,
+          "size_bytes": 63704788
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21.jsonl",
+          "row_count": 50482,
+          "size_bytes": 90802068
+        }
+      ],
+      "stage": "11_execution_qualified_strategy_candidates",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "repaired_historical_strategy_candidates_v13_v21_builder",
+          "artifact_type": "signalforge_repaired_historical_strategy_candidates_v13_v21",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "repaired_historical_strategy_candidates_v13_v21",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/11_execution_qualified_strategy_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.term_structure_candidate_augmentation"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "tools/augment_repaired_candidates_with_term_structure.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/term_structure_candidate_augmentation.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 3,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_execution_qualified_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "row_count": 19202,
+          "size_bytes": 84421335
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_execution_rejected_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "row_count": 39722,
+          "size_bytes": 175850501
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented.jsonl",
+          "row_count": 58924,
+          "size_bytes": 260271836
+        }
+      ],
+      "stage": "12_term_structure_augmented_candidates",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "repaired_historical_strategy_candidates_v13_v21_term_structure_augmenter",
+          "artifact_type": "signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "repaired_historical_strategy_candidates_v13_v21_term_structure_augmented",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/12_term_structure_augmented_candidates/signalforge_repaired_historical_strategy_candidates_v13_v21_term_structure_augmented_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "tools/augment_repaired_candidates_with_term_structure.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.selector_candidate_input"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "tools/build_v13_v21_selector_candidate_input.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/selector_candidate_input.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required_summary_optional",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/15_leg_selection_candidate_input_term_hpd5/signalforge_v13_v21_primary_execution_qualified_strategy_candidates_term_hpd5.jsonl",
+          "row_count": 19117,
+          "size_bytes": 92262407
+        }
+      ],
+      "stage": "15_leg_selection_candidate_input",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/15_leg_selection_candidate_input_term_hpd5"
+      ],
+      "summaries": [],
+      "summary_count": 0,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "tools/build_v13_v21_selector_candidate_input.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.leg_selection"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/historical_strategy_leg_selection_rows_builder.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/leg_selection.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/16_leg_selection/signalforge_historical_strategy_leg_selection_rows.jsonl",
+          "row_count": 13412,
+          "size_bytes": 82071150
+        }
+      ],
+      "stage": "16_leg_selection",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/16_leg_selection"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "historical_strategy_leg_selection_rows_builder",
+          "artifact_type": "signalforge_historical_strategy_leg_selection_rows",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "historical_strategy_leg_selection_rows",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/16_leg_selection/signalforge_historical_strategy_leg_selection_rows_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/historical_strategy_leg_selection_rows_builder.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [],
+      "is_ready": true,
+      "ownership_state": "deferred_not_core_required",
+      "policy": "deferred_historical_replay",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10/signalforge_historical_strategy_quote_outcome_rows.jsonl",
+          "row_count": 13412,
+          "size_bytes": 101485483
+        }
+      ],
+      "stage": "17_quote_outcomes",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "historical_strategy_quote_outcome_rows_builder",
+          "artifact_type": "signalforge_historical_strategy_quote_outcome_rows",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "historical_strategy_quote_outcome_rows",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/17_quote_outcomes_term_hpd5_exit10/signalforge_historical_strategy_quote_outcome_rows_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 2,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.expectancy_availability_safe",
+            "signalforge.engines.strategy_selection.expectancy"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/walk_forward_expectancy_availability_safe_builder.py"
+        },
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.expectancy"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/walk_forward_expectancy_builder.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/expectancy.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/expectancy_availability_safe.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/18_walk_forward_expectancy/signalforge_walk_forward_expectancy_rows.jsonl",
+          "row_count": 13412,
+          "size_bytes": 108346697
+        }
+      ],
+      "stage": "18_walk_forward_expectancy",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/18_walk_forward_expectancy"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "walk_forward_expectancy_availability_safe_builder",
+          "artifact_type": "signalforge_walk_forward_expectancy",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "walk_forward_expectancy",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/18_walk_forward_expectancy/signalforge_walk_forward_expectancy_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/walk_forward_expectancy_availability_safe_builder.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/walk_forward_expectancy_builder.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 0,
+          "core_reference_hits": [],
+          "has_core_reference": false,
+          "wrapper_path": "src/signalforge/backtesting/historical_strategy_selection_rows_builder.py"
+        },
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.strategy_selection.pruned_selection"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/historical_strategy_selection_cohort_risk_cli.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/allocation.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/pruned_selection.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/rules.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/selection_pipeline.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/selection_report.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/strategy_selection/selector.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit/signalforge_historical_strategy_selection_rows.jsonl",
+          "row_count": 4371,
+          "size_bytes": 20337160
+        }
+      ],
+      "stage": "21_strategy_selection_pruned",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "historical_strategy_selection_rows_builder",
+          "artifact_type": "signalforge_historical_strategy_selection_rows",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "historical_strategy_selection_rows",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/21_strategy_selection_pruned_core_plus_credit/signalforge_historical_strategy_selection_rows_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/historical_strategy_selection_rows_builder.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/historical_strategy_selection_cohort_risk_cli.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [],
+      "is_ready": true,
+      "ownership_state": "deferred_not_core_required",
+      "policy": "deferred_historical_replay",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned/signalforge_selected_strategy_outcome_rows.jsonl",
+          "row_count": 2305,
+          "size_bytes": 29584080
+        }
+      ],
+      "stage": "22_selected_strategy_outcomes",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "selected_strategy_outcome_rows_builder",
+          "artifact_type": "signalforge_selected_strategy_outcome_rows",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "selected_strategy_outcome_rows",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned/signalforge_selected_strategy_outcome_rows_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.portfolio_construction.selected_trade_sequence"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/portfolio_selected_trade_sequence.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/portfolio_construction/selected_trade_sequence.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 1,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned/signalforge_portfolio_selected_trade_sequence.jsonl",
+          "row_count": 2305,
+          "size_bytes": 39435419
+        }
+      ],
+      "stage": "23_selected_trade_sequence",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "portfolio_selected_trade_sequence_builder",
+          "artifact_type": "signalforge_portfolio_selected_trade_sequence",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_selected_trade_sequence",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/23_selected_trade_sequence_pruned/signalforge_portfolio_selected_trade_sequence_summary.json"
+        }
+      ],
+      "summary_count": 1,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/portfolio_selected_trade_sequence.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.portfolio_construction.position_sizing"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/portfolio_position_sizing_replay.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/portfolio_construction/position_sizing.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 4,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 9726737
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 9718795
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 9721685
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5/position_sizing/signalforge_portfolio_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 9723656
+        }
+      ],
+      "stage": "24_position_sizing",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "portfolio_position_sizing_replay_builder",
+          "artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_position_sizing_replay",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_10/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_position_sizing_replay_builder",
+          "artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_position_sizing_replay",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_2/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_position_sizing_replay_builder",
+          "artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_position_sizing_replay",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_3/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_position_sizing_replay_builder",
+          "artifact_type": "signalforge_portfolio_position_sizing_replay",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_position_sizing_replay",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24_position_sizing_return_bound_sensitivity/max_return_5/position_sizing/signalforge_portfolio_position_sizing_replay_summary.json"
+        }
+      ],
+      "summary_count": 4,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/portfolio_position_sizing_replay.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [
+        {
+          "core_reference_count": 2,
+          "core_reference_hits": [
+            "signalforge.engines.portfolio_construction.value_ranked_allocator",
+            "signalforge.engines.portfolio_construction.value_ranked_allocator_v2"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/portfolio_value_ranked_allocator_v2.py"
+        },
+        {
+          "core_reference_count": 1,
+          "core_reference_hits": [
+            "signalforge.engines.portfolio_construction.value_ranked_allocator"
+          ],
+          "has_core_reference": true,
+          "wrapper_path": "src/signalforge/backtesting/portfolio_value_ranked_allocator_v2_1_cli.py"
+        }
+      ],
+      "core_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/portfolio_construction/value_ranked_allocator.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/engines/portfolio_construction/value_ranked_allocator_v2.py"
+        }
+      ],
+      "is_ready": true,
+      "ownership_state": "canonical_core_owned",
+      "policy": "core_required",
+      "row_file_count": 8,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "row_count": 256,
+          "size_bytes": 41746
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 12289278
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "row_count": 249,
+          "size_bytes": 41106
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 12191080
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "row_count": 251,
+          "size_bytes": 41291
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 12231398
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_equity_curve.jsonl",
+          "row_count": 251,
+          "size_bytes": 41123
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_position_sizing_replay.jsonl",
+          "row_count": 2305,
+          "size_bytes": 12261271
+        }
+      ],
+      "stage": "24A_value_ranked_allocator",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_value_ranked_allocator_v2_1",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_10/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_value_ranked_allocator_v2_1",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_2/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_value_ranked_allocator_v2_1",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_3/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_value_ranked_allocator_v2_1_builder",
+          "artifact_type": "signalforge_portfolio_value_ranked_allocator_v2_1",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_value_ranked_allocator_v2_1",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/24A_value_ranked_allocator_v2_1_return_bound_sensitivity/max_return_5/allocator/signalforge_portfolio_value_ranked_allocator_v2_1_summary.json"
+        }
+      ],
+      "summary_count": 4,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": [
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/portfolio_value_ranked_allocator_v2.py"
+        },
+        {
+          "ast_ok": true,
+          "compile_ok": true,
+          "error": null,
+          "exists": true,
+          "path": "src/signalforge/backtesting/portfolio_value_ranked_allocator_v2_1_cli.py"
+        }
+      ]
+    },
+    {
+      "blocker_count": 0,
+      "blockers": [],
+      "core_reference_reports": [],
+      "core_reports": [],
+      "is_ready": true,
+      "ownership_state": "deferred_not_core_required",
+      "policy": "deferred_backtesting_accounting",
+      "row_file_count": 8,
+      "rows": [
+        {
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 256,
+          "size_bytes": 278074
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 249,
+          "size_bytes": 271014
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 251,
+          "size_bytes": 273075
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 251,
+          "size_bytes": 273382
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 322,
+          "size_bytes": 369941
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 316,
+          "size_bytes": 363110
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 319,
+          "size_bytes": 366547
+        },
+        {
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_curve.jsonl",
+          "row_count": 321,
+          "size_bytes": 368991
+        }
+      ],
+      "stage": "25_equity_reconstruction",
+      "stage_dirs": [
+        "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity",
+        "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity"
+      ],
+      "summaries": [
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25A_equity_reconstruction_allocated_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_10/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_2/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_3/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        },
+        {
+          "adapter_type": "portfolio_equity_reconstruction_builder",
+          "artifact_type": "signalforge_portfolio_equity_reconstruction",
+          "blocker_count": 0,
+          "blockers": [],
+          "contract": "portfolio_equity_reconstruction",
+          "is_ready": true,
+          "path": "data/canonical/signalforge_pipeline/25_equity_reconstruction_return_bound_sensitivity/max_return_5/equity/signalforge_portfolio_equity_reconstruction_summary.json"
+        }
+      ],
+      "summary_count": 8,
+      "warning_count": 0,
+      "warnings": [],
+      "wrapper_reports": []
+    }
+  ]
+}

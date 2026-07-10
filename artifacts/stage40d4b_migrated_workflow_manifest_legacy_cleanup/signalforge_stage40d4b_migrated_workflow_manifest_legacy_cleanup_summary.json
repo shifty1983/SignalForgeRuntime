@@ -1,0 +1,62 @@
+{
+  "adapter_type": "stage40d4b_migrated_workflow_manifest_legacy_cleanup",
+  "after_context": [],
+  "after_reference_count": 0,
+  "artifact_type": "signalforge_stage40d4b_migrated_workflow_manifest_legacy_cleanup",
+  "backup_path": "artifacts/stage40d4b_migrated_workflow_manifest_legacy_cleanup/migrated_workflow_manifest.py.before_stage40d4b",
+  "before_context": [
+    {
+      "context": [
+        {
+          "line_number": 24,
+          "text": "    \"data_source_inventory\": \"signalforge.data_sources.data_source_inventory\","
+        },
+        {
+          "line_number": 25,
+          "text": "    \"spread_guardrail_rulebook\": \"signalforge.rulebooks.spread_guardrail\","
+        },
+        {
+          "line_number": 26,
+          "text": "    \"prior_symbol_regime_state_rulebook\": \"signalforge.rulebooks.prior_symbol_regime_state\","
+        },
+        {
+          "line_number": 27,
+          "text": "    \"v3_2_2_rulebook\": \"signalforge.rulebooks.v3_2_2\","
+        },
+        {
+          "line_number": 28,
+          "text": "    \"runtime_execution_readiness_contract\": \"signalforge.runtime.execution.readiness_contract\","
+        },
+        {
+          "line_number": 29,
+          "text": "}"
+        },
+        {
+          "line_number": 30,
+          "text": ""
+        }
+      ],
+      "line_number": 27,
+      "matched_line": "    \"v3_2_2_rulebook\": \"signalforge.rulebooks.v3_2_2\","
+    }
+  ],
+  "before_reference_count": 1,
+  "changed": true,
+  "closure_state": "legacy_manifest_reference_removed",
+  "compile_import_error": null,
+  "compile_import_ok": true,
+  "contract": "stage40d4b_migrated_workflow_manifest_legacy_cleanup",
+  "is_ready": true,
+  "paths": {
+    "summary_path": "artifacts/stage40d4b_migrated_workflow_manifest_legacy_cleanup/signalforge_stage40d4b_migrated_workflow_manifest_legacy_cleanup_summary.json"
+  },
+  "removed_line_count": 1,
+  "removed_lines": [
+    {
+      "line": "    \"v3_2_2_rulebook\": \"signalforge.rulebooks.v3_2_2\",",
+      "line_number": 27
+    }
+  ],
+  "restored_after_failed_patch": false,
+  "target_path": "src/signalforge/backtesting/migrated_workflow_manifest.py"
+}
