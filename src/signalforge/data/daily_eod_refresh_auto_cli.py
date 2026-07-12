@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import json
@@ -478,6 +478,41 @@ def promote_latest(
         "readiness_state"
     )
 
+    market_price_postverify = closure.get(
+        "market_price_postverify",
+        {},
+    )
+
+    option_postverify = closure.get(
+        "option_postverify",
+        {},
+    )
+
+    postpromotion_component_states = {
+        "market_price": (
+            market_price_postverify.get(
+                "readiness_state"
+            )
+        ),
+        "options": (
+            option_postverify.get(
+                "readiness_state"
+            )
+        ),
+    }
+
+    if not all(
+        postpromotion_component_states.values()
+    ):
+        raise RuntimeError(
+            "Promotion closure does not contain "
+            "both post-verification component states."
+        )
+
+    pointer[
+        "component_states"
+    ] = postpromotion_component_states
+
     write_pointer(
         pointer_path=(
             pointer_path
@@ -568,6 +603,72 @@ def show_status(
             )
         )
 
+    closure_path = pointer.get(
+        "closure"
+    )
+
+    closure = None
+
+    if (
+        closure_path
+        and Path(
+            str(closure_path)
+        ).exists()
+    ):
+        closure = load_json(
+            Path(
+                str(closure_path)
+            )
+        )
+
+    component_states = pointer.get(
+        "component_states"
+    )
+
+    current_readiness_state = (
+        run_report.get(
+            "readiness_state"
+        )
+        if run_report
+        else None
+    )
+
+    if closure:
+        market_price_postverify = closure.get(
+            "market_price_postverify",
+            {},
+        )
+
+        option_postverify = closure.get(
+            "option_postverify",
+            {},
+        )
+
+        closure_component_states = {
+            "market_price": (
+                market_price_postverify.get(
+                    "readiness_state"
+                )
+            ),
+            "options": (
+                option_postverify.get(
+                    "readiness_state"
+                )
+            ),
+        }
+
+        if all(
+            closure_component_states.values()
+        ):
+            component_states = (
+                closure_component_states
+            )
+
+        current_readiness_state = closure.get(
+            "readiness_state",
+            current_readiness_state,
+        )
+
     status = {
         "state": pointer.get(
             "state"
@@ -578,9 +679,7 @@ def show_status(
         "selected_export": pointer.get(
             "chunk_export"
         ),
-        "component_states": pointer.get(
-            "component_states"
-        ),
+        "component_states": component_states,
         "prepare_is_ready": pointer.get(
             "prepare_is_ready"
         ),
@@ -588,15 +687,16 @@ def show_status(
             "promotion_is_ready"
         ),
         "run_report": run_report_path,
-        "closure": pointer.get(
-            "closure"
-        ),
-        "current_report_readiness_state": (
+        "closure": closure_path,
+        "prepare_report_readiness_state": (
             run_report.get(
                 "readiness_state"
             )
             if run_report
             else None
+        ),
+        "current_report_readiness_state": (
+            current_readiness_state
         ),
         "latest_pointer": str(
             pointer_path.resolve()
