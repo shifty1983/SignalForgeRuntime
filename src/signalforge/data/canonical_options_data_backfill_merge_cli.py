@@ -1,4 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
+
+from signalforge.data.canonical_option_quote_identity import (
+    normalize_option_right as shared_normalize_option_right,
+    option_quote_key as shared_option_quote_key,
+)
 
 import argparse
 import json
@@ -21,14 +26,28 @@ def write_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
 
 
-def quote_key(row: dict[str, Any]) -> str:
-    return "|".join([
-        str(row.get("underlying_symbol") or row.get("symbol") or "").upper(),
-        str(row.get("quote_date") or row.get("date") or "")[:10],
-        str(row.get("expiration") or "")[:10],
-        str(row.get("strike") or ""),
-        str(row.get("option_right") or "").lower(),
-    ])
+def normalized_option_right_for_key(
+    row: dict[str, Any],
+) -> str:
+    value = (
+        row.get("option_right")
+        or row.get("right")
+        or row.get("put_call")
+        or row.get("call_put")
+        or ""
+    )
+
+    return shared_normalize_option_right(
+        value
+    )
+
+
+def quote_key(
+    row: dict[str, Any],
+) -> str:
+    return shared_option_quote_key(
+        row
+    )
 
 
 def quote_quality(row: dict[str, Any]) -> int:
