@@ -119,3 +119,11 @@ db.sqlite3-journal
 
 # Local parking for cleanup/recovery files.
 local_parking/
+
+# Local patch and recovery backups
+*.before_*
+*.broken_*
+*.corrupt_*
+*.damaged_*
+*.bak
+*.pre_*.bak
