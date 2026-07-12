@@ -2214,6 +2214,384 @@ def _signalforge_fetch_daily_underlying_history(
     }, []
 
 
+def _signalforge_fetch_minute_underlying_history(
+    *,
+    qb,
+    ticker,
+    export_date,
+):
+    from datetime import datetime, timedelta
+
+    errors = []
+
+    ticker_text = str(
+        ticker
+    ).strip().upper()
+
+    target_text = str(
+        export_date
+    )[:10]
+
+    if not ticker_text:
+        return None, [
+            "underlying_minute_history_symbol_missing"
+        ]
+
+    try:
+        target_datetime = datetime.strptime(
+            target_text,
+            "%Y-%m-%d",
+        )
+
+    except Exception as error:
+        return None, [
+            "underlying_minute_history_date_invalid:"
+            + type(error).__name__
+        ]
+
+    notebook_end = (
+        target_datetime
+        + timedelta(days=2)
+    )
+
+    try:
+        qb.set_start_date(
+            target_datetime.year,
+            target_datetime.month,
+            target_datetime.day,
+        )
+
+        qb.set_end_date(
+            notebook_end.year,
+            notebook_end.month,
+            notebook_end.day,
+        )
+
+    except Exception as error:
+        return None, [
+            "underlying_minute_history_quantbook_date_anchor_failed:"
+            + type(error).__name__
+        ]
+
+    history_start = target_datetime
+
+    history_end = (
+        target_datetime
+        + timedelta(days=1)
+    )
+
+    history_targets = []
+
+    try:
+        security = qb.add_equity(
+            ticker_text,
+            Resolution.MINUTE,
+            data_normalization_mode=(
+                DataNormalizationMode.RAW
+            ),
+        )
+
+        history_targets.append(
+            security.symbol
+        )
+
+    except Exception:
+        pass
+
+    history_targets.append(
+        ticker_text
+    )
+
+    history = None
+    last_error = None
+
+    for history_target in history_targets:
+        request_targets = (
+            history_target,
+            [history_target],
+        )
+
+        for request_target in request_targets:
+            for method_name in (
+                "history",
+                "History",
+            ):
+                method = getattr(
+                    qb,
+                    method_name,
+                    None,
+                )
+
+                if method is None:
+                    continue
+
+                try:
+                    candidate = method(
+                        request_target,
+                        history_start,
+                        history_end,
+                        Resolution.MINUTE,
+                    )
+
+                except Exception as error:
+                    last_error = error
+                    continue
+
+                if candidate is None:
+                    continue
+
+                if bool(
+                    getattr(
+                        candidate,
+                        "empty",
+                        True,
+                    )
+                ):
+                    continue
+
+                history = candidate
+                break
+
+            if history is not None:
+                break
+
+        if history is not None:
+            break
+
+    if history is None:
+        if last_error is not None:
+            errors.append(
+                "underlying_minute_history_request_failed:"
+                + type(last_error).__name__
+            )
+
+        errors.append(
+            "underlying_minute_history_empty"
+        )
+
+        return None, errors
+
+    try:
+        frame = history.reset_index()
+
+    except Exception as error:
+        return None, [
+            "underlying_minute_history_reset_index_failed:"
+            + type(error).__name__
+        ]
+
+    renamed_columns = {}
+
+    for column in frame.columns:
+        if isinstance(
+            column,
+            tuple,
+        ):
+            column_name = column[-1]
+
+        else:
+            column_name = column
+
+        renamed_columns[column] = str(
+            column_name
+        ).strip().lower()
+
+    frame = frame.rename(
+        columns=renamed_columns
+    )
+
+    date_column = next(
+        (
+            name
+            for name in (
+                "time",
+                "endtime",
+                "date",
+                "index",
+                "level_1",
+            )
+            if name in frame.columns
+        ),
+        None,
+    )
+
+    if date_column is None:
+        return None, [
+            "underlying_minute_history_date_column_missing"
+        ]
+
+    try:
+        matching = frame[
+            frame[date_column]
+            .astype(str)
+            .str[:10]
+            == target_text
+        ].copy()
+
+    except Exception as error:
+        return None, [
+            "underlying_minute_history_date_filter_failed:"
+            + type(error).__name__
+        ]
+
+    if bool(
+        getattr(
+            matching,
+            "empty",
+            True,
+        )
+    ):
+        available_dates = []
+
+        try:
+            available_dates = sorted({
+                str(value)[:10]
+                for value
+                in frame[date_column].tolist()
+            })[-5:]
+
+        except Exception:
+            pass
+
+        return None, [
+            "underlying_minute_history_target_date_missing:"
+            + ",".join(
+                available_dates
+            )
+        ]
+
+    try:
+        matching = matching.sort_values(
+            date_column
+        )
+
+    except Exception:
+        pass
+
+    numeric_columns = {}
+
+    for field in (
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+    ):
+        if field not in matching.columns:
+            return None, [
+                "underlying_minute_history_field_missing:"
+                + field
+            ]
+
+        field_values = matching[field]
+
+        # Protect against duplicate pandas column names.
+        if hasattr(
+            field_values,
+            "columns",
+        ):
+            field_values = field_values.iloc[
+                :,
+                -1,
+            ]
+
+        try:
+            numeric_columns[field] = (
+                field_values.astype(float)
+            )
+
+        except Exception as error:
+            return None, [
+                "underlying_minute_history_field_invalid:"
+                + field
+                + ":"
+                + type(error).__name__
+            ]
+
+    try:
+        open_value = float(
+            numeric_columns["open"].iloc[0]
+        )
+
+        high_value = float(
+            numeric_columns["high"].max()
+        )
+
+        low_value = float(
+            numeric_columns["low"].min()
+        )
+
+        close_value = float(
+            numeric_columns["close"].iloc[-1]
+        )
+
+        volume_value = float(
+            numeric_columns["volume"].sum()
+        )
+
+    except Exception as error:
+        return None, [
+            "underlying_minute_history_aggregation_failed:"
+            + type(error).__name__
+        ]
+
+    values = (
+        open_value,
+        high_value,
+        low_value,
+        close_value,
+        volume_value,
+    )
+
+    if any(
+        value != value
+        for value in values
+    ):
+        return None, [
+            "underlying_minute_history_aggregation_null"
+        ]
+
+    if volume_value < 0:
+        return None, [
+            "underlying_minute_history_volume_negative"
+        ]
+
+    if high_value < max(
+        open_value,
+        low_value,
+        close_value,
+    ):
+        return None, [
+            "underlying_minute_history_high_invalid"
+        ]
+
+    if low_value > min(
+        open_value,
+        high_value,
+        close_value,
+    ):
+        return None, [
+            "underlying_minute_history_low_invalid"
+        ]
+
+    return {
+        "close": close_value,
+        "date": target_text,
+        "high": high_value,
+        "low": low_value,
+        "open": open_value,
+        "source": (
+            "quantconnect_targeted_minute_aggregation"
+        ),
+        "symbol": ticker_text,
+        "volume": int(
+            round(
+                volume_value
+            )
+        ),
+    }, []
+
+
 def extract_underlying_row(
     qb: QuantBook,
     history_qb: QuantBook,
@@ -2298,25 +2676,43 @@ def extract_underlying_row(
                 f"history_parse:{type(exc).__name__}:{exc}"
             )
 
-    if fallback_close is not None and fallback_close > 0:
-        errors.append(
-            "underlying_daily_history_primary_lookup_required"
-        )
+    errors.append(
+        "underlying_daily_history_primary_lookup_required"
+    )
 
-        _signalforge_history_row, _signalforge_history_errors = _signalforge_fetch_daily_underlying_history(
-            qb=history_qb,
-            ticker=ticker,
-            export_date=run_date.isoformat(),
-        )
-        errors.extend(
-            _signalforge_history_errors
-        )
-        if _signalforge_history_row is not None:
-            return _signalforge_history_row, errors
-        errors.append(
-            "underlying_daily_history_not_available"
-        )
-        return None, errors
+    _signalforge_history_row, _signalforge_history_errors = _signalforge_fetch_daily_underlying_history(
+        qb=history_qb,
+        ticker=ticker,
+        export_date=run_date.isoformat(),
+    )
+
+    errors.extend(
+        _signalforge_history_errors
+    )
+
+    if _signalforge_history_row is not None:
+        return _signalforge_history_row, errors
+
+    errors.append(
+        "underlying_daily_history_not_available"
+    )
+
+    _signalforge_minute_row, _signalforge_minute_errors = _signalforge_fetch_minute_underlying_history(
+        qb=history_qb,
+        ticker=ticker,
+        export_date=run_date.isoformat(),
+    )
+
+    errors.extend(
+        _signalforge_minute_errors
+    )
+
+    if _signalforge_minute_row is not None:
+        return _signalforge_minute_row, errors
+
+    errors.append(
+        "underlying_minute_history_not_available"
+    )
 
     return None, errors
 
