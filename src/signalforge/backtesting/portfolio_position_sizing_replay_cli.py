@@ -5,11 +5,16 @@ import json
 from pathlib import Path
 
 from signalforge.backtesting.portfolio_position_sizing_replay import build_from_paths
+from signalforge.engines.portfolio_construction.position_sizing import (
+    CURRENT_DECISION_MODE,
+    HISTORICAL_REPLAY_MODE,
+    VALID_POSITION_SIZING_MODES,
+)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Build SignalForge portfolio position sizing replay artifact."
+        description="Build SignalForge portfolio position sizing artifact."
     )
 
     parser.add_argument(
@@ -27,21 +32,32 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         required=True,
-        help="Output directory for portfolio position sizing replay artifacts.",
+        help="Output directory for portfolio position sizing artifacts.",
+    )
+
+    parser.add_argument(
+        "--mode",
+        choices=VALID_POSITION_SIZING_MODES,
+        default=HISTORICAL_REPLAY_MODE,
+        help=(
+            "Sizing mode. historical_replay requires realized outcomes and "
+            "preserves legacy compounding; current_decision allocates forward-safe "
+            "risk budgets without realized outcomes or contract quantities."
+        ),
     )
 
     parser.add_argument(
         "--starting-equity",
         type=float,
         default=100000.0,
-        help="Starting portfolio equity. Default: 100000.",
+        help="Historical replay starting portfolio equity. Default: 100000.",
     )
 
     parser.add_argument(
         "--risk-per-trade-pct",
         type=float,
         default=0.01,
-        help="Risk fraction of current equity per trade. Default: 0.01.",
+        help="Risk fraction of equity per trade. Default: 0.01.",
     )
 
     parser.add_argument(
@@ -55,14 +71,67 @@ def parse_args() -> argparse.Namespace:
         "--min-realized-return",
         type=float,
         default=-1.0,
-        help="Minimum allowed realized return multiple. Default: -1.0.",
+        help="Historical replay minimum allowed realized return multiple. Default: -1.0.",
     )
 
     parser.add_argument(
         "--max-realized-return",
         type=float,
         default=10.0,
-        help="Maximum allowed realized return multiple. Default: 10.0.",
+        help="Historical replay maximum allowed realized return multiple. Default: 10.0.",
+    )
+
+    parser.add_argument(
+        "--current-account-equity",
+        type=float,
+        default=None,
+        help="Current account net liquidation value. Required in current_decision mode.",
+    )
+
+    parser.add_argument(
+        "--max-portfolio-heat-pct",
+        type=float,
+        default=None,
+        help="Maximum total portfolio risk fraction. Required in current_decision mode.",
+    )
+
+    parser.add_argument(
+        "--existing-open-risk-dollars",
+        type=float,
+        default=None,
+        help="Current maximum-loss risk already open. Required in current_decision mode.",
+    )
+
+    parser.add_argument(
+        "--max-new-positions",
+        type=int,
+        default=None,
+        help="Maximum new positions for this decision run. Required in current_decision mode.",
+    )
+
+    parser.add_argument(
+        "--existing-open-symbol",
+        action="append",
+        default=None,
+        help=(
+            "Symbol already represented by an open position. Repeat for each symbol. "
+            "Supply the option explicitly, even with no values through direct API use, "
+            "for current_decision account-state completeness."
+        ),
+    )
+
+    parser.add_argument(
+        "--pending-order-symbol",
+        action="append",
+        default=None,
+        help="Symbol with a pending order. Repeat for each symbol.",
+    )
+
+    parser.add_argument(
+        "--symbol-risk-cap-dollars",
+        type=float,
+        default=None,
+        help="Optional per-symbol risk cap for current_decision mode.",
     )
 
     return parser.parse_args()
@@ -70,6 +139,18 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+
+    existing_open_symbols = args.existing_open_symbol
+    pending_order_symbols = args.pending_order_symbol
+
+    # argparse cannot express an explicit empty repeated option.  For the CLI,
+    # current mode treats omitted symbol lists as empty declarations, while the
+    # direct Python API can still distinguish None from an explicit empty list.
+    if args.mode == CURRENT_DECISION_MODE:
+        if existing_open_symbols is None:
+            existing_open_symbols = []
+        if pending_order_symbols is None:
+            pending_order_symbols = []
 
     result = build_from_paths(
         selected_trade_sequence_rows_path=Path(args.selected_trade_sequence_rows),
@@ -80,6 +161,14 @@ def main() -> int:
         max_trade_risk_dollars=args.max_trade_risk_dollars,
         min_realized_return=args.min_realized_return,
         max_realized_return=args.max_realized_return,
+        mode=args.mode,
+        current_account_equity=args.current_account_equity,
+        max_portfolio_heat_pct=args.max_portfolio_heat_pct,
+        existing_open_risk_dollars=args.existing_open_risk_dollars,
+        max_new_positions=args.max_new_positions,
+        existing_open_symbols=existing_open_symbols,
+        pending_order_symbols=pending_order_symbols,
+        symbol_risk_cap_dollars=args.symbol_risk_cap_dollars,
     )
 
     print(json.dumps(result.summary, indent=2, sort_keys=True))
@@ -89,6 +178,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-
-

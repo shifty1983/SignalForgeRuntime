@@ -11,6 +11,11 @@ This file remains so existing backtesting imports and CLI commands keep working.
 import signalforge.engines.portfolio_construction.position_sizing as _core
 
 
+HISTORICAL_REPLAY_MODE = _core.HISTORICAL_REPLAY_MODE
+CURRENT_DECISION_MODE = _core.CURRENT_DECISION_MODE
+VALID_POSITION_SIZING_MODES = _core.VALID_POSITION_SIZING_MODES
+
+
 def read_json(*args, **kwargs):
     return _core.read_json(*args, **kwargs)
 
@@ -76,6 +81,9 @@ def build_from_paths(*args, **kwargs):
 
 
 __all__ = [
+    "HISTORICAL_REPLAY_MODE",
+    "CURRENT_DECISION_MODE",
+    "VALID_POSITION_SIZING_MODES",
     "read_json",
     "read_jsonl",
     "write_json",

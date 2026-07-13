@@ -12,6 +12,14 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+HISTORICAL_REPLAY_MODE = "historical_replay"
+CURRENT_DECISION_MODE = "current_decision"
+VALID_POSITION_SIZING_MODES = (
+    HISTORICAL_REPLAY_MODE,
+    CURRENT_DECISION_MODE,
+)
+
+
 @dataclass(frozen=True)
 class PortfolioPositionSizingReplayResult:
     rows: list[dict[str, Any]]
@@ -427,7 +435,7 @@ def _breakdown_by(rows: list[dict[str, Any]], field: str) -> dict[str, dict[str,
     return result
 
 
-def build_portfolio_position_sizing_replay(
+def _build_historical_portfolio_position_sizing_replay(
     *,
     selected_trade_sequence_rows: list[dict[str, Any]],
     selected_trade_sequence_summary: dict[str, Any],
@@ -893,6 +901,434 @@ def build_portfolio_position_sizing_replay(
     return PortfolioPositionSizingReplayResult(rows=replay_rows, summary=summary)
 
 
+
+def _normalize_position_sizing_mode(mode: str) -> str:
+    normalized = str(mode or HISTORICAL_REPLAY_MODE).strip().lower()
+    if normalized not in VALID_POSITION_SIZING_MODES:
+        raise ValueError(
+            "Unsupported position sizing mode: "
+            f"{mode!r}; expected one of {VALID_POSITION_SIZING_MODES}"
+        )
+    return normalized
+
+
+def _normalize_symbol_set(values: Iterable[str] | None) -> set[str] | None:
+    if values is None:
+        return None
+    return {
+        str(value).strip().upper()
+        for value in values
+        if value not in (None, "") and str(value).strip()
+    }
+
+
+def _row_is_no_trade(row: dict[str, Any]) -> bool:
+    reasons = _as_list(row.get("portfolio_skip_reasons"))
+    if "no_trade" in reasons:
+        return True
+
+    source_row = row.get("source_row")
+    if not isinstance(source_row, dict):
+        source_row = {}
+
+    return any(
+        _truthy(value)
+        for value in (
+            row.get("is_no_trade"),
+            source_row.get("is_no_trade"),
+            source_row.get("no_trade"),
+        )
+    ) or str(row.get("selection_state") or source_row.get("selection_state") or "").strip().lower() in {
+        "no_trade",
+        "valid_no_trade",
+    }
+
+
+def _current_leakage_flags(row: dict[str, Any]) -> list[str]:
+    checks = {
+        "selection_uses_future_rows": (
+            row.get("selection_uses_future_rows"),
+            _get_by_path(row, "source_row.selection_uses_future_rows"),
+        ),
+        "selection_uses_current_row_outcome": (
+            row.get("selection_uses_current_row_outcome"),
+            _get_by_path(row, "source_row.selection_uses_current_row_outcome"),
+        ),
+        "selection_uses_realized_outcome": (
+            row.get("selection_uses_realized_outcome"),
+            _get_by_path(row, "source_row.selection_uses_realized_outcome"),
+        ),
+    }
+
+    return [
+        name
+        for name, values in checks.items()
+        if any(_truthy(value) for value in values)
+    ]
+
+
+def _build_current_portfolio_position_sizing(
+    *,
+    selected_trade_sequence_rows: list[dict[str, Any]],
+    selected_trade_sequence_summary: dict[str, Any],
+    output_dir: str | Path,
+    current_account_equity: float | None,
+    risk_per_trade_pct: float,
+    max_trade_risk_dollars: float,
+    max_portfolio_heat_pct: float | None,
+    existing_open_risk_dollars: float | None,
+    max_new_positions: int | None,
+    existing_open_symbols: Iterable[str] | None,
+    pending_order_symbols: Iterable[str] | None,
+    symbol_risk_cap_dollars: float | None,
+) -> PortfolioPositionSizingReplayResult:
+    output_dir = Path(output_dir)
+    blockers: list[str] = []
+    warnings: list[str] = []
+
+    summary_ready = bool(selected_trade_sequence_summary.get("is_ready"))
+    if not summary_ready:
+        blockers.append("selected_trade_sequence_summary_not_ready")
+
+    summary_mode = str(
+        selected_trade_sequence_summary.get("decision_mode") or ""
+    ).strip().lower()
+    if summary_mode != CURRENT_DECISION_MODE:
+        blockers.append("selected_trade_sequence_mode_mismatch")
+
+    account_equity = _coerce_float(current_account_equity)
+    if account_equity is None or not math.isfinite(account_equity) or account_equity <= 0:
+        blockers.append("invalid_or_missing_current_account_equity")
+
+    if not math.isfinite(risk_per_trade_pct) or not 0 < risk_per_trade_pct <= 1:
+        blockers.append("invalid_risk_per_trade_pct")
+
+    if not math.isfinite(max_trade_risk_dollars) or max_trade_risk_dollars <= 0:
+        blockers.append("invalid_max_trade_risk_dollars")
+
+    heat_pct = _coerce_float(max_portfolio_heat_pct)
+    if heat_pct is None or not math.isfinite(heat_pct) or not 0 < heat_pct <= 1:
+        blockers.append("invalid_or_missing_max_portfolio_heat_pct")
+
+    open_risk = _coerce_float(existing_open_risk_dollars)
+    if open_risk is None or not math.isfinite(open_risk) or open_risk < 0:
+        blockers.append("invalid_or_missing_existing_open_risk_dollars")
+
+    if max_new_positions is None or isinstance(max_new_positions, bool):
+        blockers.append("invalid_or_missing_max_new_positions")
+    else:
+        max_new_positions = _coerce_int(max_new_positions)
+        if max_new_positions is None or max_new_positions < 0:
+            blockers.append("invalid_or_missing_max_new_positions")
+
+    open_symbols = _normalize_symbol_set(existing_open_symbols)
+    if open_symbols is None:
+        blockers.append("existing_open_symbols_not_supplied")
+        open_symbols = set()
+
+    pending_symbols = _normalize_symbol_set(pending_order_symbols)
+    if pending_symbols is None:
+        blockers.append("pending_order_symbols_not_supplied")
+        pending_symbols = set()
+
+    symbol_cap = _coerce_float(symbol_risk_cap_dollars)
+    if symbol_risk_cap_dollars is not None and (
+        symbol_cap is None or not math.isfinite(symbol_cap) or symbol_cap <= 0
+    ):
+        blockers.append("invalid_symbol_risk_cap_dollars")
+
+    if not selected_trade_sequence_rows:
+        decision_state = str(
+            selected_trade_sequence_summary.get("decision_state") or ""
+        ).strip().lower()
+        if decision_state != "valid_no_trade":
+            blockers.append("no_selected_trade_sequence_rows")
+
+    sequenced_rows = sorted(selected_trade_sequence_rows, key=_sequence_sort_key)
+
+    max_heat_dollars = (
+        account_equity * heat_pct
+        if account_equity is not None and heat_pct is not None
+        else 0.0
+    )
+    remaining_heat_dollars = max(
+        max_heat_dollars - (open_risk or 0.0),
+        0.0,
+    )
+    base_trade_risk_budget = (
+        min(
+            max(account_equity * risk_per_trade_pct, 0.0),
+            max_trade_risk_dollars,
+        )
+        if account_equity is not None
+        and math.isfinite(risk_per_trade_pct)
+        and math.isfinite(max_trade_risk_dollars)
+        else 0.0
+    )
+
+    rows: list[dict[str, Any]] = []
+    newly_allocated_risk = 0.0
+    allocated_position_count = 0
+    leakage_counts: Counter[str] = Counter()
+
+    for sizing_index, sequence_row in enumerate(sequenced_rows, start=1):
+        symbol = str(sequence_row.get("symbol") or "").strip() or None
+        symbol_key = symbol.upper() if symbol else None
+        inherited_reasons = _as_list(sequence_row.get("portfolio_skip_reasons"))
+        no_trade = _row_is_no_trade(sequence_row)
+        sequence_usable = bool(sequence_row.get("portfolio_usable"))
+        skip_reasons: list[str] = []
+
+        leakage_flags = _current_leakage_flags(sequence_row)
+        for flag in leakage_flags:
+            leakage_counts[flag] += 1
+            skip_reasons.append(flag)
+
+        if no_trade:
+            skip_reasons.append("no_trade")
+        elif not sequence_usable:
+            skip_reasons.append("sequence_row_not_portfolio_usable")
+            skip_reasons.extend(inherited_reasons)
+
+        if symbol_key and symbol_key in open_symbols:
+            skip_reasons.append("existing_open_symbol")
+
+        if symbol_key and symbol_key in pending_symbols:
+            skip_reasons.append("pending_order_symbol")
+
+        if (
+            max_new_positions is not None
+            and allocated_position_count >= max_new_positions
+        ):
+            skip_reasons.append("max_new_positions_reached")
+
+        heat_before_trade = max(
+            remaining_heat_dollars - newly_allocated_risk,
+            0.0,
+        )
+        risk_budget_dollars = min(base_trade_risk_budget, heat_before_trade)
+        if symbol_cap is not None:
+            risk_budget_dollars = min(risk_budget_dollars, symbol_cap)
+
+        if sequence_usable and not no_trade and not skip_reasons:
+            if risk_budget_dollars <= 0:
+                skip_reasons.append("portfolio_heat_exhausted")
+
+        can_allocate = (
+            sequence_usable
+            and not no_trade
+            and not skip_reasons
+            and not blockers
+            and risk_budget_dollars > 0
+        )
+
+        execution_realism = _extract_execution_realism_fields(sequence_row)
+        unique_skip_reasons = sorted(set(skip_reasons))
+
+        if can_allocate:
+            sizing_state = "sized"
+            position_risk_dollars = risk_budget_dollars
+            newly_allocated_risk += position_risk_dollars
+            allocated_position_count += 1
+        else:
+            sizing_state = "skipped"
+            position_risk_dollars = None
+
+        rows.append(
+            {
+                "position_sizing_id": f"portfolio_position_sizing_{sizing_index:08d}",
+                "replay_index": sizing_index,
+                "decision_mode": CURRENT_DECISION_MODE,
+                "sizing_scope": "risk_budget_only",
+                "sizing_state": sizing_state,
+                "sizing_skip_reasons": unique_skip_reasons,
+                "sequence_id": sequence_row.get("sequence_id"),
+                "sequence_index": sequence_row.get("sequence_index"),
+                "trade_key": sequence_row.get("trade_key"),
+                "decision_date": sequence_row.get("decision_date"),
+                "symbol": symbol,
+                "selected_strategy": sequence_row.get("selected_strategy"),
+                "current_account_equity": account_equity,
+                "risk_per_trade_pct": risk_per_trade_pct,
+                "base_trade_risk_budget_dollars": base_trade_risk_budget,
+                "available_portfolio_heat_before_trade_dollars": heat_before_trade,
+                "max_trade_risk_dollars": max_trade_risk_dollars,
+                "max_portfolio_heat_pct": heat_pct,
+                "symbol_risk_cap_dollars": symbol_cap,
+                "position_risk_dollars": position_risk_dollars,
+                "target_max_loss_dollars": position_risk_dollars,
+                "contract_quantity": None,
+                "contract_quantity_state": "deferred_to_execution_translation",
+                "realized_return": None,
+                "realized_pnl_dollars": None,
+                "equity_before_trade": None,
+                "equity_after_trade": None,
+                "compounding": False,
+                "requires_manual_approval": True,
+                "trade_authorization": "not_authorized_by_position_sizing",
+                "source_sequence_reference": {
+                    "original_index": sequence_row.get("original_index"),
+                    "source_fields": sequence_row.get("source_fields", {}),
+                },
+                **execution_realism,
+            }
+        )
+
+    if leakage_counts:
+        blockers.append("selection_leakage_flags_detected")
+
+    sized_rows = [row for row in rows if row["sizing_state"] == "sized"]
+    skipped_rows = [row for row in rows if row["sizing_state"] == "skipped"]
+    no_trade_rows = [row for row in rows if "no_trade" in row["sizing_skip_reasons"]]
+    selected_usable_rows = [
+        row
+        for row in sequenced_rows
+        if bool(row.get("portfolio_usable")) and not _row_is_no_trade(row)
+    ]
+
+    sizing_skip_reason_counts = Counter(
+        reason
+        for row in skipped_rows
+        for reason in row["sizing_skip_reasons"]
+    )
+
+    if blockers:
+        decision_state = "blocked"
+    elif sized_rows:
+        decision_state = "current_position_sizing_ready"
+    else:
+        decision_state = "valid_no_trade"
+
+    output_rows_path = output_dir / "signalforge_portfolio_position_sizing_replay.jsonl"
+    output_summary_path = (
+        output_dir / "signalforge_portfolio_position_sizing_replay_summary.json"
+    )
+
+    summary = {
+        "adapter_type": "portfolio_position_sizing_replay_builder",
+        "artifact_type": "signalforge_portfolio_position_sizing_replay",
+        "contract": "portfolio_position_sizing_replay",
+        "decision_mode": CURRENT_DECISION_MODE,
+        "decision_state": decision_state,
+        "sizing_scope": "risk_budget_only",
+        "is_ready": len(blockers) == 0,
+        "blocker_count": len(blockers),
+        "blockers": blockers,
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "input_sequence_row_count": len(selected_trade_sequence_rows),
+        "selected_usable_sequence_row_count": len(selected_usable_rows),
+        "no_trade_row_count": len(no_trade_rows),
+        "sized_trade_count": len(sized_rows),
+        "skipped_sequence_row_count": len(skipped_rows),
+        "sizing_skip_reason_counts": dict(sorted(sizing_skip_reason_counts.items())),
+        "leakage_flag_counts": dict(sorted(leakage_counts.items())),
+        "capital_model": {
+            "current_account_equity": account_equity,
+            "risk_per_trade_pct": risk_per_trade_pct,
+            "max_trade_risk_dollars": max_trade_risk_dollars,
+            "max_portfolio_heat_pct": heat_pct,
+            "max_portfolio_heat_dollars": max_heat_dollars,
+            "existing_open_risk_dollars": open_risk,
+            "newly_allocated_risk_dollars": newly_allocated_risk,
+            "total_risk_after_new_allocations_dollars": (open_risk or 0.0)
+            + newly_allocated_risk,
+            "remaining_portfolio_heat_dollars": max(
+                remaining_heat_dollars - newly_allocated_risk,
+                0.0,
+            ),
+            "max_new_positions": max_new_positions,
+            "symbol_risk_cap_dollars": symbol_cap,
+            "compounding": False,
+            "position_risk_formula": (
+                "min(account_equity * risk_per_trade_pct, "
+                "max_trade_risk_dollars, remaining_portfolio_heat, "
+                "optional_symbol_risk_cap)"
+            ),
+        },
+        "account_state": {
+            "existing_open_symbol_count": len(open_symbols),
+            "pending_order_symbol_count": len(pending_symbols),
+            "existing_open_symbols": sorted(open_symbols),
+            "pending_order_symbols": sorted(pending_symbols),
+        },
+        "requires_manual_approval": True,
+        "trade_authorization": "not_authorized_by_position_sizing",
+        "depends_on": {
+            "selected_trade_sequence_rows": "current_selected_trade_sequence",
+            "selected_trade_sequence_summary": "current_selected_trade_sequence_summary",
+        },
+        "paths": {
+            "rows_path": str(output_rows_path),
+            "summary_path": str(output_summary_path),
+        },
+        "explicit_exclusions": [
+            "realized_returns",
+            "realized_pnl",
+            "historical_compounding",
+            "contract_quantity_selection",
+            "option_chain_selection",
+            "broker_execution",
+            "live_orders",
+            "automatic_order_submission",
+        ],
+    }
+
+    write_jsonl(output_rows_path, rows)
+    write_json(output_summary_path, summary)
+
+    return PortfolioPositionSizingReplayResult(rows=rows, summary=summary)
+
+
+def build_portfolio_position_sizing_replay(
+    *,
+    selected_trade_sequence_rows: list[dict[str, Any]],
+    selected_trade_sequence_summary: dict[str, Any],
+    output_dir: str | Path,
+    starting_equity: float = 100000.0,
+    risk_per_trade_pct: float = 0.01,
+    max_trade_risk_dollars: float = 1000.0,
+    min_realized_return: float = -1.0,
+    max_realized_return: float = 10.0,
+    mode: str = HISTORICAL_REPLAY_MODE,
+    current_account_equity: float | None = None,
+    max_portfolio_heat_pct: float | None = None,
+    existing_open_risk_dollars: float | None = None,
+    max_new_positions: int | None = None,
+    existing_open_symbols: Iterable[str] | None = None,
+    pending_order_symbols: Iterable[str] | None = None,
+    symbol_risk_cap_dollars: float | None = None,
+) -> PortfolioPositionSizingReplayResult:
+    mode = _normalize_position_sizing_mode(mode)
+
+    if mode == HISTORICAL_REPLAY_MODE:
+        return _build_historical_portfolio_position_sizing_replay(
+            selected_trade_sequence_rows=selected_trade_sequence_rows,
+            selected_trade_sequence_summary=selected_trade_sequence_summary,
+            output_dir=output_dir,
+            starting_equity=starting_equity,
+            risk_per_trade_pct=risk_per_trade_pct,
+            max_trade_risk_dollars=max_trade_risk_dollars,
+            min_realized_return=min_realized_return,
+            max_realized_return=max_realized_return,
+        )
+
+    return _build_current_portfolio_position_sizing(
+        selected_trade_sequence_rows=selected_trade_sequence_rows,
+        selected_trade_sequence_summary=selected_trade_sequence_summary,
+        output_dir=output_dir,
+        current_account_equity=current_account_equity,
+        risk_per_trade_pct=risk_per_trade_pct,
+        max_trade_risk_dollars=max_trade_risk_dollars,
+        max_portfolio_heat_pct=max_portfolio_heat_pct,
+        existing_open_risk_dollars=existing_open_risk_dollars,
+        max_new_positions=max_new_positions,
+        existing_open_symbols=existing_open_symbols,
+        pending_order_symbols=pending_order_symbols,
+        symbol_risk_cap_dollars=symbol_risk_cap_dollars,
+    )
+
+
 def build_from_paths(
     *,
     selected_trade_sequence_rows_path: str | Path,
@@ -903,6 +1339,14 @@ def build_from_paths(
     max_trade_risk_dollars: float = 1000.0,
     min_realized_return: float = -1.0,
     max_realized_return: float = 10.0,
+    mode: str = HISTORICAL_REPLAY_MODE,
+    current_account_equity: float | None = None,
+    max_portfolio_heat_pct: float | None = None,
+    existing_open_risk_dollars: float | None = None,
+    max_new_positions: int | None = None,
+    existing_open_symbols: Iterable[str] | None = None,
+    pending_order_symbols: Iterable[str] | None = None,
+    symbol_risk_cap_dollars: float | None = None,
 ) -> PortfolioPositionSizingReplayResult:
     selected_trade_sequence_rows = read_jsonl(selected_trade_sequence_rows_path)
     selected_trade_sequence_summary = read_json(selected_trade_sequence_summary_path)
@@ -916,4 +1360,12 @@ def build_from_paths(
         max_trade_risk_dollars=max_trade_risk_dollars,
         min_realized_return=min_realized_return,
         max_realized_return=max_realized_return,
+        mode=mode,
+        current_account_equity=current_account_equity,
+        max_portfolio_heat_pct=max_portfolio_heat_pct,
+        existing_open_risk_dollars=existing_open_risk_dollars,
+        max_new_positions=max_new_positions,
+        existing_open_symbols=existing_open_symbols,
+        pending_order_symbols=pending_order_symbols,
+        symbol_risk_cap_dollars=symbol_risk_cap_dollars,
     )
