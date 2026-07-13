@@ -11,6 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from signalforge.engines.portfolio_construction.account_state import (
+    validate_account_state_payload,
+)
+
 
 HISTORICAL_REPLAY_MODE = "historical_replay"
 CURRENT_DECISION_MODE = "current_decision"
@@ -100,6 +104,10 @@ def _coerce_float(value: Any) -> float | None:
         return parsed / 100.0
 
     return parsed
+
+
+def _round_money(value: float) -> float:
+    return round(float(value) + 0.0, 2)
 
 
 def _coerce_int(value: Any) -> int | None:
@@ -972,6 +980,7 @@ def _build_current_portfolio_position_sizing(
     selected_trade_sequence_rows: list[dict[str, Any]],
     selected_trade_sequence_summary: dict[str, Any],
     output_dir: str | Path,
+    account_state: dict[str, Any] | None,
     current_account_equity: float | None,
     risk_per_trade_pct: float,
     max_trade_risk_dollars: float,
@@ -996,9 +1005,143 @@ def _build_current_portfolio_position_sizing(
     if summary_mode != CURRENT_DECISION_MODE:
         blockers.append("selected_trade_sequence_mode_mismatch")
 
-    account_equity = _coerce_float(current_account_equity)
+    account_state_contract: dict[str, Any] | None = None
+    account_state_source = "legacy_scalar_inputs"
+    pending_order_reserved_risk = 0.0
+    available_funds: float | None = None
+    buying_power: float | None = None
+
+    if account_state is not None:
+        account_state_result = validate_account_state_payload(account_state)
+        account_state_contract = account_state_result.account_state
+        account_state_source = "validated_account_state_contract"
+
+        if not account_state_result.summary.get("is_ready"):
+            blockers.extend(
+                f"account_state:{blocker}"
+                for blocker in account_state_result.summary.get("blockers", [])
+            )
+
+        account_metrics = account_state_contract.get("account_metrics", {})
+        derived_risk_state = account_state_contract.get("derived_risk_state", {})
+
+        account_equity = _coerce_float(
+            account_metrics.get("net_liquidation_value")
+        )
+        available_funds = _coerce_float(account_metrics.get("available_funds"))
+        buying_power = _coerce_float(account_metrics.get("buying_power"))
+        open_risk = _coerce_float(
+            derived_risk_state.get("existing_open_risk_dollars")
+        )
+        pending_order_reserved_risk = _coerce_float(
+            derived_risk_state.get("pending_order_reserved_risk_dollars")
+        ) or 0.0
+        committed_risk = _coerce_float(
+            derived_risk_state.get("total_committed_risk_dollars")
+        )
+        open_symbols = set(
+            str(value).strip().upper()
+            for value in derived_risk_state.get("existing_open_symbols", [])
+            if str(value).strip()
+        )
+        pending_symbols = set(
+            str(value).strip().upper()
+            for value in derived_risk_state.get("pending_order_symbols", [])
+            if str(value).strip()
+        )
+
+        # A current account snapshot may be captured after the market-data decision
+        # date, but it may not predate the decision rows it is constraining.
+        decision_dates = sorted(
+            {
+                str(row.get("decision_date") or "").strip()[:10]
+                for row in selected_trade_sequence_rows
+                if str(row.get("decision_date") or "").strip()
+            }
+        )
+        account_as_of_date = str(
+            account_state_contract.get("as_of_date") or ""
+        ).strip()[:10]
+        if decision_dates and (
+            not account_as_of_date or account_as_of_date < decision_dates[-1]
+        ):
+            blockers.append("account_state_predates_decision_date")
+
+        legacy_conflicts = []
+        legacy_equity = _coerce_float(current_account_equity)
+        if legacy_equity is not None and account_equity is not None and not math.isclose(
+            legacy_equity, account_equity, rel_tol=0.0, abs_tol=0.01
+        ):
+            legacy_conflicts.append("current_account_equity")
+
+        legacy_open_risk = _coerce_float(existing_open_risk_dollars)
+        if legacy_open_risk is not None and open_risk is not None and not math.isclose(
+            legacy_open_risk, open_risk, rel_tol=0.0, abs_tol=0.01
+        ):
+            legacy_conflicts.append("existing_open_risk_dollars")
+
+        normalized_legacy_open_symbols = _normalize_symbol_set(existing_open_symbols)
+        if (
+            normalized_legacy_open_symbols is not None
+            and normalized_legacy_open_symbols != open_symbols
+        ):
+            legacy_conflicts.append("existing_open_symbols")
+
+        normalized_legacy_pending_symbols = _normalize_symbol_set(pending_order_symbols)
+        if (
+            normalized_legacy_pending_symbols is not None
+            and normalized_legacy_pending_symbols != pending_symbols
+        ):
+            legacy_conflicts.append("pending_order_symbols")
+
+        if legacy_conflicts:
+            blockers.append(
+                "account_state_conflicts_with_legacy_inputs:"
+                + ",".join(sorted(legacy_conflicts))
+            )
+    else:
+        warnings.append("legacy_scalar_account_state_inputs_deprecated")
+        account_equity = _coerce_float(current_account_equity)
+        if account_equity is None or not math.isfinite(account_equity) or account_equity <= 0:
+            blockers.append("invalid_or_missing_current_account_equity")
+
+        open_risk = _coerce_float(existing_open_risk_dollars)
+        if open_risk is None or not math.isfinite(open_risk) or open_risk < 0:
+            blockers.append("invalid_or_missing_existing_open_risk_dollars")
+
+        committed_risk = open_risk
+
+        open_symbols = _normalize_symbol_set(existing_open_symbols)
+        if open_symbols is None:
+            blockers.append("existing_open_symbols_not_supplied")
+            open_symbols = set()
+
+        pending_symbols = _normalize_symbol_set(pending_order_symbols)
+        if pending_symbols is None:
+            blockers.append("pending_order_symbols_not_supplied")
+            pending_symbols = set()
+
     if account_equity is None or not math.isfinite(account_equity) or account_equity <= 0:
-        blockers.append("invalid_or_missing_current_account_equity")
+        if "invalid_or_missing_current_account_equity" not in blockers:
+            blockers.append("invalid_or_missing_current_account_equity")
+
+    if open_risk is None or not math.isfinite(open_risk) or open_risk < 0:
+        if "invalid_or_missing_existing_open_risk_dollars" not in blockers:
+            blockers.append("invalid_or_missing_existing_open_risk_dollars")
+
+    if committed_risk is None or not math.isfinite(committed_risk) or committed_risk < 0:
+        blockers.append("invalid_or_missing_total_committed_risk_dollars")
+        committed_risk = 0.0
+
+    if available_funds is not None and (
+        not math.isfinite(available_funds) or available_funds < 0
+    ):
+        blockers.append("invalid_account_available_funds")
+
+    if buying_power is not None and (
+        not math.isfinite(buying_power) or buying_power < 0
+    ):
+        blockers.append("invalid_account_buying_power")
 
     if not math.isfinite(risk_per_trade_pct) or not 0 < risk_per_trade_pct <= 1:
         blockers.append("invalid_risk_per_trade_pct")
@@ -1010,26 +1153,12 @@ def _build_current_portfolio_position_sizing(
     if heat_pct is None or not math.isfinite(heat_pct) or not 0 < heat_pct <= 1:
         blockers.append("invalid_or_missing_max_portfolio_heat_pct")
 
-    open_risk = _coerce_float(existing_open_risk_dollars)
-    if open_risk is None or not math.isfinite(open_risk) or open_risk < 0:
-        blockers.append("invalid_or_missing_existing_open_risk_dollars")
-
     if max_new_positions is None or isinstance(max_new_positions, bool):
         blockers.append("invalid_or_missing_max_new_positions")
     else:
         max_new_positions = _coerce_int(max_new_positions)
         if max_new_positions is None or max_new_positions < 0:
             blockers.append("invalid_or_missing_max_new_positions")
-
-    open_symbols = _normalize_symbol_set(existing_open_symbols)
-    if open_symbols is None:
-        blockers.append("existing_open_symbols_not_supplied")
-        open_symbols = set()
-
-    pending_symbols = _normalize_symbol_set(pending_order_symbols)
-    if pending_symbols is None:
-        blockers.append("pending_order_symbols_not_supplied")
-        pending_symbols = set()
 
     symbol_cap = _coerce_float(symbol_risk_cap_dollars)
     if symbol_risk_cap_dollars is not None and (
@@ -1046,16 +1175,20 @@ def _build_current_portfolio_position_sizing(
 
     sequenced_rows = sorted(selected_trade_sequence_rows, key=_sequence_sort_key)
 
-    max_heat_dollars = (
+    max_heat_dollars = _round_money(
         account_equity * heat_pct
         if account_equity is not None and heat_pct is not None
         else 0.0
     )
-    remaining_heat_dollars = max(
-        max_heat_dollars - (open_risk or 0.0),
-        0.0,
+    remaining_heat_dollars = _round_money(
+        max(max_heat_dollars - (committed_risk or 0.0), 0.0)
     )
-    base_trade_risk_budget = (
+    available_new_risk_dollars = _round_money(
+        min(remaining_heat_dollars, available_funds)
+        if available_funds is not None
+        else remaining_heat_dollars
+    )
+    base_trade_risk_budget = _round_money(
         min(
             max(account_equity * risk_per_trade_pct, 0.0),
             max_trade_risk_dollars,
@@ -1102,13 +1235,16 @@ def _build_current_portfolio_position_sizing(
         ):
             skip_reasons.append("max_new_positions_reached")
 
-        heat_before_trade = max(
-            remaining_heat_dollars - newly_allocated_risk,
-            0.0,
+        heat_before_trade = _round_money(
+            max(available_new_risk_dollars - newly_allocated_risk, 0.0)
         )
-        risk_budget_dollars = min(base_trade_risk_budget, heat_before_trade)
+        risk_budget_dollars = _round_money(
+            min(base_trade_risk_budget, heat_before_trade)
+        )
         if symbol_cap is not None:
-            risk_budget_dollars = min(risk_budget_dollars, symbol_cap)
+            risk_budget_dollars = _round_money(
+                min(risk_budget_dollars, symbol_cap)
+            )
 
         if sequence_usable and not no_trade and not skip_reasons:
             if risk_budget_dollars <= 0:
@@ -1128,7 +1264,9 @@ def _build_current_portfolio_position_sizing(
         if can_allocate:
             sizing_state = "sized"
             position_risk_dollars = risk_budget_dollars
-            newly_allocated_risk += position_risk_dollars
+            newly_allocated_risk = _round_money(
+                newly_allocated_risk + position_risk_dollars
+            )
             allocated_position_count += 1
         else:
             sizing_state = "skipped"
@@ -1149,6 +1287,20 @@ def _build_current_portfolio_position_sizing(
                 "symbol": symbol,
                 "selected_strategy": sequence_row.get("selected_strategy"),
                 "current_account_equity": account_equity,
+                "account_state_source": account_state_source,
+                "account_state_id": (
+                    account_state_contract.get("account_state_id")
+                    if account_state_contract
+                    else None
+                ),
+                "account_state_as_of_utc": (
+                    account_state_contract.get("as_of_utc")
+                    if account_state_contract
+                    else None
+                ),
+                "available_funds_at_run_dollars": available_funds,
+                "buying_power_at_run_dollars": buying_power,
+                "committed_risk_before_run_dollars": committed_risk,
                 "risk_per_trade_pct": risk_per_trade_pct,
                 "base_trade_risk_budget_dollars": base_trade_risk_budget,
                 "available_portfolio_heat_before_trade_dollars": heat_before_trade,
@@ -1230,12 +1382,19 @@ def _build_current_portfolio_position_sizing(
             "max_portfolio_heat_pct": heat_pct,
             "max_portfolio_heat_dollars": max_heat_dollars,
             "existing_open_risk_dollars": open_risk,
+            "pending_order_reserved_risk_dollars": pending_order_reserved_risk,
+            "total_committed_risk_before_new_allocations_dollars": committed_risk,
+            "available_funds_dollars": available_funds,
+            "buying_power_dollars": buying_power,
             "newly_allocated_risk_dollars": newly_allocated_risk,
-            "total_risk_after_new_allocations_dollars": (open_risk or 0.0)
-            + newly_allocated_risk,
-            "remaining_portfolio_heat_dollars": max(
-                remaining_heat_dollars - newly_allocated_risk,
-                0.0,
+            "total_risk_after_new_allocations_dollars": _round_money(
+                (committed_risk or 0.0) + newly_allocated_risk
+            ),
+            "remaining_portfolio_heat_dollars": _round_money(
+                max(remaining_heat_dollars - newly_allocated_risk, 0.0)
+            ),
+            "remaining_available_new_risk_dollars": _round_money(
+                max(available_new_risk_dollars - newly_allocated_risk, 0.0)
             ),
             "max_new_positions": max_new_positions,
             "symbol_risk_cap_dollars": symbol_cap,
@@ -1243,14 +1402,38 @@ def _build_current_portfolio_position_sizing(
             "position_risk_formula": (
                 "min(account_equity * risk_per_trade_pct, "
                 "max_trade_risk_dollars, remaining_portfolio_heat, "
-                "optional_symbol_risk_cap)"
+                "available_funds_if_supplied, optional_symbol_risk_cap)"
             ),
         },
         "account_state": {
+            "source": account_state_source,
+            "account_state_id": (
+                account_state_contract.get("account_state_id")
+                if account_state_contract
+                else None
+            ),
+            "as_of_utc": (
+                account_state_contract.get("as_of_utc")
+                if account_state_contract
+                else None
+            ),
+            "as_of_date": (
+                account_state_contract.get("as_of_date")
+                if account_state_contract
+                else None
+            ),
             "existing_open_symbol_count": len(open_symbols),
             "pending_order_symbol_count": len(pending_symbols),
             "existing_open_symbols": sorted(open_symbols),
             "pending_order_symbols": sorted(pending_symbols),
+            "existing_open_risk_dollars": open_risk,
+            "pending_order_reserved_risk_dollars": pending_order_reserved_risk,
+            "total_committed_risk_dollars": committed_risk,
+            "account_state_contract_is_ready": (
+                account_state_contract.get("is_ready")
+                if account_state_contract
+                else None
+            ),
         },
         "requires_manual_approval": True,
         "trade_authorization": "not_authorized_by_position_sizing",
@@ -1291,6 +1474,7 @@ def build_portfolio_position_sizing_replay(
     min_realized_return: float = -1.0,
     max_realized_return: float = 10.0,
     mode: str = HISTORICAL_REPLAY_MODE,
+    account_state: dict[str, Any] | None = None,
     current_account_equity: float | None = None,
     max_portfolio_heat_pct: float | None = None,
     existing_open_risk_dollars: float | None = None,
@@ -1317,6 +1501,7 @@ def build_portfolio_position_sizing_replay(
         selected_trade_sequence_rows=selected_trade_sequence_rows,
         selected_trade_sequence_summary=selected_trade_sequence_summary,
         output_dir=output_dir,
+        account_state=account_state,
         current_account_equity=current_account_equity,
         risk_per_trade_pct=risk_per_trade_pct,
         max_trade_risk_dollars=max_trade_risk_dollars,
@@ -1340,6 +1525,8 @@ def build_from_paths(
     min_realized_return: float = -1.0,
     max_realized_return: float = 10.0,
     mode: str = HISTORICAL_REPLAY_MODE,
+    account_state_path: str | Path | None = None,
+    account_state: dict[str, Any] | None = None,
     current_account_equity: float | None = None,
     max_portfolio_heat_pct: float | None = None,
     existing_open_risk_dollars: float | None = None,
@@ -1351,6 +1538,14 @@ def build_from_paths(
     selected_trade_sequence_rows = read_jsonl(selected_trade_sequence_rows_path)
     selected_trade_sequence_summary = read_json(selected_trade_sequence_summary_path)
 
+    if account_state_path is not None:
+        path_account_state = read_json(account_state_path)
+        if account_state is not None and account_state != path_account_state:
+            raise ValueError(
+                "account_state and account_state_path supplied different payloads"
+            )
+        account_state = path_account_state
+
     return build_portfolio_position_sizing_replay(
         selected_trade_sequence_rows=selected_trade_sequence_rows,
         selected_trade_sequence_summary=selected_trade_sequence_summary,
@@ -1361,6 +1556,7 @@ def build_from_paths(
         min_realized_return=min_realized_return,
         max_realized_return=max_realized_return,
         mode=mode,
+        account_state=account_state,
         current_account_equity=current_account_equity,
         max_portfolio_heat_pct=max_portfolio_heat_pct,
         existing_open_risk_dollars=existing_open_risk_dollars,

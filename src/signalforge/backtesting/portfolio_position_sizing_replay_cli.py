@@ -82,10 +82,22 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--account-state",
+        default=None,
+        help=(
+            "Path to a validated or raw SignalForge account-state JSON. "
+            "Preferred for current_decision mode."
+        ),
+    )
+
+    parser.add_argument(
         "--current-account-equity",
         type=float,
         default=None,
-        help="Current account net liquidation value. Required in current_decision mode.",
+        help=(
+            "Legacy scalar account net liquidation value. Prefer --account-state "
+            "for current_decision mode."
+        ),
     )
 
     parser.add_argument(
@@ -99,7 +111,10 @@ def parse_args() -> argparse.Namespace:
         "--existing-open-risk-dollars",
         type=float,
         default=None,
-        help="Current maximum-loss risk already open. Required in current_decision mode.",
+        help=(
+            "Legacy scalar maximum-loss risk already open. Required only when "
+            "--account-state is not supplied in current_decision mode."
+        ),
     )
 
     parser.add_argument(
@@ -114,9 +129,8 @@ def parse_args() -> argparse.Namespace:
         action="append",
         default=None,
         help=(
-            "Symbol already represented by an open position. Repeat for each symbol. "
-            "Supply the option explicitly, even with no values through direct API use, "
-            "for current_decision account-state completeness."
+            "Legacy scalar symbol already represented by an open position. Repeat "
+            "for each symbol when --account-state is not supplied."
         ),
     )
 
@@ -124,7 +138,10 @@ def parse_args() -> argparse.Namespace:
         "--pending-order-symbol",
         action="append",
         default=None,
-        help="Symbol with a pending order. Repeat for each symbol.",
+        help=(
+            "Legacy scalar symbol with a pending order. Repeat for each symbol "
+            "when --account-state is not supplied."
+        ),
     )
 
     parser.add_argument(
@@ -146,7 +163,7 @@ def main() -> int:
     # argparse cannot express an explicit empty repeated option.  For the CLI,
     # current mode treats omitted symbol lists as empty declarations, while the
     # direct Python API can still distinguish None from an explicit empty list.
-    if args.mode == CURRENT_DECISION_MODE:
+    if args.mode == CURRENT_DECISION_MODE and not args.account_state:
         if existing_open_symbols is None:
             existing_open_symbols = []
         if pending_order_symbols is None:
@@ -162,6 +179,7 @@ def main() -> int:
         min_realized_return=args.min_realized_return,
         max_realized_return=args.max_realized_return,
         mode=args.mode,
+        account_state_path=(Path(args.account_state) if args.account_state else None),
         current_account_equity=args.current_account_equity,
         max_portfolio_heat_pct=args.max_portfolio_heat_pct,
         existing_open_risk_dollars=args.existing_open_risk_dollars,
