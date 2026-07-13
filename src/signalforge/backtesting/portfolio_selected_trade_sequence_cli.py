@@ -40,6 +40,16 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Output directory for portfolio selected trade sequence artifacts.",
     )
+    parser.add_argument(
+        "--mode",
+        choices=("historical_replay", "current_decision"),
+        default="historical_replay",
+        help=(
+            "Sequence mode. historical_replay requires realized outcomes; "
+            "current_decision forbids outcome-dependent selection and accepts "
+            "unresolved current trades."
+        ),
+    )
 
     args = parser.parse_args()
 
@@ -62,6 +72,7 @@ def main() -> int:
         strategy_selection_rows_path=Path(args.rows_path),
         strategy_selection_summary_path=Path(args.summary_path),
         output_dir=Path(args.output_dir),
+        mode=args.mode,
     )
 
     print(json.dumps(result.summary, indent=2, sort_keys=True))

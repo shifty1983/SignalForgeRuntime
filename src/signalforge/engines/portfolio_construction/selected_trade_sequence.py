@@ -119,6 +119,68 @@ DATA_STATE_FIELDS = (
     "source_row.data_state",
 )
 
+HISTORICAL_REPLAY_MODE = "historical_replay"
+CURRENT_DECISION_MODE = "current_decision"
+VALID_SEQUENCE_MODES = (
+    HISTORICAL_REPLAY_MODE,
+    CURRENT_DECISION_MODE,
+)
+
+CURRENT_EXPECTANCY_ASOF_FIELDS = EXPECTANCY_ASOF_FIELDS + (
+    "selected_training_window_end",
+    "selected_expectancy_asof_date",
+    "source_candidate.training_window_end",
+    "source_candidate.expectancy_asof_date",
+    "source_row.selected_training_window_end",
+    "source_row.selected_expectancy_asof_date",
+    "source_row.source_candidate.training_window_end",
+    "source_row.source_candidate.expectancy_asof_date",
+)
+
+CURRENT_DATA_STATE_FIELDS = DATA_STATE_FIELDS + (
+    "selected_data_state",
+    "source_candidate.data_state",
+    "source_row.selected_data_state",
+    "source_row.source_candidate.data_state",
+)
+
+CURRENT_ROW_OUTCOME_FLAG_FIELDS = (
+    "uses_current_row_outcome",
+    "selection_uses_current_row_outcome",
+    "source_candidate.uses_current_row_outcome",
+    "source_row.uses_current_row_outcome",
+    "source_row.selection_uses_current_row_outcome",
+    "source_row.source_candidate.uses_current_row_outcome",
+)
+
+FUTURE_ROW_FLAG_FIELDS = (
+    "uses_future_rows",
+    "selection_uses_future_rows",
+    "source_candidate.uses_future_rows",
+    "source_row.uses_future_rows",
+    "source_row.selection_uses_future_rows",
+    "source_row.source_candidate.uses_future_rows",
+)
+
+REALIZED_OUTCOME_SELECTION_FLAG_FIELDS = (
+    "selection_uses_realized_outcome",
+    "uses_realized_outcome_for_selection",
+    "source_row.selection_uses_realized_outcome",
+    "source_row.uses_realized_outcome_for_selection",
+)
+
+CURRENT_DECISION_ALLOWED_DATA_STATES = {
+    "complete",
+    "ready",
+    "available",
+    "partial_contract_outcome_missing",
+    "contract_outcome_missing",
+    "missing_contract_outcome",
+    "outcome_pending",
+    "outcome_unavailable",
+    "outcome_not_available",
+}
+
 
 @dataclass(frozen=True)
 class PortfolioSelectedTradeSequenceResult:
@@ -290,6 +352,138 @@ def _has_contract_outcome_missing_state(row: dict[str, Any]) -> bool:
     )
 
     return any(term in joined for term in contract_terms)
+
+
+def _normalize_sequence_mode(mode: str) -> str:
+    normalized = str(mode or HISTORICAL_REPLAY_MODE).strip().lower()
+    if normalized not in VALID_SEQUENCE_MODES:
+        raise ValueError(
+            f"Unsupported selected-trade-sequence mode: {mode!r}. "
+            f"Expected one of {VALID_SEQUENCE_MODES}."
+        )
+    return normalized
+
+
+def _is_truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value != 0
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "y"}
+    return False
+
+
+def _any_truthy_by_path(row: dict[str, Any], fields: tuple[str, ...]) -> bool:
+    return any(_is_truthy(_get_by_path(row, field)) for field in fields)
+
+
+def _row_is_no_trade(row: dict[str, Any]) -> bool:
+    selection_state = _string_or_none(row.get("selection_state"))
+    data_state = _string_or_none(row.get("data_state"))
+    outcome_state = _string_or_none(row.get("outcome_state"))
+
+    return (
+        selection_state == "no_trade"
+        or row.get("is_selected_trade") is False
+        or data_state == "no_trade"
+        or outcome_state == "no_trade"
+    )
+
+
+def _collect_current_data_states(row: dict[str, Any]) -> list[str]:
+    states: list[str] = []
+    for field in CURRENT_DATA_STATE_FIELDS:
+        value = _get_by_path(row, field)
+        if value is None or value == "":
+            continue
+        if isinstance(value, list):
+            states.extend(str(item) for item in value if item not in (None, ""))
+        else:
+            states.append(str(value))
+    return states
+
+
+def _current_data_state_is_usable(row: dict[str, Any]) -> bool:
+    states = _collect_current_data_states(row)
+    if not states:
+        return True
+
+    for raw_state in states:
+        normalized = raw_state.strip().lower()
+        if normalized in CURRENT_DECISION_ALLOWED_DATA_STATES:
+            continue
+        if "contract_outcome_missing" in normalized:
+            continue
+        return False
+
+    return True
+
+
+def _selection_summary_ready_for_mode(
+    *,
+    strategy_selection_summary: dict[str, Any],
+    strategy_selection_rows: list[dict[str, Any]],
+    mode: str,
+) -> tuple[bool, str | None]:
+    if bool(strategy_selection_summary.get("is_ready")):
+        return True, None
+
+    if mode != CURRENT_DECISION_MODE:
+        return False, None
+
+    if strategy_selection_summary.get("decision_state") == "valid_no_trade":
+        return True, "strategy_selection_summary_valid_no_trade"
+
+    all_no_trade = bool(strategy_selection_rows) and all(
+        _row_is_no_trade(row) for row in strategy_selection_rows
+    )
+    blockers = {
+        str(value)
+        for value in strategy_selection_summary.get("blockers", [])
+        if value not in (None, "")
+    }
+    allowed_no_trade_blockers = {
+        "no_selected_strategy_rows",
+        "no_selected_trade_rows",
+    }
+
+    if all_no_trade and blockers and blockers.issubset(allowed_no_trade_blockers):
+        return True, "strategy_selection_summary_no_trade_only"
+
+    return False, None
+
+
+def _apply_legacy_historical_row_shape(rows: list[dict[str, Any]]) -> None:
+    legacy_v3_2_2_row_excluded_fields = {
+        "contract_count",
+        "contract_count_source",
+        "contract_quantity",
+        "data_state",
+        "fallback_contract_count",
+        "is_portfolio_reconstructable",
+        "is_selected_trade",
+        "option_liquidity_state",
+        "outcome_state",
+        "selection_state",
+    }
+
+    for sequenced_row in rows:
+        skip_reasons = sequenced_row.get("portfolio_skip_reasons")
+        if isinstance(skip_reasons, list) and "no_trade" in skip_reasons:
+            legacy_skip_reasons = []
+
+            if sequenced_row.get("selected_strategy") in (None, ""):
+                legacy_skip_reasons.append("missing_selected_strategy")
+
+            if sequenced_row.get("realized_return") in (None, ""):
+                legacy_skip_reasons.append("missing_realized_return")
+
+            if legacy_skip_reasons:
+                sequenced_row["portfolio_skip_reasons"] = legacy_skip_reasons
+
+        for excluded_field in legacy_v3_2_2_row_excluded_fields:
+            sequenced_row.pop(excluded_field, None)
 
 
 
@@ -521,7 +715,14 @@ def _execution_realism_coverage(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "leg_payload_coverage": pct(lambda row: bool(legs(row))),
     }
 
-def _extract_trade(row: dict[str, Any], original_index: int) -> dict[str, Any]:
+def _extract_trade(
+    row: dict[str, Any],
+    original_index: int,
+    *,
+    mode: str = HISTORICAL_REPLAY_MODE,
+) -> dict[str, Any]:
+    mode = _normalize_sequence_mode(mode)
+
     raw_date, date_source_field = _first_present_with_path(row, DATE_FIELDS)
     parsed_date = _parse_date(raw_date)
 
@@ -535,28 +736,41 @@ def _extract_trade(row: dict[str, Any], original_index: int) -> dict[str, Any]:
         row,
         REALIZED_RETURN_FIELDS,
     )
-    realized_return = _coerce_float(raw_return)
+    extracted_realized_return = _coerce_float(raw_return)
+    realized_return = (
+        extracted_realized_return
+        if mode == HISTORICAL_REPLAY_MODE
+        else None
+    )
 
+    expectancy_fields = (
+        EXPECTANCY_ASOF_FIELDS
+        if mode == HISTORICAL_REPLAY_MODE
+        else CURRENT_EXPECTANCY_ASOF_FIELDS
+    )
     expectancy_asof_raw, expectancy_asof_source_field = _first_present_with_path(
         row,
-        EXPECTANCY_ASOF_FIELDS,
+        expectancy_fields,
     )
     expectancy_asof_date = _parse_date(expectancy_asof_raw)
 
     skip_reasons: list[str] = []
 
     selection_state = _string_or_none(row.get("selection_state"))
-    data_state = _string_or_none(row.get("data_state"))
-    outcome_state = _string_or_none(row.get("outcome_state"))
+    if mode == CURRENT_DECISION_MODE:
+        data_state = _string_or_none(
+            row.get("data_state") or row.get("selected_data_state")
+        )
+        outcome_state = _string_or_none(
+            row.get("outcome_state") or row.get("selected_outcome_state")
+        )
+    else:
+        data_state = _string_or_none(row.get("data_state"))
+        outcome_state = _string_or_none(row.get("outcome_state"))
+
     is_selected_trade = row.get("is_selected_trade")
     is_portfolio_reconstructable = row.get("is_portfolio_reconstructable")
-
-    is_no_trade = (
-        selection_state == "no_trade"
-        or is_selected_trade is False
-        or data_state == "no_trade"
-        or outcome_state == "no_trade"
-    )
+    is_no_trade = _row_is_no_trade(row)
 
     if parsed_date is None:
         skip_reasons.append("missing_or_invalid_decision_date")
@@ -570,20 +784,33 @@ def _extract_trade(row: dict[str, Any], original_index: int) -> dict[str, Any]:
         if strategy is None:
             skip_reasons.append("missing_selected_strategy")
 
-        if realized_return is None:
-            skip_reasons.append("missing_realized_return")
+        if mode == HISTORICAL_REPLAY_MODE:
+            if realized_return is None:
+                skip_reasons.append("missing_realized_return")
 
-        if is_portfolio_reconstructable is False:
-            skip_reasons.append("portfolio_not_reconstructable")
+            if is_portfolio_reconstructable is False:
+                skip_reasons.append("portfolio_not_reconstructable")
 
-        if data_state not in (None, "complete"):
-            skip_reasons.append("data_state_not_complete")
+            if data_state not in (None, "complete"):
+                skip_reasons.append("data_state_not_complete")
 
-        if outcome_state not in (None, "complete"):
-            skip_reasons.append("outcome_state_not_complete")
+            if outcome_state not in (None, "complete"):
+                skip_reasons.append("outcome_state_not_complete")
 
-        if _has_contract_outcome_missing_state(row):
-            skip_reasons.append("contract_outcome_missing")
+            if _has_contract_outcome_missing_state(row):
+                skip_reasons.append("contract_outcome_missing")
+        else:
+            if not _current_data_state_is_usable(row):
+                skip_reasons.append("data_state_not_current_usable")
+
+            if _any_truthy_by_path(row, CURRENT_ROW_OUTCOME_FLAG_FIELDS):
+                skip_reasons.append("uses_current_row_outcome")
+
+            if _any_truthy_by_path(row, FUTURE_ROW_FLAG_FIELDS):
+                skip_reasons.append("uses_future_rows")
+
+            if _any_truthy_by_path(row, REALIZED_OUTCOME_SELECTION_FLAG_FIELDS):
+                skip_reasons.append("uses_realized_outcome_for_selection")
 
     if (
         parsed_date is not None
@@ -602,7 +829,7 @@ def _extract_trade(row: dict[str, Any], original_index: int) -> dict[str, Any]:
 
     execution_realism = _extract_execution_realism_fields(row)
 
-    return {
+    output = {
         "original_index": original_index,
         "decision_date": parsed_date.isoformat() if parsed_date else None,
         "symbol": symbol,
@@ -630,6 +857,18 @@ def _extract_trade(row: dict[str, Any], original_index: int) -> dict[str, Any]:
         **execution_realism,
     }
 
+    if mode == CURRENT_DECISION_MODE:
+        output.update(
+            {
+                "decision_mode": CURRENT_DECISION_MODE,
+                "sequence_eligible": len(skip_reasons) == 0,
+                "realized_return_required": False,
+                "realized_return_ignored": extracted_realized_return is not None,
+            }
+        )
+
+    return output
+
 
 def _count_source_fields(
     rows: list[dict[str, Any]],
@@ -647,20 +886,29 @@ def build_portfolio_selected_trade_sequence(
     strategy_selection_rows: list[dict[str, Any]],
     strategy_selection_summary: dict[str, Any],
     output_dir: str | Path,
+    mode: str = HISTORICAL_REPLAY_MODE,
 ) -> PortfolioSelectedTradeSequenceResult:
+    mode = _normalize_sequence_mode(mode)
     output_dir = Path(output_dir)
 
     blockers: list[str] = []
+    warnings: list[str] = []
 
-    summary_ready = bool(strategy_selection_summary.get("is_ready"))
+    summary_ready, summary_warning = _selection_summary_ready_for_mode(
+        strategy_selection_summary=strategy_selection_summary,
+        strategy_selection_rows=strategy_selection_rows,
+        mode=mode,
+    )
     if not summary_ready:
         blockers.append("strategy_selection_summary_not_ready")
+    if summary_warning is not None:
+        warnings.append(summary_warning)
 
     if not strategy_selection_rows:
         blockers.append("no_strategy_selection_rows")
 
     extracted_rows = [
-        _extract_trade(row, original_index=index)
+        _extract_trade(row, original_index=index, mode=mode)
         for index, row in enumerate(strategy_selection_rows)
     ]
 
@@ -671,6 +919,21 @@ def build_portfolio_selected_trade_sequence(
 
     if duplicate_trade_keys:
         blockers.append("duplicate_symbol_date_strategy_trade_keys")
+
+    symbol_date_counter = Counter(
+        "|".join(
+            [
+                row.get("decision_date") or "UNKNOWN_DATE",
+                row.get("symbol") or "UNKNOWN_SYMBOL",
+            ]
+        )
+        for row in extracted_rows
+    )
+    duplicate_symbol_date_keys = sorted(
+        key for key, count in symbol_date_counter.items() if count > 1
+    )
+    if duplicate_symbol_date_keys:
+        blockers.append("duplicate_symbol_date_trade_keys")
 
     future_expectancy_rows = [
         row
@@ -690,10 +953,41 @@ def build_portfolio_selected_trade_sequence(
     if invalid_date_rows:
         blockers.append("missing_or_invalid_decision_dates_detected")
 
-    usable_rows = [row for row in extracted_rows if row["portfolio_usable"]]
+    current_row_outcome_rows = [
+        row
+        for row in extracted_rows
+        if "uses_current_row_outcome" in row["portfolio_skip_reasons"]
+    ]
+    future_row_rows = [
+        row
+        for row in extracted_rows
+        if "uses_future_rows" in row["portfolio_skip_reasons"]
+    ]
+    realized_outcome_selection_rows = [
+        row
+        for row in extracted_rows
+        if "uses_realized_outcome_for_selection" in row["portfolio_skip_reasons"]
+    ]
 
-    if strategy_selection_rows and not usable_rows:
-        blockers.append("no_portfolio_usable_selected_trades")
+    if mode == CURRENT_DECISION_MODE:
+        if current_row_outcome_rows:
+            blockers.append("current_row_outcome_usage_detected")
+        if future_row_rows:
+            blockers.append("future_row_usage_detected")
+        if realized_outcome_selection_rows:
+            blockers.append("realized_outcome_selection_usage_detected")
+
+    usable_rows = [row for row in extracted_rows if row["portfolio_usable"]]
+    no_trade_rows = [row for row in extracted_rows if _row_is_no_trade(row["source_row"])]
+    selected_input_rows = [
+        row for row in extracted_rows if not _row_is_no_trade(row["source_row"])
+    ]
+
+    if mode == HISTORICAL_REPLAY_MODE:
+        if strategy_selection_rows and not usable_rows:
+            blockers.append("no_portfolio_usable_selected_trades")
+    elif selected_input_rows and not usable_rows:
+        blockers.append("no_current_decision_usable_selected_trades")
 
     def sort_key(row: dict[str, Any]) -> tuple[str, str, str, int]:
         return (
@@ -709,36 +1003,8 @@ def build_portfolio_selected_trade_sequence(
         row["sequence_index"] = sequence_index
         row["sequence_id"] = f"portfolio_selected_trade_{sequence_index:08d}"
 
-
-    legacy_v3_2_2_row_excluded_fields = {
-        "contract_count",
-        "contract_count_source",
-        "contract_quantity",
-        "data_state",
-        "fallback_contract_count",
-        "is_portfolio_reconstructable",
-        "is_selected_trade",
-        "option_liquidity_state",
-        "outcome_state",
-        "selection_state",
-    }
-
-    for sequenced_row in sequenced_rows:
-        skip_reasons = sequenced_row.get("portfolio_skip_reasons")
-        if isinstance(skip_reasons, list) and "no_trade" in skip_reasons:
-            legacy_skip_reasons = []
-
-            if sequenced_row.get("selected_strategy") in (None, ""):
-                legacy_skip_reasons.append("missing_selected_strategy")
-
-            if sequenced_row.get("realized_return") in (None, ""):
-                legacy_skip_reasons.append("missing_realized_return")
-
-            if legacy_skip_reasons:
-                sequenced_row["portfolio_skip_reasons"] = legacy_skip_reasons
-
-        for excluded_field in legacy_v3_2_2_row_excluded_fields:
-            sequenced_row.pop(excluded_field, None)
+    if mode == HISTORICAL_REPLAY_MODE:
+        _apply_legacy_historical_row_shape(sequenced_rows)
 
     output_rows_path = output_dir / "signalforge_portfolio_selected_trade_sequence.jsonl"
     output_summary_path = (
@@ -776,17 +1042,44 @@ def build_portfolio_selected_trade_sequence(
         str(row.get("outcome_state") or "missing") for row in sequenced_rows
     )
 
+    if blockers:
+        decision_state = "blocked"
+    elif mode == CURRENT_DECISION_MODE and not usable_rows:
+        decision_state = "valid_no_trade"
+    elif mode == CURRENT_DECISION_MODE:
+        decision_state = "current_selected_trade_sequence_ready"
+    else:
+        decision_state = "historical_selected_trade_sequence_ready"
+
+    depends_on = {
+        "selected_strategy_outcome_rows": "selected_strategy_outcome_rows",
+        "selected_strategy_outcome_summary": "selected_strategy_outcome_rows_summary",
+    }
+    if mode == CURRENT_DECISION_MODE:
+        depends_on = {
+            "strategy_selection_rows": "current_strategy_selection_rows",
+            "strategy_selection_summary": "current_strategy_selection_summary",
+        }
+
     summary = {
         "adapter_type": "portfolio_selected_trade_sequence_builder",
         "artifact_type": "signalforge_portfolio_selected_trade_sequence",
         "contract": "portfolio_selected_trade_sequence",
+        "decision_mode": mode,
+        "decision_state": decision_state,
         "is_ready": len(blockers) == 0,
         "blocker_count": len(blockers),
         "blockers": blockers,
+        "warning_count": len(warnings),
+        "warnings": warnings,
         "input_selection_row_count": len(strategy_selection_rows),
         "sequenced_trade_count": len(sequenced_rows),
+        "selected_input_trade_count": len(selected_input_rows),
+        "no_trade_row_count": len(no_trade_rows),
         "portfolio_usable_trade_count": len(usable_rows),
+        "sequence_eligible_trade_count": len(usable_rows),
         "portfolio_skipped_trade_count": len(sequenced_rows) - len(usable_rows),
+        "realized_return_required": mode == HISTORICAL_REPLAY_MODE,
         "skip_reason_counts": dict(sorted(skip_reason_counts.items())),
         "selection_state_counts": dict(sorted(selection_state_counts.items())),
         "data_state_counts": dict(sorted(data_state_counts.items())),
@@ -810,7 +1103,14 @@ def build_portfolio_selected_trade_sequence(
         },
         "duplicate_trade_key_count": len(duplicate_trade_keys),
         "duplicate_trade_keys_sample": duplicate_trade_keys[:25],
+        "duplicate_symbol_date_key_count": len(duplicate_symbol_date_keys),
+        "duplicate_symbol_date_keys_sample": duplicate_symbol_date_keys[:25],
         "future_expectancy_row_count": len(future_expectancy_rows),
+        "current_row_outcome_usage_row_count": len(current_row_outcome_rows),
+        "future_row_usage_row_count": len(future_row_rows),
+        "realized_outcome_selection_usage_row_count": len(
+            realized_outcome_selection_rows
+        ),
         "invalid_date_row_count": len(invalid_date_rows),
         "unique_symbol_count": len(unique_symbols),
         "unique_strategy_count": len(unique_strategies),
@@ -820,10 +1120,7 @@ def build_portfolio_selected_trade_sequence(
             "start": min(valid_dates) if valid_dates else None,
             "end": max(valid_dates) if valid_dates else None,
         },
-        "depends_on": {
-            "selected_strategy_outcome_rows": "selected_strategy_outcome_rows",
-            "selected_strategy_outcome_summary": "selected_strategy_outcome_rows_summary",
-        },
+        "depends_on": depends_on,
         "paths": {
             "rows_path": str(output_rows_path),
             "summary_path": str(output_summary_path),
@@ -853,6 +1150,7 @@ def build_from_paths(
     strategy_selection_rows_path: str | Path,
     strategy_selection_summary_path: str | Path,
     output_dir: str | Path,
+    mode: str = HISTORICAL_REPLAY_MODE,
 ) -> PortfolioSelectedTradeSequenceResult:
     strategy_selection_rows = read_jsonl(strategy_selection_rows_path)
     strategy_selection_summary = read_json(strategy_selection_summary_path)
@@ -861,4 +1159,6 @@ def build_from_paths(
         strategy_selection_rows=strategy_selection_rows,
         strategy_selection_summary=strategy_selection_summary,
         output_dir=output_dir,
+        mode=mode,
     )
+
