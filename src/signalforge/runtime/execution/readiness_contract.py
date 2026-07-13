@@ -6,6 +6,10 @@ from pkgutil import iter_modules
 from typing import Any
 
 
+EXECUTION_TRANSLATION_CORE_MODULE = (
+    "signalforge.engines.execution.translation_rulebook"
+)
+
 RUNTIME_EXECUTION_READINESS_CONTRACT: dict[str, Any] = {
     "adapter_type": "runtime_execution_readiness_contract",
     "artifact_type": "signalforge_runtime_execution_readiness_contract",
@@ -48,16 +52,61 @@ def discover_execution_modules() -> list[str]:
     return sorted(modules)
 
 
+def discover_execution_translation_core() -> dict[str, Any]:
+    try:
+        module = import_module(EXECUTION_TRANSLATION_CORE_MODULE)
+    except Exception as error:  # pragma: no cover - surfaced in returned contract
+        return {
+            "module": EXECUTION_TRANSLATION_CORE_MODULE,
+            "available": False,
+            "error": f"{type(error).__name__}: {error}",
+            "historical_replay_supported": False,
+            "current_decision_supported": False,
+            "build_rulebook_available": False,
+            "build_portfolio_translation_available": False,
+        }
+
+    modes = tuple(getattr(module, "VALID_EXECUTION_TRANSLATION_MODES", ()))
+    return {
+        "module": EXECUTION_TRANSLATION_CORE_MODULE,
+        "available": True,
+        "error": None,
+        "historical_replay_supported": "historical_replay" in modes,
+        "current_decision_supported": "current_decision" in modes,
+        "build_rulebook_available": callable(
+            getattr(module, "build_execution_translation_rulebook", None)
+        ),
+        "build_portfolio_translation_available": callable(
+            getattr(module, "build_portfolio_execution_translation_rulebook", None)
+        ),
+    }
+
+
 def build_runtime_execution_readiness_contract() -> dict[str, Any]:
     contract = deepcopy(RUNTIME_EXECUTION_READINESS_CONTRACT)
     contract["migrated_execution_modules"] = discover_execution_modules()
     contract["migrated_execution_module_count"] = len(
         contract["migrated_execution_modules"]
     )
+
+    core = discover_execution_translation_core()
+    contract["execution_translation_core"] = core
+    contract["execution_translation_core_module"] = core["module"]
+    contract["execution_translation_core_available"] = core["available"]
+    contract["historical_execution_translation_supported"] = core[
+        "historical_replay_supported"
+    ]
+    contract["current_execution_translation_supported"] = core[
+        "current_decision_supported"
+    ]
+
     contract["is_ready_for_paper"] = (
         contract["paper_trade_supported"]
         and not contract["live_trade_supported"]
         and contract["migrated_execution_module_count"] > 0
+        and core["available"]
+        and core["current_decision_supported"]
+        and core["build_portfolio_translation_available"]
     )
     contract["is_ready_for_live"] = False
     return contract
@@ -77,7 +126,13 @@ def validate_runtime_execution_readiness_contract(
         blockers.append("live_trade_should_remain_blocked_until_validated")
 
     if contract.get("migrated_execution_module_count", 0) <= 0:
+        blockers.append("no_migrated_runtime_execution_module_found")
+
+    if not contract.get("execution_translation_core_available"):
         blockers.append("no_migrated_execution_translation_module_found")
+
+    if not contract.get("current_execution_translation_supported"):
+        blockers.append("current_execution_translation_mode_not_supported")
 
     if not contract.get("requires_manual_approval"):
         blockers.append("manual_approval_requirement_missing")
@@ -94,6 +149,9 @@ def validate_runtime_execution_readiness_contract(
         "migrated_execution_modules": contract.get(
             "migrated_execution_modules", []
         ),
+        "execution_translation_core": contract.get(
+            "execution_translation_core", {}
+        ),
     }
 
 
@@ -103,7 +161,3 @@ if __name__ == "__main__":
     result = validate_runtime_execution_readiness_contract()
     print(json.dumps(result, indent=2, sort_keys=True))
     raise SystemExit(0 if result["is_ready_for_paper"] else 1)
-
-
-
-

@@ -23,6 +23,17 @@ def test_runtime_execution_contract_finds_migrated_execution_module():
     assert contract["migrated_execution_modules"]
 
 
+def test_runtime_execution_contract_finds_core_translation_modes():
+    contract = build_runtime_execution_readiness_contract()
+
+    assert contract["execution_translation_core_available"] is True
+    assert contract["historical_execution_translation_supported"] is True
+    assert contract["current_execution_translation_supported"] is True
+    assert contract["execution_translation_core"][
+        "build_portfolio_translation_available"
+    ] is True
+
+
 def test_runtime_execution_contract_validates_ready_for_paper_only():
     validation = validate_runtime_execution_readiness_contract()
 
@@ -30,7 +41,4 @@ def test_runtime_execution_contract_validates_ready_for_paper_only():
     assert validation["is_ready_for_live"] is False
     assert validation["blocker_count"] == 0
     assert validation["live_blockers"]
-
-
-
-
+    assert validation["execution_translation_core"]["available"] is True

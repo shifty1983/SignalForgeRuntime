@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import ast
 import json
@@ -94,8 +94,14 @@ def should_skip(path: Path) -> bool:
     return bool(set(path.parts) & {".git", ".venv", "venv", "__pycache__", "artifacts"})
 
 
-def is_stage_tool(path: Path) -> bool:
-    return path.name.startswith("stage40c")
+def is_stage_or_audit_tool(path: Path) -> bool:
+    """Exclude audit/discovery utilities from production-ownership counts.
+
+    These tools intentionally contain execution-rulebook vocabulary and core calls,
+    but they are validation surfaces rather than production implementations.
+    """
+    name = path.name.lower()
+    return name.startswith("stage") or name.startswith("audit_")
 
 
 def discover_files() -> list[Path]:
@@ -106,7 +112,7 @@ def discover_files() -> list[Path]:
             continue
 
         for path in root.rglob("*.py"):
-            if should_skip(path) or is_stage_tool(path):
+            if should_skip(path) or is_stage_or_audit_tool(path):
                 continue
 
             try:
@@ -253,6 +259,12 @@ def function_rows(path: Path) -> list[dict[str, Any]]:
 def classify(path: Path) -> str:
     name = path.name.lower()
 
+    # CLI modules are invocation adapters, never production logic owners.
+    if name.endswith("_cli.py"):
+        if "execution_translation_rulebook" in name or "translation_rulebook" in name:
+            return "execution_translation_rulebook_cli_adapter"
+        return "execution_cli_adapter"
+
     if "execution_translation_rulebook" in name or "translation_rulebook" in name:
         return "execution_translation_rulebook_core_candidate"
 
@@ -293,6 +305,19 @@ def main() -> int:
 
         if core_imports and core_calls:
             verdict = "verified_static_execution_core_backed"
+        elif (
+            stage_guess == "execution_translation_rulebook_core_candidate"
+            and core_imports
+            and len(funcs) == 0
+        ):
+            # A pure re-export module is a backward-compatible adapter. It owns no
+            # execution logic and therefore does not need a local call expression.
+            verdict = "verified_static_execution_core_adapter"
+        elif (
+            stage_guess == "execution_translation_rulebook_cli_adapter"
+            and core_imports
+        ):
+            verdict = "verified_static_execution_core_cli_adapter"
         elif stage_guess == "execution_translation_rulebook_core_candidate":
             verdict = "not_verified_execution_rulebook_logic_owned_by_builder"
         elif focus_count > 0 or focus_hit_count > 80:
@@ -328,7 +353,13 @@ def main() -> int:
         "adapter_type": "stage40c9a_execution_rulebook_core_auditor",
         "artifact_type": "signalforge_stage40c9a_execution_rulebook_core_audit",
         "contract": "stage40c9a_execution_rulebook_core_audit",
-        "is_ready": len(blocker_reports) == 0 and EXPECTED_CORE.exists() and total_core_import_hits > 0 and total_core_call_hits > 0,
+        "is_ready": (
+            len(blocker_reports) == 0
+            and EXPECTED_CORE.exists()
+            and len(production_candidates) == 1
+            and total_core_import_hits > 0
+            and total_core_call_hits > 0
+        ),
         "stage": "26_execution_translation_rulebook",
         "file_count": len(files),
         "expected_core_path": rel(EXPECTED_CORE),
