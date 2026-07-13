@@ -11,6 +11,12 @@ from signalforge.engines.alignment.regime_asset_options_alignment import (
 from signalforge.engines.strategy_selection.strategy_family_eligibility import (
     build_signalforge_strategy_family_eligibility,
 )
+from signalforge.engines.options_behavior.option_behavior_state import (
+    normalize_option_behavior_policy_item as _core_normalize_option_behavior_policy_item,
+    parse_coarse_option_state as _core_parse_coarse_option_state,
+    policy_options_behavior_state as _core_policy_options_behavior_state,
+    premium_bias_from_option_state as _core_premium_bias_from_option_state,
+)
 
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
@@ -334,128 +340,36 @@ def _merge_options_behavior_items(
 
 
 def _parse_coarse_option_state(option_behavior_state: str) -> dict[str, str]:
-    state = _clean_text(option_behavior_state).lower()
-
-    iv_level = "not_provided"
-    if "iv_low" in state or state.startswith("low_iv"):
-        iv_level = "low"
-    elif "iv_moderate" in state or state.startswith("moderate_iv"):
-        iv_level = "moderate"
-    elif "iv_high" in state or state.startswith("high_iv"):
-        iv_level = "high"
-
-    liquidity_state = "not_provided"
-    if "moderate_liquidity" in state:
-        liquidity_state = "moderate_liquidity"
-    elif "illiquid" in state or "sparse" in state:
-        liquidity_state = "illiquid_or_sparse"
-    elif "liquid" in state:
-        liquidity_state = "liquid"
-
-    return {
-        "iv_level": iv_level,
-        "liquidity_state": liquidity_state,
-    }
+    return _core_parse_coarse_option_state(option_behavior_state)
 
 
 def _policy_options_behavior_state(option_behavior_state: str) -> str:
-    parsed = _parse_coarse_option_state(option_behavior_state)
-    iv_level = parsed["iv_level"]
-
-    if iv_level == "low":
-        return "long_premium_candidate"
-
-    if iv_level == "high":
-        return "defined_risk_short_premium_candidate"
-
-    if iv_level == "moderate":
-        return "neutral_defined_risk_candidate"
-
-    original = _clean_text(option_behavior_state)
-    return original if original else "options_behavior_needs_review"
+    return _core_policy_options_behavior_state(option_behavior_state)
 
 
 def _premium_bias_from_option_state(option_behavior_state: str) -> str:
-    parsed = _parse_coarse_option_state(option_behavior_state)
-    iv_level = parsed["iv_level"]
-
-    if iv_level == "low":
-        return "long_premium_bias"
-
-    if iv_level == "high":
-        return "short_premium_bias"
-
-    if iv_level == "moderate":
-        return "balanced_premium_bias"
-
-    return "not_provided"
+    return _core_premium_bias_from_option_state(option_behavior_state)
 
 
-def _coalesce_option_field(item: Mapping[str, Any], *keys: str, default: str = "not_provided") -> str:
-    for key in keys:
-        value = item.get(key)
-        if value not in (None, ""):
-            return _clean_text(value)
-    return default
-
-
-def _enriched_options_item(option_behavior: Mapping[str, Any], *, row: Mapping[str, Any], symbol: str) -> dict[str, Any]:
-    raw = dict(option_behavior)
+def _enriched_options_item(
+    option_behavior: Mapping[str, Any],
+    *,
+    row: Mapping[str, Any],
+    symbol: str,
+) -> dict[str, Any]:
     coarse_state = (
-        raw.get("options_behavior_state")
-        or raw.get("option_behavior_state")
-        or raw.get("state")
+        option_behavior.get("options_behavior_state")
+        or option_behavior.get("option_behavior_state")
+        or option_behavior.get("state")
         or row.get("options_behavior_state")
         or row.get("option_behavior_state")
     )
-
-    coarse_state_text = _clean_text(coarse_state)
-    parsed = _parse_coarse_option_state(coarse_state_text)
-
-    policy_state = _coalesce_option_field(
-        raw,
-        "policy_options_behavior_state",
-        "strategy_options_behavior_state",
-        default=_policy_options_behavior_state(coarse_state_text),
+    return _core_normalize_option_behavior_policy_item(
+        option_behavior,
+        symbol=symbol,
+        source_date=_source_date(option_behavior, row),
+        fallback_state=coarse_state,
     )
-
-    liquidity_state = _coalesce_option_field(
-        raw,
-        "liquidity_state",
-        "option_liquidity_state",
-        default=parsed["liquidity_state"],
-    )
-
-    out = dict(raw)
-    out.setdefault("symbol", symbol)
-    out.setdefault("state", coarse_state_text)
-    out.setdefault("option_behavior_state", coarse_state_text)
-    out["options_behavior_state"] = policy_state
-    out.setdefault("coarse_options_behavior_state", coarse_state_text)
-    out.setdefault("iv_level", parsed["iv_level"])
-    out.setdefault("liquidity_state", liquidity_state)
-    out.setdefault("option_liquidity_state", liquidity_state)
-    out.setdefault("premium_bias", _premium_bias_from_option_state(coarse_state_text))
-
-    # Conservative defaults: do not claim favorable structure when the source did not provide it.
-    out.setdefault("spread_state", "spread_not_provided")
-    out.setdefault("skew_state", "skew_not_provided")
-    out.setdefault("term_structure_state", "term_structure_not_provided")
-    out.setdefault("theta_sensitivity_state", "theta_not_provided")
-    out.setdefault("iv_expansion_state", "iv_expansion_not_provided")
-    out.setdefault("gamma_concentration_state", "gamma_not_provided")
-    out.setdefault("volatility_risk_premium_state", "vrp_not_provided")
-
-    source_date = _source_date(out, row)
-    if source_date:
-        out.setdefault("source_date", source_date)
-        out.setdefault("as_of_date", source_date)
-        out.setdefault("date", source_date)
-
-    out.setdefault("source_state", raw.get("source_state") or "available")
-    out.setdefault("option_behavior_bridge_mapping", "coarse_state_to_policy_options_behavior_fallback")
-
-    return out
 
 
 def _family_statuses_from_item(item: Mapping[str, Any]) -> dict[str, str]:

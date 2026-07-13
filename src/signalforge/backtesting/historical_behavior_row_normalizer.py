@@ -9,6 +9,12 @@ import math
 import statistics
 from typing import Any
 
+from signalforge.engines.options_behavior.option_behavior_state import (
+    build_option_behavior_rows_from_jsonl as _core_build_option_behavior_rows_from_jsonl,
+    classify_iv_level as _core_classify_iv_level,
+    classify_liquidity_state as _core_classify_liquidity_state,
+)
+
 
 def parse_date(value: Any) -> date | None:
     if value is None:
@@ -325,119 +331,34 @@ def build_historical_asset_behavior_rows(
 
 
 def _iv_level(avg_iv: float | None) -> str:
-    if avg_iv is None:
-        return "iv_unknown"
-    if avg_iv < 0.25:
-        return "iv_low"
-    if avg_iv < 0.45:
-        return "iv_moderate"
-    return "iv_high"
+    return _core_classify_iv_level(avg_iv)
 
 
-def _liquidity_state(row_count: int, avg_spread_pct: float | None, avg_volume: float | None, avg_open_interest: float | None) -> str:
-    has_activity = (avg_volume is not None and avg_volume > 0) or (avg_open_interest is not None and avg_open_interest > 0)
-
-    if row_count >= 10 and avg_spread_pct is not None and avg_spread_pct <= 0.15 and has_activity:
-        return "liquid"
-
-    if row_count >= 3 and avg_spread_pct is not None and avg_spread_pct <= 0.30:
-        return "moderate_liquidity"
-
-    return "illiquid_or_sparse"
+def _liquidity_state(
+    row_count: int,
+    avg_spread_pct: float | None,
+    avg_volume: float | None,
+    avg_open_interest: float | None,
+) -> str:
+    return _core_classify_liquidity_state(
+        row_count,
+        avg_spread_pct,
+        avg_volume,
+        avg_open_interest,
+    )
 
 
 def build_historical_option_behavior_rows_from_jsonl(
     option_behavior_input_jsonl: str | Path,
     quote_dates: set[date] | None = None,
 ) -> list[dict[str, Any]]:
-    aggregates: dict[tuple[str, date], dict[str, list[float] | int]] = {}
-
-    with Path(option_behavior_input_jsonl).open("r", encoding="utf-8") as handle:
-        for line in handle:
-            if not line.strip():
-                continue
-
-            item = json.loads(line)
-
-            if not isinstance(item, dict):
-                continue
-
-            symbol = normalize_symbol(
-                _first_present(item, ["underlying_symbol", "symbol", "ticker", "market_symbol"])
-            )
-            quote_dt = parse_date(_first_present(item, ["quote_date", "date", "timestamp", "time"]))
-
-            if not symbol or quote_dt is None:
-                continue
-
-            if quote_dates is not None and quote_dt not in quote_dates:
-                continue
-
-            key = (symbol, quote_dt)
-
-            if key not in aggregates:
-                aggregates[key] = {
-                    "iv": [],
-                    "spread_pct": [],
-                    "volume": [],
-                    "open_interest": [],
-                    "row_count": 0,
-                }
-
-            bucket = aggregates[key]
-            bucket["row_count"] = int(bucket["row_count"]) + 1
-
-            for source_key, bucket_key in [
-                ("implied_volatility", "iv"),
-                ("spread_pct", "spread_pct"),
-                ("volume", "volume"),
-                ("open_interest", "open_interest"),
-            ]:
-                value = _float_or_none(item.get(source_key))
-                if value is not None:
-                    bucket[bucket_key].append(value)  # type: ignore[union-attr]
-
-    rows: list[dict[str, Any]] = []
-
-    for (symbol, quote_dt), bucket in sorted(aggregates.items(), key=lambda item: (item[0][1], item[0][0])):
-        iv_values = bucket["iv"]  # type: ignore[assignment]
-        spread_values = bucket["spread_pct"]  # type: ignore[assignment]
-        volume_values = bucket["volume"]  # type: ignore[assignment]
-        open_interest_values = bucket["open_interest"]  # type: ignore[assignment]
-
-        avg_iv = statistics.mean(iv_values) if iv_values else None
-        avg_spread_pct = statistics.mean(spread_values) if spread_values else None
-        avg_volume = statistics.mean(volume_values) if volume_values else None
-        avg_open_interest = statistics.mean(open_interest_values) if open_interest_values else None
-
-        iv_state = _iv_level(avg_iv)
-        liquidity = _liquidity_state(
-            int(bucket["row_count"]),
-            avg_spread_pct,
-            avg_volume,
-            avg_open_interest,
-        )
-
-        option_behavior_state = f"{iv_state}_{liquidity}"
-
-        rows.append(
-            {
-                "date": iso(quote_dt),
-                "symbol": symbol,
-                "option_behavior_state": option_behavior_state,
-                "behavior_state": option_behavior_state,
-                "iv_level": iv_state,
-                "liquidity_state": liquidity,
-                "average_implied_volatility": avg_iv,
-                "average_spread_pct": avg_spread_pct,
-                "average_volume": avg_volume,
-                "average_open_interest": avg_open_interest,
-                "option_row_count": int(bucket["row_count"]),
-                "source_state": "available",
-            }
-        )
-
-    return rows
+    """Backward-compatible adapter to the core option-behavior owner."""
+    return _core_build_option_behavior_rows_from_jsonl(
+        option_behavior_input_jsonl,
+        mode="historical_replay",
+        quote_dates=quote_dates,
+        legacy_rows=True,
+    )
 
 
 def build_historical_behavior_rows(
