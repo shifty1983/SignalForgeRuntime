@@ -156,43 +156,78 @@ class SignalForgeCanonicalOptionQuoteBackfill(QCAlgorithm):
     def _last_quote_bar(self, contract_symbol, quote_dt):
         start = quote_dt
         end = quote_dt + timedelta(days=1)
+        added_contract = False
 
         try:
-            self.AddOptionContract(contract_symbol, Resolution.Minute)
+            self.AddOptionContract(
+                contract_symbol,
+                Resolution.Minute,
+            )
+            added_contract = True
         except Exception:
             pass
 
-        candidates = []
-
         try:
-            history = self.History[QuoteBar](contract_symbol, start, end, Resolution.Minute)
-            for bar in history:
-                candidates.append(bar)
-        except Exception:
-            pass
+            candidates = []
 
-        if candidates:
-            return self._choose_best_quote_bar(candidates)
+            try:
+                history = self.History[QuoteBar](
+                    contract_symbol,
+                    start,
+                    end,
+                    Resolution.Minute,
+                )
 
-        try:
-            history = self.History(contract_symbol, start, end, Resolution.Minute)
+                # Materialize while the contract remains subscribed.
+                for bar in history:
+                    candidates.append(bar)
 
-            if hasattr(history, "empty"):
-                if history.empty:
-                    return None
-                return self._quote_bar_proxy_from_dataframe(history)
+            except Exception:
+                pass
 
-            iterable_candidates = []
-            for item in history:
-                iterable_candidates.append(item)
+            if candidates:
+                return self._choose_best_quote_bar(
+                    candidates
+                )
 
-            if iterable_candidates:
-                return self._choose_best_quote_bar(iterable_candidates)
+            try:
+                history = self.History(
+                    contract_symbol,
+                    start,
+                    end,
+                    Resolution.Minute,
+                )
 
-        except Exception:
+                if hasattr(history, "empty"):
+                    if history.empty:
+                        return None
+
+                    # Consume the dataframe before cleanup.
+                    return self._quote_bar_proxy_from_dataframe(
+                        history
+                    )
+
+                iterable_candidates = []
+
+                for item in history:
+                    iterable_candidates.append(item)
+
+                if iterable_candidates:
+                    return self._choose_best_quote_bar(
+                        iterable_candidates
+                    )
+
+            except Exception:
+                return None
+
             return None
 
-        return None
+        finally:
+            if added_contract:
+                try:
+                    self.RemoveSecurity(contract_symbol)
+                except Exception:
+                    pass
 
     def _choose_best_quote_bar(self, bars):
         best = None
@@ -283,7 +318,11 @@ class SignalForgeCanonicalOptionQuoteBackfill(QCAlgorithm):
         return {
             "underlying_symbol": str(req.get("symbol") or "").upper(),
             "quote_date": quote_date,
-            "option_symbol": str(contract_symbol),
+            # Preserve the canonical replacement key exactly.
+            "option_symbol": (
+                wanted.get("option_symbol")
+                or str(contract_symbol)
+            ),
             "occ_symbol": self._occ_symbol(str(req.get("symbol") or "").upper(), exp_dt, right, strike),
             "expiration": expiration,
             "dte": (exp_dt.date() - q_dt.date()).days,
