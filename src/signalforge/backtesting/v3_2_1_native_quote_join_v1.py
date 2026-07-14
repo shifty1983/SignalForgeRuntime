@@ -1,3 +1,7 @@
+
+from signalforge.data.canonical_option_quote_identity import (
+    option_quote_key_from_parts as shared_option_quote_key_from_parts,
+)
 import csv
 import gzip
 import json
@@ -354,24 +358,56 @@ def main() -> int:
         v, _ = pick(row, RIGHT_FIELDS, None)
         return norm_right(v)
 
-    def quote_keys_from_record(row: Dict[str, Any]) -> List[Tuple[str, ...]]:
-        d = get_date(row, DATE_FIELDS)
+    def quote_keys_from_record(
+        row: Dict[str, Any],
+    ) -> List[Tuple[str, ...]]:
+        d = get_date(
+            row,
+            DATE_FIELDS,
+        )
+
         if not d:
             return []
 
         keys = []
 
-        cs = get_contract_symbol(row)
-        if cs:
-            keys.append(("contract", cs, d))
+        contract_symbol = get_contract_symbol(
+            row
+        )
 
-        u = get_underlying(row)
-        exp = get_expiration(row)
-        strike = get_strike(row)
-        right = get_right(row)
+        if contract_symbol:
+            keys.append((
+                "contract",
+                contract_symbol,
+                d,
+            ))
 
-        if u and exp and strike and right:
-            keys.append(("tuple", u, exp, strike, right, d))
+        canonical_key = (
+            shared_option_quote_key_from_parts(
+                get_underlying(row),
+                d,
+                get_expiration(row),
+                get_strike(row),
+                get_right(row),
+            )
+        )
+
+        parts = canonical_key.split(
+            "|"
+        )
+
+        if (
+            len(parts) == 5
+            and all(parts)
+        ):
+            keys.append((
+                "tuple",
+                parts[0],
+                parts[2],
+                parts[3],
+                parts[4],
+                parts[1],
+            ))
 
         return keys
 

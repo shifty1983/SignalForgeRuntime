@@ -1,9 +1,15 @@
-from __future__ import annotations
+﻿from __future__ import annotations
+
+from signalforge.data.canonical_option_quote_identity import (
+    normalize_option_right as shared_normalize_option_right,
+    normalize_option_strike as shared_normalize_option_strike,
+    option_quote_key as shared_option_quote_key,
+    option_quote_key_from_parts as shared_option_quote_key_from_parts,
+)
 
 import argparse
 import json
 from collections import Counter, defaultdict
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -62,28 +68,24 @@ def pick(row: dict[str, Any], names: list[str]) -> Any:
     return None
 
 
-def norm_right(x: Any) -> str:
-    s = str(x or "").strip().lower()
-    if s in ("c", "call", "optionright.call"):
-        return "call"
-    if s in ("p", "put", "optionright.put"):
-        return "put"
-    return s
+def norm_right(
+    x: Any,
+) -> str:
+    return shared_normalize_option_right(
+        x
+    )
 
 
 def norm_date(x: Any) -> str:
     return str(x or "")[:10]
 
 
-def norm_strike(x: Any) -> str:
-    try:
-        d = Decimal(str(x))
-        d = d.normalize()
-        if d == d.to_integral():
-            return str(d.to_integral())
-        return format(d, "f").rstrip("0").rstrip(".")
-    except (InvalidOperation, ValueError):
-        return str(x or "").strip()
+def norm_strike(
+    x: Any,
+) -> str:
+    return shared_normalize_option_strike(
+        x
+    )
 
 
 def to_float(x: Any) -> float | None:
@@ -190,17 +192,27 @@ def extract_timing(row: dict[str, Any]) -> str:
     return "entry"
 
 
-def quote_key_from_parts(symbol: str, quote_date: str, expiration: str, strike: str, right: str) -> str:
-    return "|".join([symbol.upper(), quote_date[:10], expiration[:10], norm_strike(strike), norm_right(right)])
+def quote_key_from_parts(
+    symbol: str,
+    quote_date: str,
+    expiration: str,
+    strike: str,
+    right: str,
+) -> str:
+    return shared_option_quote_key_from_parts(
+        symbol,
+        quote_date,
+        expiration,
+        strike,
+        right,
+    )
 
 
-def quote_key(row: dict[str, Any]) -> str:
-    return quote_key_from_parts(
-        extract_symbol(row),
-        extract_quote_date(row),
-        extract_expiration(row),
-        extract_strike(row),
-        extract_right(row),
+def quote_key(
+    row: dict[str, Any],
+) -> str:
+    return shared_option_quote_key(
+        row
     )
 
 
@@ -583,3 +595,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
