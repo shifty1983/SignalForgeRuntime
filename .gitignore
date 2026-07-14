@@ -127,3 +127,8 @@ local_parking/
 *.damaged_*
 *.bak
 *.pre_*.bak
+
+# SignalForge local ingestion and generated patch artifacts
+data/incoming/
+signalforge_*_current_sources.zip
+signalforge_*_patch_manifest.json
