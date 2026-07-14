@@ -449,7 +449,11 @@ def _normalize_leg(raw: Mapping[str, Any]) -> dict[str, Any]:
         "vega": _as_float(raw.get("vega")),
         "open_interest": _as_int(raw.get("open_interest")),
         "volume": _as_int(raw.get("volume")),
-        "spread_pct": _as_float(raw.get("spread_pct") or raw.get("bid_ask_spread_pct")),
+        "spread_pct": _as_float(
+            raw.get("spread_pct")
+            if raw.get("spread_pct") is not None
+            else raw.get("bid_ask_spread_pct")
+        ),
     }
 
 

@@ -29,10 +29,10 @@ automatic strategy changes, or portfolio actions.
 """
 
 
-EXPORTER_VERSION = "combined_research_daily_eod_v5_optional_underlying_gap_20260711"
+EXPORTER_VERSION = "combined_research_daily_eod_v10_dedicated_quote_history_quantbook_20260714"
 
 # SIGNALFORGE_GENERATED_CONFIG_BEGIN
-RUN_DATE = "2026-07-09"
+RUN_DATE = "2026-07-10"
 
 # One bundle per symbol for RUN_DATE. A local generator should replace this
 # list with all dated symbol-contract requirement bundles for the day.
@@ -2717,13 +2717,532 @@ def extract_underlying_row(
     return None, errors
 
 
+
+def _quote_history_eod_by_contract(
+    *,
+    qb: QuantBook,
+    ticker: str,
+    contract_symbols: dict[str, Any],
+    run_date: date,
+) -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, Any],
+]:
+    """
+    Subscribe to one shortlisted contract at a time and retrieve
+    its final valid minute QuoteBar for the requested session.
+    """
+
+    start_time = datetime.combine(
+        run_date,
+        time.min,
+    )
+
+    end_time = (
+        start_time
+        + timedelta(days=1)
+    )
+
+    history_range_end_date = (
+        run_date
+        + timedelta(days=1)
+    )
+
+    # Use a fresh QuantBook for contract history. This mirrors
+    # the standalone Research probe that returned 390 minute
+    # QuoteBars per contract.
+    history_qb = QuantBook()
+
+    history_range_state = (
+        "dedicated_quantbook_explicit_history_range"
+    )
+
+    history_range_errors = []
+
+    history_underlying_subscription_state = (
+        "not_attempted"
+    )
+
+    history_underlying_subscription_errors = []
+
+    try:
+        history_qb.add_equity(
+            ticker,
+            Resolution.MINUTE,
+        )
+
+        history_underlying_subscription_state = (
+            "equity_subscribed"
+        )
+
+    except Exception as exc:
+        history_underlying_subscription_errors.append(
+            f"add_equity:{type(exc).__name__}:{exc}"
+        )
+
+    try:
+        history_qb.add_option(
+            ticker,
+            Resolution.MINUTE,
+        )
+
+        history_underlying_subscription_state = (
+            "equity_and_option_subscribed"
+        )
+
+    except Exception as exc:
+        history_underlying_subscription_errors.append(
+            f"add_option:{type(exc).__name__}:{exc}"
+        )
+
+    diagnostics = {
+        "requested_contract_count": len(
+            contract_symbols
+        ),
+        "usable_symbol_count": 0,
+        "non_symbol_contract_count": 0,
+        "subscription_attempt_count": 0,
+        "subscription_success_count": 0,
+        "subscription_failure_count": 0,
+        "subscription_error_samples": [],
+        "request_count": 0,
+        "request_failure_count": 0,
+        "request_error_samples": [],
+        "history_row_count": 0,
+        "matched_contract_count": 0,
+        "missing_contract_count": 0,
+        "cleanup_attempt_count": 0,
+        "cleanup_success_count": 0,
+        "cleanup_failure_count": 0,
+        "available_columns": [],
+        "source": (
+            "quantconnect_individual_contract_"
+            "quote_bar_minute_history"
+        ),
+        "request_mode": (
+            "sequential_subscribe_history_cleanup"
+        ),
+        "history_range_state": (
+            history_range_state
+        ),
+        "history_range_start_date": (
+            run_date.isoformat()
+        ),
+        "history_range_end_date": (
+            history_range_end_date.isoformat()
+        ),
+        "history_range_errors": (
+            history_range_errors
+        ),
+        "history_quantbook_mode": (
+            "dedicated_quantbook"
+        ),
+        "history_underlying_subscription_state": (
+            history_underlying_subscription_state
+        ),
+        "history_underlying_subscription_errors": (
+            history_underlying_subscription_errors
+        ),
+    }
+
+    snapshots: dict[
+        str,
+        dict[str, Any],
+    ] = {}
+
+    available_columns = set()
+
+    add_contract = (
+        getattr(
+            history_qb,
+            "add_option_contract",
+            None,
+        )
+        or getattr(
+            history_qb,
+            "AddOptionContract",
+            None,
+        )
+    )
+
+    history_method = (
+        getattr(
+            history_qb,
+            "history",
+            None,
+        )
+        or getattr(
+            history_qb,
+            "History",
+            None,
+        )
+    )
+
+    remove_security = (
+        getattr(
+            history_qb,
+            "remove_security",
+            None,
+        )
+        or getattr(
+            history_qb,
+            "RemoveSecurity",
+            None,
+        )
+    )
+
+    if add_contract is None:
+        diagnostics[
+            "subscription_failure_count"
+        ] = len(
+            contract_symbols
+        )
+
+        diagnostics[
+            "subscription_error_samples"
+        ].append(
+            "QuantBook option-contract subscription "
+            "method is unavailable."
+        )
+
+        diagnostics[
+            "missing_contract_count"
+        ] = len(
+            contract_symbols
+        )
+
+        return snapshots, diagnostics
+
+    if history_method is None:
+        diagnostics[
+            "request_failure_count"
+        ] = len(
+            contract_symbols
+        )
+
+        diagnostics[
+            "request_error_samples"
+        ].append(
+            "QuantBook history method is unavailable."
+        )
+
+        diagnostics[
+            "missing_contract_count"
+        ] = len(
+            contract_symbols
+        )
+
+        return snapshots, diagnostics
+
+    for output_key, symbol in (
+        contract_symbols.items()
+    ):
+        if (
+            symbol is None
+            or isinstance(
+                symbol,
+                (
+                    str,
+                    bytes,
+                ),
+            )
+        ):
+            diagnostics[
+                "non_symbol_contract_count"
+            ] += 1
+            continue
+
+        diagnostics[
+            "usable_symbol_count"
+        ] += 1
+
+        diagnostics[
+            "subscription_attempt_count"
+        ] += 1
+
+        try:
+            add_contract(
+                symbol,
+                Resolution.MINUTE,
+            )
+
+            diagnostics[
+                "subscription_success_count"
+            ] += 1
+
+        except Exception as exc:
+            diagnostics[
+                "subscription_failure_count"
+            ] += 1
+
+            if len(
+                diagnostics[
+                    "subscription_error_samples"
+                ]
+            ) < 20:
+                diagnostics[
+                    "subscription_error_samples"
+                ].append(
+                    f"{type(exc).__name__}: {exc}"
+                )
+
+            continue
+
+        history_result = None
+
+        try:
+            diagnostics[
+                "request_count"
+            ] += 1
+
+            history_result = history_method(
+                QuoteBar,
+                symbol,
+                start_time,
+                end_time,
+                Resolution.MINUTE,
+            )
+
+        except Exception as exc:
+            diagnostics[
+                "request_failure_count"
+            ] += 1
+
+            if len(
+                diagnostics[
+                    "request_error_samples"
+                ]
+            ) < 20:
+                diagnostics[
+                    "request_error_samples"
+                ].append(
+                    f"{type(exc).__name__}: {exc}"
+                )
+
+        finally:
+            if remove_security is not None:
+                diagnostics[
+                    "cleanup_attempt_count"
+                ] += 1
+
+                try:
+                    remove_security(
+                        symbol
+                    )
+
+                    diagnostics[
+                        "cleanup_success_count"
+                    ] += 1
+
+                except Exception:
+                    diagnostics[
+                        "cleanup_failure_count"
+                    ] += 1
+
+        if history_result is None:
+            continue
+
+        try:
+            working = (
+                history_result.reset_index()
+            )
+        except Exception:
+            working = history_result
+
+        try:
+            row_count = int(
+                len(working)
+            )
+        except Exception:
+            row_count = 0
+
+        diagnostics[
+            "history_row_count"
+        ] += row_count
+
+        try:
+            available_columns.update(
+                str(column)
+                for column
+                in list(
+                    working.columns
+                )
+            )
+        except Exception:
+            pass
+
+        if row_count <= 0:
+            continue
+
+        try:
+            iterator = working.iterrows()
+        except Exception:
+            continue
+
+        best_snapshot = None
+        best_timestamp = ""
+
+        for _index, row in iterator:
+            bid = number_or_none(
+                value_or_none(
+                    row,
+                    (
+                        "bidclose",
+                        "bid_close",
+                        "BidClose",
+                        "bid",
+                    ),
+                )
+            )
+
+            ask = number_or_none(
+                value_or_none(
+                    row,
+                    (
+                        "askclose",
+                        "ask_close",
+                        "AskClose",
+                        "ask",
+                    ),
+                )
+            )
+
+            bid_size = number_or_none(
+                value_or_none(
+                    row,
+                    (
+                        "bidsize",
+                        "bid_size",
+                        "BidSize",
+                    ),
+                )
+            )
+
+            ask_size = number_or_none(
+                value_or_none(
+                    row,
+                    (
+                        "asksize",
+                        "ask_size",
+                        "AskSize",
+                    ),
+                )
+            )
+
+            if (
+                bid is None
+                or ask is None
+                or bid < 0
+                or ask <= 0
+                or ask < bid
+            ):
+                continue
+
+            degenerate_quote = (
+                bid == ask
+                and (
+                    bid_size is None
+                    or bid_size <= 0
+                )
+                and (
+                    ask_size is None
+                    or ask_size <= 0
+                )
+            )
+
+            if degenerate_quote:
+                continue
+
+            timestamp = value_or_none(
+                row,
+                (
+                    "time",
+                    "Time",
+                    "endtime",
+                    "EndTime",
+                    "index",
+                    "level_0",
+                    "level_1",
+                ),
+            )
+
+            timestamp_text = str(
+                timestamp or ""
+            )
+
+            if (
+                best_snapshot is not None
+                and timestamp_text
+                < best_timestamp
+            ):
+                continue
+
+            midpoint = (
+                bid + ask
+            ) / 2.0
+
+            spread = ask - bid
+
+            best_snapshot = {
+                "bid": bid,
+                "ask": ask,
+                "bid_size": bid_size,
+                "ask_size": ask_size,
+                "mid": midpoint,
+                "mid_price": midpoint,
+                "spread": spread,
+                "spread_pct": (
+                    spread / midpoint
+                    if midpoint > 0
+                    else None
+                ),
+                "quote_complete": True,
+            }
+
+            best_timestamp = (
+                timestamp_text
+            )
+
+        if best_snapshot is not None:
+            snapshots[
+                output_key
+            ] = best_snapshot
+
+    diagnostics[
+        "matched_contract_count"
+    ] = len(
+        snapshots
+    )
+
+    diagnostics[
+        "missing_contract_count"
+    ] = max(
+        0,
+        len(contract_symbols)
+        - len(snapshots),
+    )
+
+    diagnostics[
+        "available_columns"
+    ] = sorted(
+        available_columns
+    )
+
+    return snapshots, diagnostics
+
+
+
 def build_raw_option_rows(
     *,
     qb: QuantBook,
     option: Any,
     ticker: str,
     run_date: date,
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, Any],
+    dict[str, Any],
+]:
     chain_df = get_chain_dataframe(
         qb,
         option,
@@ -2742,12 +3261,12 @@ def build_raw_option_rows(
 
     if chain_df is None:
         diagnostics["state"] = "no_option_chain"
-        return [], diagnostics
+        return [], diagnostics, {}
 
     try:
         if len(chain_df) == 0:
             diagnostics["state"] = "no_option_chain_rows"
-            return [], diagnostics
+            return [], diagnostics, {}
     except Exception:
         pass
 
@@ -2772,6 +3291,7 @@ def build_raw_option_rows(
         diagnostics["available_columns"] = []
 
     rows = []
+    contract_symbol_objects = {}
 
     try:
         iterator = working_df.iterrows()
@@ -2781,7 +3301,7 @@ def build_raw_option_rows(
         diagnostics["row_error_samples"] = [
             f"{type(exc).__name__}: {exc}"
         ]
-        return [], diagnostics
+        return [], diagnostics, {}
 
     for _, row in iterator:
         try:
@@ -2875,12 +3395,27 @@ def build_raw_option_rows(
             spread = None
             spread_pct = None
 
+            degenerate_zero_size_locked_quote = (
+                bid is not None
+                and ask is not None
+                and bid == ask
+                and (
+                    bid_size is None
+                    or bid_size <= 0
+                )
+                and (
+                    ask_size is None
+                    or ask_size <= 0
+                )
+            )
+
             quote_complete = (
                 bid is not None
                 and ask is not None
                 and bid >= 0
                 and ask > 0
                 and ask >= bid
+                and not degenerate_zero_size_locked_quote
             )
 
             if quote_complete:
@@ -2960,6 +3495,14 @@ def build_raw_option_rows(
             option_symbol = text_or_none(
                 contract_symbol
             )
+
+            if (
+                option_symbol is not None
+                and contract_symbol is not None
+            ):
+                contract_symbol_objects[
+                    option_symbol
+                ] = contract_symbol
 
             rows.append({
                 "date": run_date.isoformat(),
@@ -3052,7 +3595,249 @@ def build_raw_option_rows(
         else "no_raw_option_rows"
     )
 
-    return rows, diagnostics
+    return (
+        rows,
+        diagnostics,
+        contract_symbol_objects,
+    )
+
+
+
+def build_quote_history_shortlist(
+    option_rows: list[dict[str, Any]],
+    *,
+    bundle: dict[str, Any],
+    general_limit: int,
+    requirement_limit: int,
+    total_limit: int,
+    multiplier: int = 4,
+) -> tuple[
+    list[dict[str, Any]],
+    dict[str, Any],
+]:
+    if not option_rows:
+        return [], {
+            "source_row_count": 0,
+            "shortlisted_row_count": 0,
+            "shortlist_multiplier": multiplier,
+            "state": "no_source_rows",
+        }
+
+    provisional_rows = []
+
+    for source_row in option_rows:
+        row = dict(
+            source_row
+        )
+
+        anchor = number_or_none(
+            row.get("last")
+        )
+
+        if anchor is None or anchor <= 0:
+            anchor = 1.0
+
+        synthetic_spread = max(
+            0.01,
+            anchor * 0.01,
+        )
+
+        synthetic_bid = max(
+            0.01,
+            anchor
+            - synthetic_spread / 2.0,
+        )
+
+        synthetic_ask = (
+            synthetic_bid
+            + synthetic_spread
+        )
+
+        synthetic_mid = (
+            synthetic_bid
+            + synthetic_ask
+        ) / 2.0
+
+        row.update({
+            "bid": synthetic_bid,
+            "ask": synthetic_ask,
+            "bid_size": 1.0,
+            "ask_size": 1.0,
+            "mid": synthetic_mid,
+            "mid_price": synthetic_mid,
+            "spread": synthetic_spread,
+            "spread_pct": (
+                synthetic_spread
+                / synthetic_mid
+            ),
+            "quote_complete": True,
+        })
+
+        provisional_rows.append(
+            row
+        )
+
+    expanded_general_limit = max(
+        general_limit,
+        general_limit * multiplier,
+    )
+
+    expanded_requirement_limit = max(
+        requirement_limit,
+        requirement_limit * multiplier,
+    )
+
+    expanded_total_limit = max(
+        total_limit,
+        total_limit * multiplier,
+    )
+
+    provisional_result = retain_option_rows(
+        provisional_rows,
+        bundle=bundle,
+        general_limit=(
+            expanded_general_limit
+        ),
+        requirement_limit=(
+            expanded_requirement_limit
+        ),
+        total_limit=(
+            expanded_total_limit
+        ),
+    )
+
+    selected_symbols = {
+        str(
+            row.get(
+                "option_symbol"
+            )
+            or row.get(
+                "contract_symbol"
+            )
+            or ""
+        )
+        for row
+        in provisional_result[
+            "retained_rows"
+        ]
+    }
+
+    shortlisted_rows = [
+        row
+        for row in option_rows
+        if str(
+            row.get(
+                "option_symbol"
+            )
+            or row.get(
+                "contract_symbol"
+            )
+            or ""
+        )
+        in selected_symbols
+    ]
+
+    return shortlisted_rows, {
+        "source_row_count": len(
+            option_rows
+        ),
+        "shortlisted_row_count": len(
+            shortlisted_rows
+        ),
+        "shortlist_multiplier": multiplier,
+        "expanded_limits": {
+            "general_limit": (
+                expanded_general_limit
+            ),
+            "requirement_limit": (
+                expanded_requirement_limit
+            ),
+            "total_limit": (
+                expanded_total_limit
+            ),
+        },
+        "provisional_retention_manifest": (
+            provisional_result[
+                "manifest"
+            ]
+        ),
+        "state": (
+            "ready"
+            if shortlisted_rows
+            else "no_rows_survived_structural_shortlist"
+        ),
+    }
+
+
+def merge_quote_history_into_rows(
+    option_rows: list[dict[str, Any]],
+    quote_history_by_contract: dict[
+        str,
+        dict[str, Any],
+    ],
+) -> tuple[
+    list[dict[str, Any]],
+    int,
+]:
+    enriched_rows = []
+    match_count = 0
+
+    for source_row in option_rows:
+        row = dict(
+            source_row
+        )
+
+        option_symbol = str(
+            row.get(
+                "option_symbol"
+            )
+            or row.get(
+                "contract_symbol"
+            )
+            or ""
+        )
+
+        # Universe dataframe prices are not execution quotes.
+        row.update({
+            "bid": None,
+            "ask": None,
+            "bid_size": None,
+            "ask_size": None,
+            "mid": None,
+            "mid_price": None,
+            "spread": None,
+            "spread_pct": None,
+            "quote_complete": False,
+            "source": (
+                "quantconnect_option_universe_"
+                "without_quote_history"
+            ),
+        })
+
+        snapshot = (
+            quote_history_by_contract.get(
+                option_symbol
+            )
+        )
+
+        if snapshot is not None:
+            row.update(
+                snapshot
+            )
+
+            row["source"] = (
+                "quantconnect_option_universe_"
+                "plus_quote_bar_history"
+            )
+
+            match_count += 1
+
+        enriched_rows.append(
+            row
+        )
+
+    return enriched_rows, match_count
+
 
 
 def build_option_universe_rows(
@@ -3424,6 +4209,7 @@ for bundle in bundles:
 
         if option is None:
             raw_rows = []
+            contract_symbol_objects = {}
 
             chain_diagnostics = {
                 "symbol": ticker,
@@ -3441,14 +4227,16 @@ for bundle in bundles:
             }
 
         else:
-            raw_rows, chain_diagnostics = (
-                build_raw_option_rows(
+            (
+                raw_rows,
+                chain_diagnostics,
+                contract_symbol_objects,
+            ) = build_raw_option_rows(
                     qb=qb,
                     option=option,
                     ticker=ticker,
                     run_date=run_date,
                 )
-            )
 
         symbol_report[
             "chain_diagnostics"
@@ -3457,8 +4245,108 @@ for bundle in bundles:
             "raw_option_row_count"
         ] = len(raw_rows)
 
-        retention_result = retain_option_rows(
+        (
+            quote_shortlist_rows,
+            quote_shortlist_manifest,
+        ) = build_quote_history_shortlist(
             raw_rows,
+            bundle=bundle,
+            general_limit=(
+                GENERAL_RETENTION_LIMIT
+            ),
+            requirement_limit=(
+                REQUIREMENT_RETENTION_LIMIT
+            ),
+            total_limit=(
+                TOTAL_RETENTION_LIMIT
+            ),
+        )
+
+        shortlist_contract_symbols = {
+            option_symbol: (
+                contract_symbol_objects[
+                    option_symbol
+                ]
+            )
+            for option_symbol in {
+                str(
+                    row.get(
+                        "option_symbol"
+                    )
+                    or row.get(
+                        "contract_symbol"
+                    )
+                    or ""
+                )
+                for row
+                in quote_shortlist_rows
+            }
+            if (
+                option_symbol
+                and option_symbol
+                in contract_symbol_objects
+            )
+        }
+
+        (
+            quote_history_by_contract,
+            quote_history_diagnostics,
+        ) = _quote_history_eod_by_contract(
+            qb=qb,
+        ticker=ticker,
+            contract_symbols=(
+                shortlist_contract_symbols
+            ),
+            run_date=run_date,
+        )
+
+        (
+            quote_candidate_rows,
+            quote_history_match_count,
+        ) = merge_quote_history_into_rows(
+            quote_shortlist_rows,
+            quote_history_by_contract,
+        )
+
+        quote_history_missing_count = (
+            len(
+                quote_candidate_rows
+            )
+            - quote_history_match_count
+        )
+
+        chain_diagnostics[
+            "quote_history_shortlist"
+        ] = quote_shortlist_manifest
+
+        chain_diagnostics[
+            "quote_history"
+        ] = quote_history_diagnostics
+
+        chain_diagnostics[
+            "quote_history_match_count"
+        ] = quote_history_match_count
+
+        chain_diagnostics[
+            "quote_history_missing_count"
+        ] = quote_history_missing_count
+
+        symbol_report[
+            "quote_history_shortlist_row_count"
+        ] = len(
+            quote_shortlist_rows
+        )
+
+        symbol_report[
+            "quote_history_match_count"
+        ] = quote_history_match_count
+
+        symbol_report[
+            "quote_history_missing_count"
+        ] = quote_history_missing_count
+
+        retention_result = retain_option_rows(
+            quote_candidate_rows,
             bundle=bundle,
             general_limit=(
                 GENERAL_RETENTION_LIMIT

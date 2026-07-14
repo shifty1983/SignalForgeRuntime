@@ -490,6 +490,35 @@ def build_option_delta(
         input_row_count += 1
 
         try:
+            source_bid = source_row.get("bid")
+            source_ask = source_row.get("ask")
+            source_bid_size = source_row.get(
+                "bid_size"
+            )
+            source_ask_size = source_row.get(
+                "ask_size"
+            )
+
+            degenerate_zero_size_locked_quote = (
+                source_bid is not None
+                and source_ask is not None
+                and float(source_bid)
+                == float(source_ask)
+                and (
+                    source_bid_size is None
+                    or float(source_bid_size) <= 0
+                )
+                and (
+                    source_ask_size is None
+                    or float(source_ask_size) <= 0
+                )
+            )
+
+            if degenerate_zero_size_locked_quote:
+                raise RuntimeError(
+                    "degenerate_zero_size_locked_quote"
+                )
+
             feature = build_feature_row(
                 source_row
             )
