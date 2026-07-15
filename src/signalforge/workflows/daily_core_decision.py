@@ -344,9 +344,19 @@ def _resolve_inputs(
             resolved[role] = str(value)
             discovery[role] = [{"path": str(value), "score": "explicit_or_configured"}]
             continue
+
+        # Optional inputs must remain unset unless explicitly configured.
+        # Broad artifact discovery can otherwise select smoke-test or
+        # diagnostic files that are not production decision inputs.
+        if role in OPTIONAL_INPUT_ROLES:
+            resolved[role] = None
+            discovery[role] = []
+            continue
+
         discovered, candidates = _discover_role(role, discovery_roots)
         resolved[role] = discovered
         discovery[role] = candidates
+
     return resolved, discovery
 
 

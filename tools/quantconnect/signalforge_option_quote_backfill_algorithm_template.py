@@ -241,6 +241,120 @@ class SignalForgeCanonicalOptionQuoteBackfill(QCAlgorithm):
 
         return best
 
+
+    def _bar_component_price(self, component):
+        if component is None:
+            return None
+
+        for attr in (
+            "Close",
+            "Value",
+            "Price",
+            "Open",
+            "High",
+            "Low",
+        ):
+            value = self._safe_float(
+                getattr(
+                    component,
+                    attr,
+                    None,
+                )
+            )
+
+            if value is not None:
+                return value
+
+        return self._safe_float(
+            component
+        )
+
+    def _bar_bid_ask_mid(self, quote_bar):
+        if quote_bar is None:
+            return None, None, None
+
+        bid = self._bar_component_price(
+            getattr(
+                quote_bar,
+                "Bid",
+                None,
+            )
+        )
+
+        ask = self._bar_component_price(
+            getattr(
+                quote_bar,
+                "Ask",
+                None,
+            )
+        )
+
+        if bid is None:
+            for attr in (
+                "BidPrice",
+                "bid",
+                "Bid",
+            ):
+                bid = self._safe_float(
+                    getattr(
+                        quote_bar,
+                        attr,
+                        None,
+                    )
+                )
+
+                if bid is not None:
+                    break
+
+        if ask is None:
+            for attr in (
+                "AskPrice",
+                "ask",
+                "Ask",
+            ):
+                ask = self._safe_float(
+                    getattr(
+                        quote_bar,
+                        attr,
+                        None,
+                    )
+                )
+
+                if ask is not None:
+                    break
+
+        if (
+            bid is not None
+            and ask is not None
+        ):
+            mid = (
+                float(bid)
+                + float(ask)
+            ) / 2.0
+
+        else:
+            mid = None
+
+            for attr in (
+                "Mid",
+                "mid",
+                "Price",
+                "Value",
+                "Close",
+            ):
+                mid = self._safe_float(
+                    getattr(
+                        quote_bar,
+                        attr,
+                        None,
+                    )
+                )
+
+                if mid is not None:
+                    break
+
+        return bid, ask, mid
+
     def _quote_bar_quality_score(self, quote_bar):
         bid, ask, mid = self._bar_bid_ask_mid(quote_bar)
 

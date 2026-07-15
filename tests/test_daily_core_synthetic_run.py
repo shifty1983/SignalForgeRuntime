@@ -156,7 +156,9 @@ def test_synthetic_daily_core_run_closes_valid_no_trade(tmp_path: Path):
         config_path,
         {
             "schema_version": "signalforge_daily_core_config.v2",
-            "artifact_root": str(tmp_path / "artifacts"),
+            # Keep this path short because nested daily-core
+            # filenames can exceed the Windows path limit.
+            "artifact_root": str(tmp_path / "sf"),
             "discovery_roots": [],
             "input_paths": {
                 "regime_source": str(regime_path),

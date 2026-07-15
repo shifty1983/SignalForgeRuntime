@@ -2,15 +2,14 @@
   "schema_version": "signalforge_daily_core_config.v2",
   "artifact_root": "artifacts/daily_core_decision",
   "discovery_roots": [
-    "data/canonical/signalforge_pipeline",
-    "artifacts"
+    "data/canonical/signalforge_pipeline"
   ],
   "input_paths": {
-    "regime_source": null,
-    "asset_behavior_source": null,
+    "regime_source": "data/canonical/signalforge_pipeline/00_qc_source_root/source_support/fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json",
+    "asset_behavior_source": "data/canonical/signalforge_pipeline/00_qc_source_root/source_support/asset_behavior/signalforge_historical_asset_behavior_rows.jsonl",
     "option_contract_features": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/options_data/signalforge_option_contract_execution_features_v21.jsonl",
-    "expectancy_training_rows": null,
-    "account_state": null,
+    "expectancy_training_rows": "data/canonical/signalforge_pipeline/22_selected_strategy_outcomes_pruned/signalforge_selected_strategy_outcome_rows.jsonl",
+    "account_state": "data/incoming/daily_core/current_paper_account_state.json",
     "universe_config": "config/universes.yaml",
     "base_strategy_map": "config/options_execution/base_strategy_execution_map_v1.json",
     "market_price_rows": null,
