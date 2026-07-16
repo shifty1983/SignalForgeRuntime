@@ -336,7 +336,7 @@ def build_current_execution_context(
             strategy_structure_availability_path=Path(
                 availability_summary["paths"]["rows_path"]
             ),
-            output_dir=output_dir / "06_resolved_strategy_execution_rules_v21",
+            output_dir=output_dir / "06_resolved_rules_v21",
         )
     else:
         stage_summaries["resolved_strategy_execution_rules_v21"] = {

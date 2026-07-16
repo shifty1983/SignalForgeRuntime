@@ -3962,6 +3962,57 @@ def sha256_path(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validate_exact_quote_template(
+    path: Path,
+) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(path)
+
+    if (
+        path.name
+        != "signalforge_option_quote_backfill_algorithm_template.py"
+    ):
+        raise RuntimeError(
+            "Unexpected exact quote template filename: "
+            + path.name
+        )
+
+    source = path.read_text(
+        encoding="utf-8-sig"
+    )
+
+    try:
+        ast.parse(
+            source,
+            filename=str(path),
+        )
+    except SyntaxError as exc:
+        raise RuntimeError(
+            "Exact quote template is not valid Python."
+        ) from exc
+
+    if "QuoteBar" not in source:
+        raise RuntimeError(
+            "Exact quote template does not contain "
+            "typed QuoteBar acquisition logic."
+        )
+
+    return {
+        "is_ready": True,
+        "path": str(path),
+        "sha256": sha256_path(path),
+        "option_quote_export_mode": (
+            "exact_contract_quote_bar_history_v2"
+        ),
+        "validation_basis": [
+            "canonical_template_filename",
+            "python_syntax",
+            "typed_QuoteBar_marker",
+            "sha256_pin",
+        ],
+    }
+
+
 def write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -3989,6 +4040,14 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
     )
     parser.add_argument(
+        "--exact-quote-template",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parent
+            / "signalforge_option_quote_backfill_algorithm_template.py"
+        ),
+    )
+    parser.add_argument(
         "--symbol",
         action="append",
         dest="symbols",
@@ -4010,9 +4069,23 @@ def main() -> int:
 
     run_date = normalize_date(args.run_date)
     universe_path = args.universe_yaml.resolve()
+    exact_quote_template_path = (
+        args.exact_quote_template.resolve()
+    )
 
     if not universe_path.exists():
         raise FileNotFoundError(universe_path)
+
+    if not exact_quote_template_path.exists():
+        raise FileNotFoundError(
+            exact_quote_template_path
+        )
+
+    exact_quote_template = (
+        validate_exact_quote_template(
+            exact_quote_template_path
+        )
+    )
 
     universe_report = load_ingestion_universe(universe_path)
     symbols = (
@@ -4089,6 +4162,20 @@ def main() -> int:
         "symbol_count": len(symbols),
         "universe_yaml": str(universe_path),
         "universe_yaml_sha256": sha256_path(universe_path),
+        "option_quote_export_mode": (
+            exact_quote_template[
+                "option_quote_export_mode"
+            ]
+        ),
+        "exact_quote_template": (
+            exact_quote_template["path"]
+        ),
+        "exact_quote_template_sha256": (
+            exact_quote_template["sha256"]
+        ),
+        "exact_quote_template_validation": (
+            exact_quote_template
+        ),
         "ingestion_groups": universe_report.get("ingestion_groups", []),
         "ingestion_group_count": universe_report.get("ingestion_group_count"),
         "raw_symbol_membership_count": universe_report.get("raw_symbol_membership_count"),

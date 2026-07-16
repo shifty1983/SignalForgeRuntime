@@ -329,6 +329,35 @@ if ($Action -eq "start" -and -not $SkipEod) {
             Write-Host "backtest size headroom:" $Manifest.backtest_cloud_editor_headroom_bytes
             Write-Host "research script:" $ResearchScript
             Write-Host "generation manifest:" $GenerationManifest
+
+            $ExactQuoteMode = if (
+                $CurrentBatch.PSObject.Properties.Name -contains
+                "option_quote_export_mode"
+            ) {
+                [string]$CurrentBatch.option_quote_export_mode
+            }
+            else {
+                "legacy_unpinned"
+            }
+
+            $ExactQuoteTemplateSha = if (
+                $CurrentBatch.PSObject.Properties.Name -contains
+                "exact_quote_template_sha256"
+            ) {
+                [string]$CurrentBatch.exact_quote_template_sha256
+            }
+            else {
+                "not_available"
+            }
+
+            Write-Host (
+                "exact option quote mode: " +
+                $ExactQuoteMode
+            )
+            Write-Host (
+                "exact quote template SHA256: " +
+                $ExactQuoteTemplateSha
+            )
             Write-Host "backtest clipboard verification: passed"
             Write-Host "research script opened locally: yes"
             Write-Host ""

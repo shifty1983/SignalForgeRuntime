@@ -365,7 +365,14 @@ def run_or_reuse_daily_core(
             if after["is_ready"]
             else "daily_core_rebuild_failed"
         ),
-        "is_ready": after["is_ready"],
+        "is_ready": (
+            after["is_ready"]
+            or (
+                closure.get("is_ready") is True
+                and str(closure.get("decision_date") or "")
+                == decision_date.isoformat()
+            )
+        ),
         "decision_date": decision_date.isoformat(),
         "run_id": after.get("run_id") or closure.get("run_id"),
         "daily_decision_state": (

@@ -50,6 +50,14 @@ BACKTEST_RESEARCH_GENERATOR = (
     / "quantconnect"
     / "generate_signalforge_daily_backtest_research_export.py"
 )
+EXACT_QUOTE_TEMPLATE = (
+    REPO_ROOT
+    / "tools"
+    / "quantconnect"
+    /
+    "signalforge_option_quote_backfill_algorithm_template.py"
+)
+
 UNIVERSE_YAML = REPO_ROOT / "config" / "universes.yaml"
 GENERATED_ROOT = DEFAULT_OUTPUT_ROOT / "generated"
 GENERATED_BACKTEST_SCRIPT = GENERATED_ROOT / "latest_backtest_export.py"
@@ -565,6 +573,7 @@ def generate_batch(
 
     for required_path in (
         BACKTEST_RESEARCH_GENERATOR,
+        EXACT_QUOTE_TEMPLATE,
         UNIVERSE_YAML,
     ):
         if not required_path.exists():
@@ -574,6 +583,8 @@ def generate_batch(
     command = [
         sys.executable,
         str(BACKTEST_RESEARCH_GENERATOR),
+        "--exact-quote-template",
+        str(EXACT_QUOTE_TEMPLATE),
         "--run-date",
         run_date,
         "--universe-yaml",
@@ -608,6 +619,30 @@ def generate_batch(
     if generation_manifest.get("is_ready") is not True:
         raise RuntimeError(
             "Backtest/Research generation manifest is not ready."
+        )
+
+    if generation_manifest.get(
+        "option_quote_export_mode"
+    ) != "exact_contract_quote_bar_history_v2":
+        raise RuntimeError(
+            "Generated daily export is not using the required "
+            "exact option quote mode."
+        )
+
+    if not generation_manifest.get(
+        "exact_quote_template"
+    ):
+        raise RuntimeError(
+            "Generated manifest is missing exact quote "
+            "template provenance."
+        )
+
+    if not generation_manifest.get(
+        "exact_quote_template_sha256"
+    ):
+        raise RuntimeError(
+            "Generated manifest is missing exact quote "
+            "template SHA256 provenance."
         )
 
     if str(generation_manifest.get("run_date")) != run_date:
@@ -716,6 +751,15 @@ def generate_batch(
         # Retained for status/readers that still expect generated_script.
         "generated_script": str(GENERATED_RESEARCH_SCRIPT.resolve()),
         "generation_manifest": str(GENERATED_MANIFEST.resolve()),
+        "option_quote_export_mode": generation_manifest[
+            "option_quote_export_mode"
+        ],
+        "exact_quote_template": generation_manifest[
+            "exact_quote_template"
+        ],
+        "exact_quote_template_sha256": generation_manifest[
+            "exact_quote_template_sha256"
+        ],
         "clipboard_required": True,
         "clipboard_phase": "backtest_then_research_output",
         "export_schema_version": PRODUCTION_EXPORT_SCHEMA_VERSION,
