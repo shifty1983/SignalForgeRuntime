@@ -9,10 +9,15 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 from signalforge.engines.portfolio_construction.account_state import (
     validate_account_state_payload,
+)
+from signalforge.engines.execution import translation_rulebook as _execution_translation
+from signalforge.engines.execution.capacity_policy import (
+    execution_adjusted_pnl_per_contract,
+    normalize_execution_capacity_policy,
 )
 
 
@@ -910,6 +915,430 @@ def _build_historical_portfolio_position_sizing_replay(
 
 
 
+def _build_execution_aware_historical_portfolio_position_sizing_replay(
+    *,
+    selected_trade_sequence_rows: list[dict[str, Any]],
+    selected_trade_sequence_summary: dict[str, Any],
+    output_dir: str | Path,
+    base_strategy_map: Mapping[str, Any],
+    resolved_execution_rule_rows: list[dict[str, Any]],
+    execution_capacity_policy: str | Mapping[str, Any] | None,
+    starting_equity: float,
+    risk_per_trade_pct: float,
+    max_trade_risk_dollars: float,
+    min_realized_return: float,
+    max_realized_return: float,
+) -> PortfolioPositionSizingReplayResult:
+    """Sequential execution-aware historical sizing owned by the core engine.
+
+    This path recomputes whole-contract quantity at the configured initial
+    limit, applies the shared execution-capacity policy, adjusts historical
+    midpoint P&L for the entry concession, and compounds the resulting equity.
+    """
+
+    output_dir = Path(output_dir)
+    blockers: list[str] = []
+
+    if not bool(selected_trade_sequence_summary.get("is_ready")):
+        blockers.append("selected_trade_sequence_summary_not_ready")
+    if not selected_trade_sequence_rows:
+        blockers.append("no_selected_trade_sequence_rows")
+    if starting_equity <= 0 or not math.isfinite(starting_equity):
+        blockers.append("invalid_starting_equity")
+    if not 0 < risk_per_trade_pct <= 1 or not math.isfinite(risk_per_trade_pct):
+        blockers.append("invalid_risk_per_trade_pct")
+    if max_trade_risk_dollars <= 0 or not math.isfinite(max_trade_risk_dollars):
+        blockers.append("invalid_max_trade_risk_dollars")
+    if not math.isfinite(min_realized_return) or not math.isfinite(max_realized_return):
+        blockers.append("invalid_realized_return_bounds")
+    elif min_realized_return >= max_realized_return:
+        blockers.append("invalid_realized_return_bounds")
+
+    policy = normalize_execution_capacity_policy(execution_capacity_policy)
+    base_map_validation = _execution_translation._validate_base_strategy_map(
+        base_strategy_map
+    )
+    blockers.extend(
+        f"base_strategy_map:{reason}"
+        for reason in base_map_validation.get("blockers", [])
+    )
+    base_rules, aliases = _execution_translation._strategy_index(base_strategy_map)
+
+    resolved_by_key: dict[tuple[str, str, str], Mapping[str, Any]] = {}
+    duplicate_keys: list[tuple[str, str, str]] = []
+    for resolved in resolved_execution_rule_rows:
+        key = _execution_translation._resolved_rule_key(resolved, aliases)
+        if key in resolved_by_key:
+            duplicate_keys.append(key)
+        resolved_by_key[key] = resolved
+    if duplicate_keys:
+        blockers.append("duplicate_resolved_execution_rule_keys")
+
+    target_rule_keys = {
+        (
+            _execution_translation._symbol(row),
+            _execution_translation._decision_date(row),
+            _execution_translation._strategy(row, aliases),
+        )
+        for row in selected_trade_sequence_rows
+        if bool(row.get("portfolio_usable"))
+    }
+    missing_rule_keys = sorted(target_rule_keys - set(resolved_by_key))
+    if missing_rule_keys:
+        blockers.append(
+            f"missing_resolved_execution_rule_keys:{len(missing_rule_keys)}"
+        )
+
+    sequenced_rows = sorted(selected_trade_sequence_rows, key=_sequence_sort_key)
+    current_equity = float(starting_equity)
+    replay_rows: list[dict[str, Any]] = []
+    skip_counts: Counter[str] = Counter()
+    execution_state_counts: Counter[str] = Counter()
+    policy_state_counts: Counter[str] = Counter()
+    recovery_count = 0
+    bounded_pnl_count = 0
+
+    for replay_index, sequence_row in enumerate(sequenced_rows, start=1):
+        sequence_usable = bool(sequence_row.get("portfolio_usable"))
+        source_realized_return = _coerce_float(sequence_row.get("realized_return"))
+        execution_realism = _extract_execution_realism_fields(sequence_row)
+        for stale_quantity_field in (
+            "contract_quantity",
+            "contract_count",
+            "fallback_contract_count",
+            "contract_count_source",
+        ):
+            execution_realism.pop(stale_quantity_field, None)
+        skip_reasons: list[str] = []
+
+        if not sequence_usable:
+            skip_reasons.append("sequence_row_not_portfolio_usable")
+            skip_reasons.extend(_as_list(sequence_row.get("portfolio_skip_reasons")))
+        if source_realized_return is None:
+            skip_reasons.append("missing_realized_return")
+        elif not math.isfinite(source_realized_return):
+            skip_reasons.append("non_finite_realized_return")
+        elif source_realized_return < min_realized_return:
+            skip_reasons.append("realized_return_below_min_bound")
+        elif source_realized_return > max_realized_return:
+            skip_reasons.append("realized_return_above_max_bound")
+        if current_equity <= 0:
+            skip_reasons.append("portfolio_equity_depleted_before_trade")
+        for leakage_flag in (
+            "selection_uses_future_rows",
+            "selection_uses_current_row_outcome",
+            "selection_uses_realized_outcome",
+        ):
+            if _truthy(sequence_row.get(leakage_flag)) or _truthy(
+                _get_by_path(sequence_row, f"source_row.{leakage_flag}")
+            ):
+                skip_reasons.append(leakage_flag)
+
+        equity_before = current_equity
+        risk_budget = min(
+            max(equity_before * risk_per_trade_pct, 0.0),
+            max_trade_risk_dollars,
+        )
+
+        translation_row: dict[str, Any] | None = None
+        if not skip_reasons and not blockers:
+            translation_input = dict(sequence_row)
+            translation_input.update(
+                {
+                    "sizing_state": "sized",
+                    "position_risk_dollars": risk_budget,
+                    "risk_budget_dollars": risk_budget,
+                    "target_max_loss_dollars": risk_budget,
+                    "current_account_equity": equity_before,
+                }
+            )
+            for field in (
+                "contract_quantity",
+                "contract_count",
+                "fallback_contract_count",
+            ):
+                translation_input.pop(field, None)
+
+            translation_row = _execution_translation._translate_row(
+                row=translation_input,
+                mode=_execution_translation.HISTORICAL_REPLAY_MODE,
+                base_rules=base_rules,
+                aliases=aliases,
+                resolved_rules=resolved_by_key,
+                index=replay_index,
+                execution_capacity_policy=policy,
+            )
+            execution_state = str(
+                translation_row.get("translation_state") or "unknown"
+            )
+            policy_state = str(
+                translation_row.get("execution_policy_state") or "unknown"
+            )
+            execution_state_counts[execution_state] += 1
+            policy_state_counts[policy_state] += 1
+
+            if execution_state != "historical_execution_translation_ready":
+                reasons = _as_list(translation_row.get("translation_blockers"))
+                skip_reasons.extend(
+                    f"execution:{reason}" for reason in reasons
+                )
+                if not reasons:
+                    skip_reasons.append(
+                        f"execution_translation_state:{execution_state}"
+                    )
+
+        if not skip_reasons and translation_row is not None:
+            quantity = _coerce_int(translation_row.get("contract_quantity")) or 0
+            entry_risk_per_contract = _coerce_float(
+                translation_row.get("max_loss_per_contract_dollars")
+            )
+            midpoint_risk_per_contract = _coerce_float(
+                translation_row.get("midpoint_max_loss_per_contract_dollars")
+            )
+            width = _coerce_float(translation_row.get("defined_risk_width"))
+            instruction = translation_row.get("price_instruction")
+            if not isinstance(instruction, Mapping):
+                instruction = {}
+            price_kind = str(instruction.get("price_kind") or "").strip().lower()
+            midpoint_price = _coerce_float(instruction.get("mid_price"))
+            fill_price = _coerce_float(instruction.get("initial_limit_price"))
+
+            missing = []
+            for field_name, value in (
+                ("contract_quantity", quantity if quantity > 0 else None),
+                ("entry_risk_per_contract", entry_risk_per_contract),
+                ("midpoint_risk_per_contract", midpoint_risk_per_contract),
+                ("midpoint_price", midpoint_price),
+                ("initial_limit_price", fill_price),
+            ):
+                if value is None:
+                    missing.append(field_name)
+            if price_kind not in {"net_debit", "net_credit"}:
+                missing.append("price_kind")
+
+            if missing:
+                skip_reasons.extend(
+                    f"execution_missing_field:{field}" for field in missing
+                )
+
+        if skip_reasons or translation_row is None:
+            unique_reasons = sorted(set(skip_reasons))
+            for reason in unique_reasons:
+                skip_counts[reason] += 1
+            replay_rows.append(
+                {
+                    "position_sizing_id": f"portfolio_position_sizing_{replay_index:08d}",
+                    "replay_index": replay_index,
+                    "decision_mode": HISTORICAL_REPLAY_MODE,
+                    "sizing_scope": "execution_aware_contract_quantity",
+                    "sizing_state": "skipped",
+                    "sizing_skip_reasons": unique_reasons,
+                    "sequence_id": sequence_row.get("sequence_id"),
+                    "sequence_index": sequence_row.get("sequence_index"),
+                    "trade_key": sequence_row.get("trade_key"),
+                    "decision_date": sequence_row.get("decision_date"),
+                    "outcome_availability_date": sequence_row.get(
+                        "outcome_availability_date"
+                    ) or sequence_row.get("selected_outcome_availability_date"),
+                    "portfolio_realization_date": sequence_row.get(
+                        "portfolio_realization_date"
+                    ) or sequence_row.get("selected_outcome_availability_date")
+                    or sequence_row.get("outcome_availability_date")
+                    or sequence_row.get("decision_date"),
+                    "symbol": sequence_row.get("symbol"),
+                    "selected_strategy": sequence_row.get("selected_strategy"),
+                    "source_realized_return": source_realized_return,
+                    "realized_return": None,
+                    "equity_before_trade": equity_before,
+                    "equity_after_trade": equity_before,
+                    "risk_budget_dollars": risk_budget,
+                    "position_risk_dollars": None,
+                    "realized_pnl_dollars": None,
+                    "contract_quantity": 0,
+                    "execution_capacity_policy": policy,
+                    "execution_translation": translation_row,
+                    **execution_realism,
+                }
+            )
+            continue
+
+        assert source_realized_return is not None
+        assert translation_row is not None
+        assert entry_risk_per_contract is not None
+        assert midpoint_risk_per_contract is not None
+        assert midpoint_price is not None
+        assert fill_price is not None
+
+        pnl_per_contract, pnl_diagnostics = execution_adjusted_pnl_per_contract(
+            strategy=str(translation_row.get("strategy") or "").strip().lower(),
+            realized_return=source_realized_return,
+            midpoint_max_loss_per_contract=midpoint_risk_per_contract,
+            price_kind=price_kind,
+            midpoint_price=midpoint_price,
+            fill_price=fill_price,
+            defined_risk_width=width,
+            entry_max_loss_per_contract_dollars=entry_risk_per_contract,
+        )
+        if pnl_diagnostics["pnl_was_bounded"]:
+            bounded_pnl_count += 1
+
+        position_risk = quantity * entry_risk_per_contract
+        realized_pnl = quantity * pnl_per_contract
+        equity_after = equity_before + realized_pnl
+        current_equity = equity_after
+        execution_realized_return = (
+            realized_pnl / position_risk if position_risk > 0 else None
+        )
+        if translation_row.get("execution_capacity_recovery_applied") is True:
+            recovery_count += 1
+
+        replay_rows.append(
+            {
+                "position_sizing_id": f"portfolio_position_sizing_{replay_index:08d}",
+                "replay_index": replay_index,
+                "decision_mode": HISTORICAL_REPLAY_MODE,
+                "sizing_scope": "execution_aware_contract_quantity",
+                "sizing_state": "sized",
+                "sizing_skip_reasons": [],
+                "sequence_id": sequence_row.get("sequence_id"),
+                "sequence_index": sequence_row.get("sequence_index"),
+                "trade_key": sequence_row.get("trade_key"),
+                "decision_date": sequence_row.get("decision_date"),
+                "outcome_availability_date": sequence_row.get(
+                    "outcome_availability_date"
+                ) or sequence_row.get("selected_outcome_availability_date"),
+                "portfolio_realization_date": sequence_row.get(
+                    "portfolio_realization_date"
+                ) or sequence_row.get("selected_outcome_availability_date")
+                or sequence_row.get("outcome_availability_date")
+                or sequence_row.get("decision_date"),
+                "symbol": sequence_row.get("symbol"),
+                "selected_strategy": sequence_row.get("selected_strategy"),
+                "source_realized_return": source_realized_return,
+                "realized_return": execution_realized_return,
+                "equity_before_trade": equity_before,
+                "risk_per_trade_pct": risk_per_trade_pct,
+                "risk_budget_dollars": risk_budget,
+                "max_trade_risk_dollars": max_trade_risk_dollars,
+                "position_risk_dollars": position_risk,
+                "realized_pnl_dollars": realized_pnl,
+                "equity_after_trade": equity_after,
+                "compounding": True,
+                "contract_quantity": quantity,
+                "midpoint_max_loss_per_contract_dollars": midpoint_risk_per_contract,
+                "max_loss_per_contract_dollars": entry_risk_per_contract,
+                "execution_pnl_per_contract_dollars": pnl_per_contract,
+                "execution_pnl_diagnostics": pnl_diagnostics,
+                "execution_capacity_policy": policy,
+                "execution_policy_state": translation_row.get(
+                    "execution_policy_state"
+                ),
+                "execution_capacity_recovery_applied": translation_row.get(
+                    "execution_capacity_recovery_applied"
+                ),
+                "execution_capacity_diagnostics": translation_row.get(
+                    "execution_capacity_diagnostics"
+                ),
+                "translation_state": translation_row.get("translation_state"),
+                "translation_blockers": translation_row.get(
+                    "translation_blockers"
+                ),
+                "observed_execution_blockers": translation_row.get(
+                    "observed_execution_blockers"
+                ),
+                "price_instruction": dict(instruction),
+                "selected_legs": translation_row.get("selected_legs"),
+                "defined_risk_width": width,
+                **execution_realism,
+            }
+        )
+
+    sized_rows = [row for row in replay_rows if row["sizing_state"] == "sized"]
+    skipped_rows = [row for row in replay_rows if row["sizing_state"] == "skipped"]
+    if selected_trade_sequence_rows and not sized_rows:
+        blockers.append("no_sized_trades")
+    if current_equity <= 0:
+        blockers.append("non_positive_ending_equity")
+
+    pnls = [float(row["realized_pnl_dollars"]) for row in sized_rows]
+    wins = [value for value in pnls if value > 0]
+    losses = [value for value in pnls if value < 0]
+    output_rows_path = output_dir / "signalforge_portfolio_position_sizing_replay.jsonl"
+    output_summary_path = output_dir / "signalforge_portfolio_position_sizing_replay_summary.json"
+
+    summary = {
+        "adapter_type": "portfolio_position_sizing_replay_builder",
+        "artifact_type": "signalforge_portfolio_position_sizing_replay",
+        "contract": "portfolio_position_sizing_replay",
+        "decision_mode": HISTORICAL_REPLAY_MODE,
+        "decision_state": (
+            "historical_position_sizing_ready" if not blockers else "blocked"
+        ),
+        "sizing_scope": "execution_aware_contract_quantity",
+        "is_ready": not blockers,
+        "blocker_count": len(blockers),
+        "blockers": sorted(set(blockers)),
+        "input_sequence_row_count": len(selected_trade_sequence_rows),
+        "sized_trade_count": len(sized_rows),
+        "skipped_sequence_row_count": len(skipped_rows),
+        "sizing_skip_reason_counts": dict(sorted(skip_counts.items())),
+        "execution_capacity_policy": policy,
+        "execution_capacity_recovered_trade_count": recovery_count,
+        "execution_translation_state_counts": dict(
+            sorted(execution_state_counts.items())
+        ),
+        "execution_policy_state_counts": dict(sorted(policy_state_counts.items())),
+        "pnl_theoretical_bound_adjustment_count": bounded_pnl_count,
+        "capital_model": {
+            "starting_equity": starting_equity,
+            "ending_equity": current_equity,
+            "risk_per_trade_pct": risk_per_trade_pct,
+            "max_trade_risk_dollars": max_trade_risk_dollars,
+            "min_realized_return": min_realized_return,
+            "max_realized_return": max_realized_return,
+            "compounding": True,
+            "entry_price_basis": "configured_initial_limit",
+            "position_risk_formula": (
+                "whole_contract_quantity * initial_limit_max_loss_per_contract"
+            ),
+            "realized_pnl_formula": (
+                "contract_quantity * execution_adjusted_pnl_per_contract"
+            ),
+        },
+        "performance_preview": {
+            "total_pnl_dollars": sum(pnls),
+            "ending_equity": current_equity,
+            "total_return_pct": (
+                (current_equity - starting_equity) / starting_equity
+                if starting_equity > 0
+                else None
+            ),
+            "winning_trade_count": len(wins),
+            "losing_trade_count": len(losses),
+            "win_rate": len(wins) / len(sized_rows) if sized_rows else None,
+            "gross_profit_dollars": sum(wins),
+            "gross_loss_dollars": abs(sum(losses)),
+            "profit_factor": sum(wins) / abs(sum(losses)) if losses else None,
+        },
+        "paths": {
+            "rows_path": str(output_rows_path),
+            "summary_path": str(output_summary_path),
+        },
+        "explicit_exclusions": [
+            "commissions_and_fees",
+            "intraday_market_impact_model",
+            "partial_fill_timing",
+            "complex_order_book_history",
+            "open_position_overlap_modeling",
+            "portfolio_margin",
+        ],
+    }
+
+    write_jsonl(output_rows_path, replay_rows)
+    write_json(output_summary_path, summary)
+    return PortfolioPositionSizingReplayResult(rows=replay_rows, summary=summary)
+
+
 def _normalize_position_sizing_mode(mode: str) -> str:
     normalized = str(mode or HISTORICAL_REPLAY_MODE).strip().lower()
     if normalized not in VALID_POSITION_SIZING_MODES:
@@ -1482,8 +1911,35 @@ def build_portfolio_position_sizing_replay(
     existing_open_symbols: Iterable[str] | None = None,
     pending_order_symbols: Iterable[str] | None = None,
     symbol_risk_cap_dollars: float | None = None,
+    execution_aware_historical_replay: bool = False,
+    base_strategy_map: Mapping[str, Any] | None = None,
+    resolved_execution_rule_rows: list[dict[str, Any]] | None = None,
+    execution_capacity_policy: str | Mapping[str, Any] | None = None,
 ) -> PortfolioPositionSizingReplayResult:
     mode = _normalize_position_sizing_mode(mode)
+
+    if mode == HISTORICAL_REPLAY_MODE and execution_aware_historical_replay:
+        if base_strategy_map is None:
+            raise ValueError(
+                "base_strategy_map is required for execution-aware historical replay"
+            )
+        if resolved_execution_rule_rows is None:
+            raise ValueError(
+                "resolved_execution_rule_rows are required for execution-aware historical replay"
+            )
+        return _build_execution_aware_historical_portfolio_position_sizing_replay(
+            selected_trade_sequence_rows=selected_trade_sequence_rows,
+            selected_trade_sequence_summary=selected_trade_sequence_summary,
+            output_dir=output_dir,
+            base_strategy_map=base_strategy_map,
+            resolved_execution_rule_rows=resolved_execution_rule_rows,
+            execution_capacity_policy=execution_capacity_policy,
+            starting_equity=starting_equity,
+            risk_per_trade_pct=risk_per_trade_pct,
+            max_trade_risk_dollars=max_trade_risk_dollars,
+            min_realized_return=min_realized_return,
+            max_realized_return=max_realized_return,
+        )
 
     if mode == HISTORICAL_REPLAY_MODE:
         return _build_historical_portfolio_position_sizing_replay(
@@ -1534,9 +1990,24 @@ def build_from_paths(
     existing_open_symbols: Iterable[str] | None = None,
     pending_order_symbols: Iterable[str] | None = None,
     symbol_risk_cap_dollars: float | None = None,
+    execution_aware_historical_replay: bool = False,
+    base_strategy_map_path: str | Path | None = None,
+    resolved_execution_rule_rows_path: str | Path | None = None,
+    execution_capacity_policy: str | Mapping[str, Any] | None = None,
 ) -> PortfolioPositionSizingReplayResult:
     selected_trade_sequence_rows = read_jsonl(selected_trade_sequence_rows_path)
     selected_trade_sequence_summary = read_json(selected_trade_sequence_summary_path)
+
+    base_strategy_map = (
+        read_json(base_strategy_map_path)
+        if base_strategy_map_path is not None
+        else None
+    )
+    resolved_execution_rule_rows = (
+        read_jsonl(resolved_execution_rule_rows_path)
+        if resolved_execution_rule_rows_path is not None
+        else None
+    )
 
     if account_state_path is not None:
         path_account_state = read_json(account_state_path)
@@ -1564,4 +2035,8 @@ def build_from_paths(
         existing_open_symbols=existing_open_symbols,
         pending_order_symbols=pending_order_symbols,
         symbol_risk_cap_dollars=symbol_risk_cap_dollars,
+        execution_aware_historical_replay=execution_aware_historical_replay,
+        base_strategy_map=base_strategy_map,
+        resolved_execution_rule_rows=resolved_execution_rule_rows,
+        execution_capacity_policy=execution_capacity_policy,
     )

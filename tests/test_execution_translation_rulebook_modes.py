@@ -124,9 +124,10 @@ def test_current_mode_translates_unresolved_sized_trade_and_calculates_quantity(
     assert result.summary["decision_state"] == "current_execution_translation_ready"
     row = result.rows[0]
     assert row["translation_state"] == "current_execution_translation_ready"
-    assert row["max_loss_per_contract_dollars"] == 260.0
+    assert row["midpoint_max_loss_per_contract_dollars"] == 260.0
+    assert row["max_loss_per_contract_dollars"] == 265.2
     assert row["contract_quantity"] == 3
-    assert row["estimated_total_max_loss_dollars"] == 780.0
+    assert row["estimated_total_max_loss_dollars"] == 795.6
     assert row["order_submission_allowed"] is False
     assert row["requires_manual_approval"] is True
     assert row["close_instruction"]["profit_target_price"] is not None

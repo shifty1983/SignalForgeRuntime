@@ -13,6 +13,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
+from .capacity_policy import (
+    HYBRID_BALANCED_EXECUTION_CAPACITY_POLICY,
+    STRICT_BINARY_EXECUTION_CAPACITY_POLICY,
+    apply_execution_capacity_policy,
+    entry_max_loss_per_contract,
+    normalize_execution_capacity_policy,
+)
+
 
 HISTORICAL_REPLAY_MODE = "historical_replay"
 CURRENT_DECISION_MODE = "current_decision"
@@ -555,6 +563,7 @@ def _price_instruction(
     resolved_rule: Mapping[str, Any],
     net_mid_debit: float | None,
     natural_debit: float | None,
+    width: float | None,
 ) -> dict[str, Any]:
     entry_price = dict(rule.get("entry_price") or {})
     slippage = _as_float(entry_price.get("slippage_buffer_pct")) or 0.0
@@ -563,12 +572,36 @@ def _price_instruction(
     mid_price: float | None = None
     natural_price: float | None = None
 
+    entry_rules = dict(rule.get("entry") or {})
+    max_debit_pct_of_width = _as_float(
+        entry_rules.get("max_debit_pct_of_width")
+    )
+    maximum_debit_price = (
+        width * max_debit_pct_of_width
+        if (
+            width is not None
+            and width > 0
+            and max_debit_pct_of_width is not None
+        )
+        else None
+    )
+
     if strategy in DEBIT_STRATEGIES and net_mid_debit is not None and net_mid_debit > 0:
         price_kind = "net_debit"
         mid_price = net_mid_debit
         natural_price = natural_debit if natural_debit is not None and natural_debit > 0 else None
         buffered = mid_price * (1.0 + slippage)
-        limit_price = min(buffered, natural_price) if natural_price is not None else buffered
+        limit_price = (
+            min(buffered, natural_price)
+            if natural_price is not None
+            else buffered
+        )
+
+        if maximum_debit_price is not None:
+            limit_price = min(
+                limit_price,
+                maximum_debit_price,
+            )
     elif strategy in CREDIT_STRATEGIES and net_mid_debit is not None and net_mid_debit < 0:
         price_kind = "net_credit"
         mid_price = -net_mid_debit
@@ -582,6 +615,20 @@ def _price_instruction(
         "entry_price_rule": entry_price.get("rule"),
         "fill_price_mode": resolved_rule.get("fill_price_mode"),
         "slippage_buffer_pct": slippage,
+        "max_debit_pct_of_width": max_debit_pct_of_width,
+        "maximum_debit_price": (
+            round(maximum_debit_price, 6)
+            if maximum_debit_price is not None
+            else None
+        ),
+        "mid_price_within_max_debit": (
+            mid_price <= maximum_debit_price
+            if (
+                mid_price is not None
+                and maximum_debit_price is not None
+            )
+            else None
+        ),
         "mid_price": round(mid_price, 6) if mid_price is not None else None,
         "natural_price": round(natural_price, 6) if natural_price is not None else None,
         "initial_limit_price": round(limit_price, 6) if limit_price is not None else None,
@@ -751,6 +798,7 @@ def _translate_row(
     aliases: Mapping[str, str],
     resolved_rules: Mapping[tuple[str, str, str], Mapping[str, Any]],
     index: int,
+    execution_capacity_policy: str | Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     symbol = _symbol(row)
     date = _decision_date(row)
@@ -815,13 +863,55 @@ def _translate_row(
     net_mid_debit = _net_mid_debit(row, legs)
     natural_debit = _net_natural_debit(legs)
     width = _strategy_width(strategy, legs)
-    max_loss_per_contract, max_loss_method = _max_loss_per_contract(
+    midpoint_max_loss_per_contract, midpoint_max_loss_method = _max_loss_per_contract(
         strategy,
         net_mid_debit,
         width,
     )
+    if midpoint_max_loss_per_contract is None:
+        row_blockers.append(midpoint_max_loss_method)
+
+    price_instruction = _price_instruction(
+        strategy,
+        base_rule,
+        resolved_rule,
+        net_mid_debit,
+        natural_debit,
+        width,
+    )
+    max_loss_per_contract, max_loss_method = entry_max_loss_per_contract(
+        price_kind=price_instruction.get("price_kind"),
+        initial_limit_price=_as_float(price_instruction.get("initial_limit_price")),
+        defined_risk_width=width,
+    )
     if max_loss_per_contract is None:
         row_blockers.append(max_loss_method)
+
+    entry_rules = dict(base_rule.get("entry") or {})
+    max_debit_pct_of_width = _as_float(
+        entry_rules.get("max_debit_pct_of_width")
+    )
+
+    if (
+        strategy in DEBIT_STRATEGIES
+        and max_debit_pct_of_width is not None
+    ):
+        if width is None or width <= 0:
+            row_blockers.append(
+                "missing_defined_risk_width_for_max_debit"
+            )
+        else:
+            maximum_debit_price = (
+                width * max_debit_pct_of_width
+            )
+
+            if (
+                net_mid_debit is not None
+                and net_mid_debit > maximum_debit_price + 1e-9
+            ):
+                row_blockers.append(
+                    "entry_mid_debit_above_max_pct_of_width"
+                )
 
     target_risk = _as_float(
         _find_in_sources(
@@ -840,45 +930,56 @@ def _translate_row(
     if adjusted_budget is not None and account_equity is not None and max_risk_pct is not None:
         adjusted_budget = min(adjusted_budget, account_equity * max_risk_pct * multiplier)
 
-    contract_quantity: int | None = None
+    base_contract_quantity: int | None = None
     quantity_state = "deferred"
     if mode == CURRENT_DECISION_MODE:
         if target_risk is None or target_risk <= 0:
             row_blockers.append("invalid_or_missing_target_max_loss_dollars")
         elif max_loss_per_contract is not None and max_loss_per_contract > 0 and adjusted_budget is not None:
-            contract_quantity = math.floor(adjusted_budget / max_loss_per_contract)
-            if contract_quantity < 1:
+            base_contract_quantity = math.floor(adjusted_budget / max_loss_per_contract)
+            if base_contract_quantity < 1:
                 row_blockers.append("risk_budget_below_one_contract")
-                contract_quantity = 0
+                base_contract_quantity = 0
                 quantity_state = "insufficient_risk_budget"
             else:
-                quantity_state = "calculated_from_forward_risk_budget"
+                quantity_state = "calculated_from_forward_risk_budget_at_initial_limit"
     else:
         existing_quantity = _as_int(
             _find_in_sources(row, ("contract_quantity", "contract_count", "fallback_contract_count"))
         )
         if existing_quantity is not None and existing_quantity > 0:
-            contract_quantity = existing_quantity
+            base_contract_quantity = existing_quantity
             quantity_state = "preserved_from_historical_input"
         elif max_loss_per_contract is not None and adjusted_budget is not None and adjusted_budget > 0:
             calculated = math.floor(adjusted_budget / max_loss_per_contract)
             if calculated > 0:
-                contract_quantity = calculated
-                quantity_state = "derived_from_historical_risk_budget"
+                base_contract_quantity = calculated
+                quantity_state = "derived_from_historical_risk_budget_at_initial_limit"
             else:
+                base_contract_quantity = 0
+                row_blockers.append("risk_budget_below_one_contract")
                 quantity_state = "historical_quantity_not_available"
         else:
+            base_contract_quantity = 0
             quantity_state = "historical_quantity_not_available"
+
+    observed_blockers = sorted(set(str(reason) for reason in row_blockers if reason))
+    capacity_evaluation = apply_execution_capacity_policy(
+        base_contract_quantity=base_contract_quantity,
+        legs=legs,
+        blockers=observed_blockers,
+        policy=execution_capacity_policy,
+    )
+    contract_quantity = int(capacity_evaluation["final_contract_quantity"])
+    row_blockers = list(capacity_evaluation["effective_translation_blockers"])
+    row_warnings = sorted(set(str(reason) for reason in row_warnings if reason))
+    system_blockers = [reason for reason in row_blockers if _is_system_blocker(reason)]
 
     estimated_max_loss = (
         contract_quantity * max_loss_per_contract
-        if contract_quantity is not None and max_loss_per_contract is not None
+        if contract_quantity > 0 and max_loss_per_contract is not None
         else None
     )
-
-    row_blockers = sorted(set(str(reason) for reason in row_blockers if reason))
-    row_warnings = sorted(set(str(reason) for reason in row_warnings if reason))
-    system_blockers = [reason for reason in row_blockers if _is_system_blocker(reason)]
 
     if system_blockers:
         state = "blocked"
@@ -891,13 +992,6 @@ def _translate_row(
     else:
         state = "historical_execution_translation_ready"
 
-    price_instruction = _price_instruction(
-        strategy,
-        base_rule,
-        resolved_rule,
-        net_mid_debit,
-        natural_debit,
-    )
     exit_instruction = _exit_instruction(strategy, base_rule, net_mid_debit, width)
 
     return {
@@ -910,6 +1004,33 @@ def _translate_row(
         "translation_state": state,
         "translation_blocker_count": len(row_blockers),
         "translation_blockers": row_blockers,
+        "observed_execution_blocker_count": len(
+            capacity_evaluation["observed_execution_blockers"]
+        ),
+        "observed_execution_blockers": capacity_evaluation[
+            "observed_execution_blockers"
+        ],
+        "recoverable_execution_blockers": capacity_evaluation[
+            "recoverable_execution_blockers"
+        ],
+        "hard_execution_blockers": capacity_evaluation[
+            "hard_execution_blockers"
+        ],
+        "execution_capacity_policy": capacity_evaluation["policy"],
+        "execution_policy_state": capacity_evaluation["execution_policy_state"],
+        "execution_capacity_recovery_applied": capacity_evaluation["recovery_applied"],
+        "execution_capacity_diagnostics": {
+            "base_contract_quantity": capacity_evaluation["base_contract_quantity"],
+            "final_contract_quantity": capacity_evaluation["final_contract_quantity"],
+            "minimum_leg_volume": capacity_evaluation["minimum_leg_volume"],
+            "minimum_leg_open_interest": capacity_evaluation[
+                "minimum_leg_open_interest"
+            ],
+            "capacity_caps": capacity_evaluation["capacity_caps"],
+            "limiting_capacity_sources": capacity_evaluation[
+                "limiting_capacity_sources"
+            ],
+        },
         "system_blocker_count": len(system_blockers),
         "system_blockers": system_blockers,
         "translation_warning_count": len(row_warnings),
@@ -922,7 +1043,7 @@ def _translate_row(
         "position_sizing_id": row.get("position_sizing_id"),
         "resolved_execution_state": resolved_state,
         "resolved_execution_rule_found": bool(resolved_rule),
-        "entry_rules": dict(base_rule.get("entry") or {}),
+        "entry_rules": entry_rules,
         "liquidity_rules": dict(base_rule.get("liquidity") or {}),
         "greek_rules": dict(base_rule.get("greeks") or {}),
         "risk_rules": risk_rule,
@@ -934,17 +1055,29 @@ def _translate_row(
             round(-net_mid_debit, 6) if net_mid_debit is not None and net_mid_debit < 0 else None
         ),
         "defined_risk_width": round(width, 6) if width is not None else None,
+        "midpoint_max_loss_per_contract_dollars": (
+            round(midpoint_max_loss_per_contract, 2)
+            if midpoint_max_loss_per_contract is not None
+            else None
+        ),
+        "midpoint_max_loss_calculation_method": midpoint_max_loss_method,
         "max_loss_per_contract_dollars": (
             round(max_loss_per_contract, 2) if max_loss_per_contract is not None else None
         ),
         "max_loss_calculation_method": max_loss_method,
+        "entry_risk_price_basis": "configured_initial_limit",
         "source_target_max_loss_dollars": target_risk,
         "strategy_position_size_multiplier": multiplier,
         "strategy_adjusted_risk_budget_dollars": (
             round(adjusted_budget, 2) if adjusted_budget is not None else None
         ),
+        "contract_quantity_before_capacity": base_contract_quantity,
         "contract_quantity": contract_quantity,
-        "contract_quantity_state": quantity_state,
+        "contract_quantity_state": (
+            "capacity_limited_recovered_trade"
+            if capacity_evaluation["recovery_applied"]
+            else quantity_state
+        ),
         "estimated_total_max_loss_dollars": (
             round(estimated_max_loss, 2) if estimated_max_loss is not None else None
         ),
@@ -980,10 +1113,14 @@ def build_portfolio_execution_translation_rulebook(
     base_strategy_map: Mapping[str, Any],
     output_dir: str | Path,
     mode: str = HISTORICAL_REPLAY_MODE,
+    execution_capacity_policy: str | Mapping[str, Any] | None = None,
 ) -> ExecutionTranslationResult:
     """Translate sized rows into execution instructions using one core rulebook."""
 
     mode = _normalize_mode(mode)
+    normalized_capacity_policy = normalize_execution_capacity_policy(
+        execution_capacity_policy
+    )
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
 
@@ -1023,6 +1160,7 @@ def build_portfolio_execution_translation_rulebook(
             aliases=aliases,
             resolved_rules=resolved_by_key,
             index=index,
+            execution_capacity_policy=normalized_capacity_policy,
         )
         for index, row in enumerate(position_sizing_rows, start=1)
     ]
@@ -1084,6 +1222,18 @@ def build_portfolio_execution_translation_rulebook(
         "valid_no_trade_row_count": valid_no_trade_count,
         "blocked_row_count": state_counts["blocked"],
         "skipped_row_count": state_counts["skipped"],
+        "execution_capacity_policy": normalized_capacity_policy,
+        "execution_capacity_recovered_row_count": sum(
+            1 for row in rows if row.get("execution_capacity_recovery_applied") is True
+        ),
+        "execution_policy_state_counts": dict(
+            sorted(
+                Counter(
+                    str(row.get("execution_policy_state") or "unknown")
+                    for row in rows
+                ).items()
+            )
+        ),
         "translation_state_counts": dict(sorted(state_counts.items())),
         "rulebook_strategy_count": rulebook.get("strategy_count", 0),
         "close_rule_mapped_strategy_count": rulebook.get(
