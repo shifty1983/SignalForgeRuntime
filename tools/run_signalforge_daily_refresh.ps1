@@ -7,8 +7,8 @@ param(
     [string]$ThroughDate,
     [string]$FredEndDate,
 
-    [ValidateRange(1, 40)]
-    [int]$BatchSize = 40,
+    [ValidateRange(1, 1)]
+    [int]$BatchSize = 1,
 
     [ValidateRange(1, 3650)]
     [int]$FredLookbackDays = 450,
@@ -188,54 +188,161 @@ if ($Action -eq "start" -and -not $SkipEod) {
 
         if (
             $null -ne $CurrentBatch -and
-            [string]$CurrentBatch.state -eq "research_script_ready"
+            [string]$CurrentBatch.state -eq "backtest_research_ready"
         ) {
-            $GeneratedScript = [string]$CurrentBatch.generated_script
+            $BacktestScript = [string]$CurrentBatch.backtest_script
+            $ExpandedBacktestScript = [string]$CurrentBatch.expanded_backtest_script
+            $ResearchScript = [string]$CurrentBatch.research_script
+            $GenerationManifest = [string]$CurrentBatch.generation_manifest
 
-            if (-not (Test-Path -LiteralPath $GeneratedScript)) {
+            foreach ($Path in @(
+                $BacktestScript,
+                $ExpandedBacktestScript,
+                $ResearchScript,
+                $GenerationManifest
+            )) {
+                if (-not (Test-Path -LiteralPath $Path)) {
+                    throw "Generated daily export file not found: $Path"
+                }
+            }
+
+            $Manifest = Get-Content `
+                -LiteralPath $GenerationManifest `
+                -Raw |
+                ConvertFrom-Json
+
+            if ($Manifest.is_ready -ne $true) {
+                throw "Backtest/Research generation manifest is not ready."
+            }
+
+            $ExpectedProfile = "eod_hourly_chain_close_window_quotes_v2_structural_surface"
+            $AcquisitionProfile = $Manifest.acquisition_profile
+
+            if ($null -eq $AcquisitionProfile) {
+                throw "Generation manifest is missing acquisition_profile."
+            }
+
+            if (
+                [string]$AcquisitionProfile.profile_version -ne
+                $ExpectedProfile
+            ) {
                 throw (
-                    "Generated QuantConnect Research script not found: " +
-                    $GeneratedScript
+                    "Generated package is not the production EOD snapshot " +
+                    "exporter. expected=" + $ExpectedProfile +
+                    ", observed=" +
+                    [string]$AcquisitionProfile.profile_version
                 )
             }
 
-            $GeneratedText = Get-Content `
-                -LiteralPath $GeneratedScript `
+            if (
+                [string]$AcquisitionProfile.underlying_resolution -ne
+                "daily" -or
+                [string]$AcquisitionProfile.option_chain_resolution -ne
+                "hour" -or
+                [string]$AcquisitionProfile.exact_quote_window -ne
+                "15:00-16:01"
+            ) {
+                throw "Generated package acquisition settings are unexpected."
+            }
+
+            if ([int64]$Manifest.backtest_bytes -ge 40000) {
+                throw (
+                    "Generated backtest clipboard script exceeds the " +
+                    "QuantConnect 40,000-byte cloud editor limit."
+                )
+            }
+
+            $BacktestText = Get-Content `
+                -LiteralPath $BacktestScript `
                 -Raw `
                 -Encoding UTF8
 
-            if (-not $GeneratedText.Contains("SF_BATCH_JSONL_BEGIN")) {
+            if (
+                -not $BacktestText.Contains(
+                    "exec(gzip.decompress(base64.b64decode("
+                )
+            ) {
                 throw (
-                    "Generated Research script is missing " +
-                    "SF_BATCH_JSONL_BEGIN."
+                    "Generated backtest is missing the compact " +
+                    "self-extracting bootstrap."
                 )
             }
 
-            Set-Clipboard -Value $GeneratedText
+            $ResearchText = Get-Content `
+                -LiteralPath $ResearchScript `
+                -Raw `
+                -Encoding UTF8
+
+            foreach ($Marker in @(
+                "SF_BATCH_JSONL_BEGIN",
+                "SF_CHUNK_JSONL_BEGIN",
+                "SF_CHUNK_JSONL_END",
+                "SF_BATCH_JSONL_END"
+            )) {
+                if (-not $ResearchText.Contains($Marker)) {
+                    throw "Generated Research script is missing $Marker."
+                }
+            }
+
+            Set-Clipboard -Value $BacktestText
             $ClipboardVerification = Get-Clipboard -Raw
 
             if (
                 $ClipboardVerification.TrimEnd() -ne
-                $GeneratedText.TrimEnd()
+                $BacktestText.TrimEnd()
             ) {
-                throw "QuantConnect script clipboard verification failed."
+                throw "QuantConnect backtest clipboard verification failed."
+            }
+
+            $Notepad = Get-Command notepad.exe `
+                -ErrorAction SilentlyContinue
+
+            if ($null -ne $Notepad) {
+                Start-Process `
+                    -FilePath $Notepad.Source `
+                    -ArgumentList @(
+                        "`"$ResearchScript`""
+                    )
+            }
+            else {
+                Invoke-Item -LiteralPath $ResearchScript
             }
 
             $RunDates = @($CurrentBatch.run_dates)
 
             Write-Host ""
-            Write-Host "--- QuantConnect daily batch ready ---"
+            Write-Host "--- QuantConnect daily backtest/Research package ready ---"
             Write-Host "batch id:" $CurrentBatch.batch_id
-            Write-Host "trading dates:" $RunDates.Count
-            Write-Host "run dates:" ($RunDates -join ", ")
-            Write-Host "script:" $GeneratedScript
-            Write-Host "clipboard verification: passed"
+            Write-Host "run date:" ($RunDates -join ", ")
+            Write-Host "ingestion symbols:" $Manifest.symbol_count
+            Write-Host "acquisition profile:" $AcquisitionProfile.profile_version
+            Write-Host "underlying resolution:" $AcquisitionProfile.underlying_resolution
+            Write-Host "option-chain resolution:" $AcquisitionProfile.option_chain_resolution
+            Write-Host "option snapshot not before:" $AcquisitionProfile.option_chain_capture_not_before
+            Write-Host "exact quote window:" $AcquisitionProfile.exact_quote_window
+            Write-Host "expected runtime target minutes:" $AcquisitionProfile.expected_runtime_target_minutes
+            Write-Host "hard runtime ceiling minutes:" $AcquisitionProfile.hard_runtime_ceiling_minutes
+            Write-Host "backtest clipboard script:" $BacktestScript
+            Write-Host "backtest readable source:" $ExpandedBacktestScript
+            Write-Host "backtest clipboard bytes:" $Manifest.backtest_bytes
+            Write-Host "QuantConnect limit:" $Manifest.backtest_cloud_editor_limit_bytes
+            Write-Host "backtest size headroom:" $Manifest.backtest_cloud_editor_headroom_bytes
+            Write-Host "research script:" $ResearchScript
+            Write-Host "generation manifest:" $GenerationManifest
+            Write-Host "backtest clipboard verification: passed"
+            Write-Host "research script opened locally: yes"
             Write-Host ""
-            Write-Host (
-                "Run the clipboard script in QuantConnect, copy the full " +
-                "batch output, then run:"
-            )
+            Write-Host "1. Paste the clipboard into the QuantConnect backtest project."
+            Write-Host "2. Run the backtest and confirm SIGNALFORGE_DAILY_BACKTEST_EXPORT is ready."
+            Write-Host "3. Copy the opened Research script into QuantConnect Research and run it."
+            Write-Host "4. Copy the complete text-box output, then run:"
             Write-Host ".\tools\run_signalforge_daily_refresh.ps1 finish"
+        }
+        elseif ($null -ne $CurrentBatch) {
+            throw (
+                "The current EOD batch is not a backtest/Research package. " +
+                "state=" + [string]$CurrentBatch.state
+            )
         }
         else {
             Write-Host ""
@@ -247,6 +354,69 @@ if ($Action -eq "start" -and -not $SkipEod) {
 if ($Action -eq "finish") {
     Write-Host ""
     Write-Host "Daily refresh finish completed."
+
+    $ClosurePath = Join-Path `
+        $WorkflowRoot `
+        "latest_closure.json"
+
+    if (Test-Path -LiteralPath $ClosurePath) {
+        $Closure = Get-Content `
+            -LiteralPath $ClosurePath `
+            -Raw |
+            ConvertFrom-Json
+
+        $DailyCore = $Closure.daily_core
+
+        if ($Closure.is_ready -eq $true) {
+            if ($null -eq $DailyCore) {
+                throw (
+                    "Ready daily-refresh closure is missing the " +
+                    "daily-core result."
+                )
+            }
+
+            if ($DailyCore.is_ready -ne $true) {
+                throw (
+                    "Ready daily-refresh closure contains a non-ready " +
+                    "daily-core result."
+                )
+            }
+
+            if (
+                [string]$DailyCore.decision_date -ne
+                [string]$Closure.market_target_date
+            ) {
+                throw (
+                    "Daily-core decision date does not match the latest " +
+                    "promoted EOD date."
+                )
+            }
+
+            $ExpectedRunPrefix = (
+                ([string]$Closure.market_target_date) -replace "-", ""
+            ) + "_"
+
+            if (
+                -not (
+                    [string]$DailyCore.run_id
+                ).StartsWith($ExpectedRunPrefix)
+            ) {
+                throw (
+                    "Daily-core run ID does not match the refreshed " +
+                    "decision date."
+                )
+            }
+
+            Write-Host ""
+            Write-Host "--- Daily-core refresh closure ---"
+            Write-Host "decision date:" $DailyCore.decision_date
+            Write-Host "run id:" $DailyCore.run_id
+            Write-Host "decision state:" $DailyCore.daily_decision_state
+            Write-Host "execution context state:" `
+                $DailyCore.execution_context.decision_state
+            Write-Host "closure:" $DailyCore.closure
+        }
+    }
 
     if (-not $AllowFredRevisions) {
         Write-Host (

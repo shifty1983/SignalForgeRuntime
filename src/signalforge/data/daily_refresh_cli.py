@@ -10,11 +10,14 @@ from typing import Any, Sequence
 from zoneinfo import ZoneInfo
 
 from signalforge.data import daily_eod_backfill_cli as eod
+from signalforge.data import asset_behavior_daily_refresh as asset_behavior_refresh
+from signalforge.data import paper_account_state_daily_refresh as account_state_refresh
 from signalforge.data import fred_regime_refresh_cli as fred
+from signalforge.workflows import daily_core_decision as daily_core
 
 
-SCHEMA_VERSION = "signalforge_daily_refresh.v1"
-DEFAULT_BATCH_SIZE = 40
+SCHEMA_VERSION = "signalforge_daily_refresh.v3"
+DEFAULT_BATCH_SIZE = 1
 DEFAULT_FRED_LOOKBACK_DAYS = 450
 DEFAULT_TIMEOUT_SECONDS = 60
 DAILY_ROOT = Path("artifacts/signalforge_daily_refresh")
@@ -85,6 +88,301 @@ def queue_status_or_none() -> dict[str, Any] | None:
     return eod.status_payload(queue)
 
 
+def previous_daily_state() -> dict[str, Any] | None:
+    if not DAILY_POINTER.exists():
+        return None
+    try:
+        return read_json(DAILY_POINTER)
+    except Exception:
+        return None
+
+
+def persisted_date(
+    *,
+    explicit_value: str | None,
+    previous: dict[str, Any] | None,
+    field: str,
+    label: str,
+    fallback: date,
+) -> date:
+    if explicit_value:
+        return normalize_date(explicit_value, label=label)
+
+    if isinstance(previous, dict):
+        value = previous.get(field)
+        if value:
+            return normalize_date(str(value), label=label)
+
+    return fallback
+
+
+def promoted_eod_dates(
+    *,
+    queue: dict[str, Any] | None = None,
+    through_date: date | None = None,
+) -> list[date]:
+    if queue is None:
+        if not eod.QUEUE_PATH.exists():
+            return []
+        queue = eod.load_queue()
+
+    values: list[date] = []
+    for entry in queue.get("sessions", []):
+        if not isinstance(entry, dict):
+            continue
+        if str(entry.get("state") or "") != "promoted_and_verified":
+            continue
+
+        run_date_value = entry.get("run_date")
+        if not run_date_value:
+            continue
+
+        parsed = normalize_date(str(run_date_value), label="PromotedEodDate")
+        if through_date is not None and parsed > through_date:
+            continue
+        values.append(parsed)
+
+    return sorted(set(values))
+
+
+def latest_promoted_eod_date(
+    *,
+    queue: dict[str, Any] | None = None,
+    through_date: date | None = None,
+) -> date | None:
+    values = promoted_eod_dates(
+        queue=queue,
+        through_date=through_date,
+    )
+    return values[-1] if values else None
+
+
+def _execution_context_from_closure(
+    closure: dict[str, Any],
+) -> dict[str, Any] | None:
+    summaries = closure.get("stage_summaries")
+    if not isinstance(summaries, dict):
+        return None
+    value = summaries.get("execution_context")
+    return dict(value) if isinstance(value, dict) else None
+
+
+def _execution_context_from_daily_core_status(
+    status: dict[str, Any],
+) -> dict[str, Any] | None:
+    closure_path_value = status.get("closure")
+    if not closure_path_value:
+        return None
+
+    closure_path = Path(str(closure_path_value))
+    if not closure_path.is_file():
+        return None
+
+    try:
+        return _execution_context_from_closure(read_json(closure_path))
+    except Exception:
+        return None
+
+
+def _resolved_input_paths_from_manifest(
+    manifest: dict[str, Any],
+) -> list[Path]:
+    # daily_core_input_freshness_v1
+    roots: list[Any] = []
+
+    for field in (
+        "resolved_input_paths",
+        "input_paths",
+    ):
+        value = manifest.get(field)
+        if isinstance(value, (dict, list)):
+            roots.append(value)
+
+    paths: list[Path] = []
+
+    def collect(value: Any) -> None:
+        if isinstance(value, dict):
+            for child in value.values():
+                collect(child)
+            return
+
+        if isinstance(value, list):
+            for child in value:
+                collect(child)
+            return
+
+        if not isinstance(value, str):
+            return
+
+        text = value.strip()
+        if not text:
+            return
+
+        candidate = Path(text)
+        if not candidate.is_absolute():
+            candidate = Path.cwd() / candidate
+
+        if candidate.is_file():
+            paths.append(candidate.resolve())
+
+    for root in roots:
+        collect(root)
+
+    return sorted(set(paths))
+
+
+def daily_core_input_freshness(
+    status: dict[str, Any],
+) -> dict[str, Any]:
+    closure_value = status.get("closure")
+    manifest_value = status.get("manifest")
+
+    if not closure_value or not manifest_value:
+        return {
+            "state": "freshness_metadata_missing",
+            "is_current": False,
+            "closure": closure_value,
+            "manifest": manifest_value,
+            "input_path_count": 0,
+            "stale_path_count": 0,
+            "stale_paths": [],
+        }
+
+    closure_path = Path(str(closure_value))
+    manifest_path = Path(str(manifest_value))
+
+    if not closure_path.is_absolute():
+        closure_path = Path.cwd() / closure_path
+
+    if not manifest_path.is_absolute():
+        manifest_path = Path.cwd() / manifest_path
+
+    if not closure_path.is_file() or not manifest_path.is_file():
+        return {
+            "state": "freshness_artifact_missing",
+            "is_current": False,
+            "closure": str(closure_path),
+            "manifest": str(manifest_path),
+            "input_path_count": 0,
+            "stale_path_count": 0,
+            "stale_paths": [],
+        }
+
+    manifest = read_json(manifest_path)
+    input_paths = _resolved_input_paths_from_manifest(manifest)
+
+    closure_mtime_ns = closure_path.stat().st_mtime_ns
+    stale_paths = [
+        {
+            "path": str(path),
+            "input_mtime_ns": path.stat().st_mtime_ns,
+            "closure_mtime_ns": closure_mtime_ns,
+        }
+        for path in input_paths
+        if path.stat().st_mtime_ns > closure_mtime_ns
+    ]
+
+    return {
+        "state": (
+            "daily_core_inputs_current"
+            if not stale_paths
+            else "daily_core_inputs_newer_than_closure"
+        ),
+        "is_current": not stale_paths,
+        "closure": str(closure_path),
+        "manifest": str(manifest_path),
+        "input_path_count": len(input_paths),
+        "stale_path_count": len(stale_paths),
+        "stale_paths": stale_paths,
+    }
+
+
+def daily_core_ready_for_date(decision_date: date) -> dict[str, Any]:
+    status = daily_core.daily_core_status()
+    date_and_run_ready = (
+        status.get("is_ready") is True
+        and str(status.get("decision_date") or "") == decision_date.isoformat()
+        and str(status.get("run_id") or "").startswith(
+            decision_date.strftime("%Y%m%d") + "_"
+        )
+    )
+
+    freshness = (
+        daily_core_input_freshness(status)
+        if date_and_run_ready
+        else {
+            "state": "freshness_not_checked",
+            "is_current": False,
+            "input_path_count": 0,
+            "stale_path_count": 0,
+            "stale_paths": [],
+        }
+    )
+
+    ready = date_and_run_ready and freshness.get("is_current") is True
+
+    if ready:
+        state = "ready_for_date"
+    elif date_and_run_ready:
+        state = "stale_inputs_for_date"
+    else:
+        state = "not_ready_for_date"
+
+    return {
+        "state": state,
+        "is_ready": ready,
+        "decision_date": status.get("decision_date"),
+        "run_id": status.get("run_id"),
+        "daily_decision_state": status.get("daily_decision_state"),
+        "closure": status.get("closure"),
+        "run_dir": status.get("run_dir"),
+        "input_freshness": freshness,
+        "status": status,
+    }
+
+
+def run_or_reuse_daily_core(
+    *,
+    decision_date: date,
+) -> dict[str, Any]:
+    before = daily_core_ready_for_date(decision_date)
+    if before["is_ready"]:
+        before["state"] = "reused_ready_daily_core"
+        before["execution_context"] = _execution_context_from_daily_core_status(
+            before["status"]
+        )
+        return before
+
+    closure = daily_core.run_daily_core_decision(
+        decision_date=decision_date.isoformat(),
+        config_path=daily_core.DEFAULT_CONFIG_PATH,
+        input_overrides=None,
+    )
+    after = daily_core_ready_for_date(decision_date)
+    return {
+        "state": (
+            "daily_core_rebuilt_and_ready"
+            if after["is_ready"]
+            else "daily_core_rebuild_failed"
+        ),
+        "is_ready": after["is_ready"],
+        "decision_date": decision_date.isoformat(),
+        "run_id": after.get("run_id") or closure.get("run_id"),
+        "daily_decision_state": (
+            after.get("daily_decision_state")
+            or closure.get("daily_decision_state")
+        ),
+        "closure": after.get("closure"),
+        "run_dir": after.get("run_dir"),
+        "blocker_count": closure.get("blocker_count"),
+        "blockers": closure.get("blockers", []),
+        "warning_count": closure.get("warning_count"),
+        "warnings": closure.get("warnings", []),
+        "execution_context": _execution_context_from_closure(closure),
+        "status": after.get("status"),
+    }
+
+
 def extend_and_generate_eod(
     *,
     through_date: date,
@@ -147,7 +445,49 @@ def extend_and_generate_eod(
         if str(entry.get("run_date")) <= target_text
     ]
 
-    if isinstance(queue.get("current_batch"), dict):
+    current_batch = queue.get("current_batch")
+
+    if isinstance(current_batch, dict):
+        state = str(current_batch.get("state") or "")
+        has_backtest = bool(current_batch.get("backtest_script"))
+        regenerate_reason = None
+
+        if state == "research_script_ready" and not has_backtest:
+            regenerate_reason = "legacy_research_only_package"
+
+        elif state == "backtest_research_ready" and has_backtest:
+            manifest_value = current_batch.get("generation_manifest")
+            manifest_path = Path(str(manifest_value or ""))
+
+            if not manifest_path.is_absolute():
+                manifest_path = Path.cwd() / manifest_path
+
+            if not manifest_path.exists():
+                regenerate_reason = "generation_manifest_missing"
+            else:
+                generation_manifest = eod.load_json(manifest_path)
+                profile = generation_manifest.get("acquisition_profile")
+                profile_version = (
+                    profile.get("profile_version")
+                    if isinstance(profile, dict)
+                    else None
+                )
+
+                if profile_version != (
+                    eod.PRODUCTION_ACQUISITION_PROFILE_VERSION
+                ):
+                    regenerate_reason = "stale_acquisition_profile"
+
+        if regenerate_reason is not None:
+            # A generated package is replaceable until local ingestion starts.
+            # Regenerate stale Research-only or minute-streaming packages with
+            # the production EOD snapshot acquisition profile.
+            eod.clear_replaceable_current_batch(queue)
+            queue = eod.load_queue(batch_size=batch_size)
+            queue = eod.generate_batch(queue, trading_days=1)
+            queue["last_generation_migration_reason"] = regenerate_reason
+            eod.save_queue(queue)
+
         return eod.status_payload(queue)
 
     if pending_to_target:
@@ -297,6 +637,20 @@ def start_daily(args: argparse.Namespace) -> dict[str, Any]:
     requires_revision_approval = bool(
         fred_status.get("requires_revision_approval")
     )
+
+    promoted_date = latest_promoted_eod_date(
+        through_date=market_target,
+    )
+    daily_core_status = (
+        daily_core_ready_for_date(promoted_date)
+        if promoted_date is not None
+        else {
+            "state": "no_promoted_eod_date",
+            "is_ready": False,
+            "decision_date": None,
+        }
+    )
+
     state = (
         "awaiting_quantconnect_and_fred_revision_approval"
         if qc_required and requires_revision_approval
@@ -304,6 +658,8 @@ def start_daily(args: argparse.Namespace) -> dict[str, Any]:
         if qc_required
         else "fred_revision_approval_required"
         if requires_revision_approval
+        else "awaiting_daily_core_finish"
+        if promoted_date is not None and not daily_core_status["is_ready"]
         else "daily_refresh_complete"
     )
 
@@ -314,12 +670,18 @@ def start_daily(args: argparse.Namespace) -> dict[str, Any]:
         "state": state,
         "is_ready": state == "daily_refresh_complete",
         "market_target_date": market_target.isoformat(),
+        "latest_promoted_eod_date": (
+            promoted_date.isoformat()
+            if promoted_date is not None
+            else None
+        ),
         "fred_end_date": fred_end.isoformat(),
         "fred_lookback_days": args.fred_lookback_days,
         "quantconnect_action_required": qc_required,
         "fred_revision_approval_required": requires_revision_approval,
         "eod": eod_status,
         "fred": fred_status,
+        "daily_core": daily_core_status,
         "started_at_utc": utc_now(),
     }
     write_json_atomic(DAILY_POINTER, result)
@@ -358,17 +720,23 @@ def finish_fred_if_needed(
 
 
 def finish_daily(args: argparse.Namespace) -> dict[str, Any]:
-    market_target = (
-        normalize_date(args.through_date, label="ThroughDate")
-        if args.through_date
-        else latest_completed_nyse_session()
+    previous = previous_daily_state()
+    requested_market_target = persisted_date(
+        explicit_value=args.through_date,
+        previous=previous,
+        field="market_target_date",
+        label="ThroughDate",
+        fallback=latest_completed_nyse_session(),
     )
-    fred_end = (
-        normalize_date(args.fred_end_date, label="FredEndDate")
-        if args.fred_end_date
-        else date.today()
+    fred_end = persisted_date(
+        explicit_value=args.fred_end_date,
+        previous=previous,
+        field="fred_end_date",
+        label="FredEndDate",
+        fallback=date.today(),
     )
 
+    queue: dict[str, Any] | None = None
     if args.skip_eod:
         eod_status: dict[str, Any] = {"state": "skipped"}
     elif eod.QUEUE_PATH.exists():
@@ -388,6 +756,13 @@ def finish_daily(args: argparse.Namespace) -> dict[str, Any]:
     else:
         eod_status = {"state": "no_queue"}
 
+    promoted_date = latest_promoted_eod_date(
+        queue=queue,
+        through_date=requested_market_target,
+    )
+    if promoted_date is None and args.skip_eod:
+        promoted_date = requested_market_target
+
     fred_status = finish_fred_if_needed(
         allow_revisions=args.allow_fred_revisions,
         lookback_days=args.fred_lookback_days,
@@ -405,11 +780,124 @@ def finish_daily(args: argparse.Namespace) -> dict[str, Any]:
         fred_status.get("state") in {"prepare_failed", "revision_review_required"}
         or fred_status.get("prepare_is_ready") is False
     )
+
+    if eod_complete and fred_complete and promoted_date is not None:
+        asset_behavior_status = (
+            asset_behavior_refresh.refresh_asset_behavior_for_date(
+                decision_date=promoted_date,
+            )
+        )
+    elif promoted_date is None:
+        asset_behavior_status = {
+            "state": "no_promoted_eod_date",
+            "is_ready": False,
+            "decision_date": None,
+        }
+    else:
+        asset_behavior_status = {
+            "state": "waiting_for_upstream_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+
+    asset_behavior_complete = asset_behavior_status.get("is_ready") is True
+
+    if (
+        eod_complete
+        and fred_complete
+        and asset_behavior_complete
+        and promoted_date is not None
+    ):
+        account_state_status = (
+            account_state_refresh.refresh_paper_account_state_for_date(
+                decision_date=promoted_date,
+            )
+        )
+    elif promoted_date is None:
+        account_state_status = {
+            "state": "no_promoted_eod_date",
+            "is_ready": False,
+            "decision_date": None,
+        }
+    elif not asset_behavior_complete:
+        account_state_status = {
+            "state": "waiting_for_asset_behavior_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+    else:
+        account_state_status = {
+            "state": "waiting_for_upstream_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+
+    account_state_complete = account_state_status.get("is_ready") is True
+
+    if (
+        eod_complete
+        and fred_complete
+        and asset_behavior_complete
+        and account_state_complete
+        and promoted_date is not None
+    ):
+        daily_core_status = run_or_reuse_daily_core(
+            decision_date=promoted_date,
+        )
+    elif promoted_date is None:
+        daily_core_status = {
+            "state": "no_promoted_eod_date",
+            "is_ready": False,
+            "decision_date": None,
+        }
+    elif not asset_behavior_complete:
+        daily_core_status = {
+            "state": "waiting_for_asset_behavior_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+    elif not account_state_complete:
+        daily_core_status = {
+            "state": "waiting_for_account_state_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+    else:
+        daily_core_status = {
+            "state": "waiting_for_upstream_refresh",
+            "is_ready": False,
+            "decision_date": promoted_date.isoformat(),
+        }
+
+    daily_core_complete = daily_core_status.get("is_ready") is True
     state = (
         "daily_refresh_complete"
-        if eod_complete and fred_complete
+        if (
+            eod_complete
+            and fred_complete
+            and asset_behavior_complete
+            and account_state_complete
+            and daily_core_complete
+        )
         else "fred_revision_approval_required"
         if eod_complete and requires_revision_approval
+        else "asset_behavior_refresh_failed"
+        if eod_complete and fred_complete and not asset_behavior_complete
+        else "account_state_refresh_failed"
+        if (
+            eod_complete
+            and fred_complete
+            and asset_behavior_complete
+            and not account_state_complete
+        )
+        else "daily_core_refresh_failed"
+        if (
+            eod_complete
+            and fred_complete
+            and asset_behavior_complete
+            and account_state_complete
+            and not daily_core_complete
+        )
         else "daily_refresh_incomplete"
     )
 
@@ -419,12 +907,25 @@ def finish_daily(args: argparse.Namespace) -> dict[str, Any]:
         "action": "finish",
         "state": state,
         "is_ready": state == "daily_refresh_complete",
-        "market_target_date": market_target.isoformat(),
+        "requested_market_target_date": requested_market_target.isoformat(),
+        "market_target_date": (
+            promoted_date.isoformat()
+            if promoted_date is not None
+            else requested_market_target.isoformat()
+        ),
+        "latest_promoted_eod_date": (
+            promoted_date.isoformat()
+            if promoted_date is not None
+            else None
+        ),
         "fred_end_date": fred_end.isoformat(),
         "fred_lookback_days": args.fred_lookback_days,
         "fred_revision_approval_required": requires_revision_approval,
         "eod": eod_status,
         "fred": fred_status,
+        "asset_behavior": asset_behavior_status,
+        "account_state": account_state_status,
+        "daily_core": daily_core_status,
         "completed_at_utc": utc_now(),
     }
     write_json_atomic(DAILY_CLOSURE, result)
@@ -441,6 +942,7 @@ def show_status(_: argparse.Namespace) -> dict[str, Any]:
         "daily": read_json(DAILY_POINTER) if DAILY_POINTER.exists() else None,
         "eod": queue_status_or_none(),
         "fred": existing_fred_status(),
+        "daily_core": daily_core.daily_core_status(),
         "latest_pointer": str(DAILY_POINTER.resolve()),
         "latest_closure": str(DAILY_CLOSURE.resolve()),
     }
@@ -452,8 +954,8 @@ def show_status(_: argparse.Namespace) -> dict[str, Any]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Coordinate the guarded QuantConnect EOD and FRED regime refresh "
-            "workflows as one daily operating procedure."
+            "Coordinate guarded QuantConnect EOD, FRED regime, execution-context, "
+            "and daily-core workflows as one daily operating procedure."
         )
     )
     parser.add_argument("action", choices=("start", "finish", "status"))
@@ -494,7 +996,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.action == "finish":
             result = finish_daily(args)
-            return 0 if result.get("state") != "daily_refresh_incomplete" else 1
+            return 1 if result.get("state") in {
+                "daily_refresh_incomplete",
+                "asset_behavior_refresh_failed",
+                "account_state_refresh_failed",
+                "daily_core_refresh_failed",
+            } else 0
         if args.action == "status":
             show_status(args)
             return 0

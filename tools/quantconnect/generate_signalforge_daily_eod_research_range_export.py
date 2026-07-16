@@ -23,7 +23,74 @@ from generate_signalforge_daily_eod_research_export import (
 
 EXECUTION_MARKER = "run_date, bundles = validate_configuration()"
 MAX_BATCH_SIZE = 40
+EXACT_QUOTE_EXPORT_MODE = "exact_contract_quote_bar_history_v2"
 
+
+
+def validate_exact_quote_template(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        raise FileNotFoundError(path)
+
+    source = path.read_text(encoding="utf-8-sig")
+    required_markers = (
+        "History[QuoteBar]",
+        "RemoveSecurity",
+        "def _bar_component_price",
+        "def _bar_bid_ask_mid",
+        "quote_resolution_state",
+    )
+    missing = [
+        marker
+        for marker in required_markers
+        if marker not in source
+    ]
+
+    if missing:
+        raise RuntimeError(
+            "Exact quote template is missing required markers: "
+            + ", ".join(missing)
+        )
+
+    helper = source.split(
+        "def _bar_bid_ask_mid",
+        1,
+    )[1].split(
+        "def _quote_bar_quality_score",
+        1,
+    )[0]
+    bid_fallback = helper.split(
+        "if bid is None:",
+        1,
+    )[1].split(
+        "if ask is None:",
+        1,
+    )[0]
+    ask_fallback = helper.split(
+        "if ask is None:",
+        1,
+    )[1].split(
+        "if (",
+        1,
+    )[0]
+
+    if '"Close"' in bid_fallback:
+        raise RuntimeError(
+            "Exact quote template uses generic Close as bid."
+        )
+
+    if '"Close"' in ask_fallback:
+        raise RuntimeError(
+            "Exact quote template uses generic Close as ask."
+        )
+
+    return {
+        "path": str(path.resolve()),
+        "sha256": sha256_path(path),
+        "option_quote_export_mode": EXACT_QUOTE_EXPORT_MODE,
+        "typed_quote_history_present": True,
+        "remove_security_present": True,
+        "generic_close_side_fallback_absent": True,
+    }
 
 def normalize_run_dates(values: list[str]) -> list[str]:
     normalized: list[str] = []
@@ -230,6 +297,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument("--template", required=True, type=Path)
+    parser.add_argument(
+        "--exact-quote-template",
+        required=True,
+        type=Path,
+    )
     parser.add_argument("--universe-yaml", required=True, type=Path)
     parser.add_argument(
         "--run-date",
@@ -248,6 +320,9 @@ def main() -> int:
 
     run_dates = normalize_run_dates(args.run_dates)
     template_path = args.template.resolve()
+    exact_quote_template_path = (
+        args.exact_quote_template.resolve()
+    )
     universe_path = args.universe_yaml.resolve()
     output_script_path = args.output_script.resolve()
 
@@ -257,6 +332,10 @@ def main() -> int:
     if not universe_path.exists():
         raise FileNotFoundError(universe_path)
 
+    exact_quote_template = validate_exact_quote_template(
+        exact_quote_template_path
+    )
+
     universe_report = load_ingestion_universe(universe_path)
     symbols = universe_report["symbols"]
 
@@ -264,6 +343,16 @@ def main() -> int:
         raise RuntimeError("The ingestion universe resolved to zero symbols.")
 
     template_source = template_path.read_text(encoding="utf-8-sig")
+
+    expected_mode_line = (
+        'OPTION_QUOTE_EXPORT_MODE = '
+        '"exact_contract_quote_bar_history_v2"'
+    )
+    if expected_mode_line not in template_source:
+        raise RuntimeError(
+            "Daily EOD template does not declare the required "
+            "exact option quote export mode."
+        )
 
     generated_config = build_generated_config(
         run_dates=run_dates,
@@ -311,6 +400,12 @@ def main() -> int:
         "symbols": symbols,
         "template": str(template_path),
         "template_sha256": sha256_path(template_path),
+        "exact_quote_template": exact_quote_template["path"],
+        "exact_quote_template_sha256": exact_quote_template["sha256"],
+        "option_quote_export_mode": exact_quote_template[
+            "option_quote_export_mode"
+        ],
+        "exact_quote_template_validation": exact_quote_template,
         "output_script": str(output_script_path),
         "output_script_sha256": sha256_path(output_script_path),
         "expected_object_store_base_keys": [
@@ -345,6 +440,12 @@ def main() -> int:
         "run_dates": run_dates,
         "batch_size": len(run_dates),
         "generated_symbol_count": manifest["symbol_count"],
+        "option_quote_export_mode": manifest[
+            "option_quote_export_mode"
+        ],
+        "exact_quote_template_sha256": manifest[
+            "exact_quote_template_sha256"
+        ],
         "output_script": str(output_script_path),
         "output_script_sha256": manifest["output_script_sha256"],
         "manifest": str(manifest_path),

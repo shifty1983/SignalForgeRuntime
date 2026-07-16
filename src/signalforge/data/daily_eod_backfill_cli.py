@@ -44,29 +44,37 @@ BACKFILL_ROOT = REPO_ROOT / "artifacts" / "daily_eod_backfill"
 QUEUE_PATH = BACKFILL_ROOT / "current_backfill.json"
 BATCH_EXPORT_ROOT = BACKFILL_ROOT / "batches"
 
-RANGE_GENERATOR = (
+BACKTEST_RESEARCH_GENERATOR = (
     REPO_ROOT
     / "tools"
     / "quantconnect"
-    / "generate_signalforge_daily_eod_research_range_export.py"
-)
-SINGLE_DATE_TEMPLATE = (
-    REPO_ROOT
-    / "tools"
-    / "quantconnect"
-    / "signalforge_daily_eod_research_export_combined.py"
+    / "generate_signalforge_daily_backtest_research_export.py"
 )
 UNIVERSE_YAML = REPO_ROOT / "config" / "universes.yaml"
 GENERATED_ROOT = DEFAULT_OUTPUT_ROOT / "generated"
-GENERATED_SCRIPT = GENERATED_ROOT / "latest_research_range_export.py"
-GENERATED_MANIFEST = GENERATED_ROOT / "latest_range_generation_manifest.json"
+GENERATED_BACKTEST_SCRIPT = GENERATED_ROOT / "latest_backtest_export.py"
+GENERATED_EXPANDED_BACKTEST_SCRIPT = (
+    GENERATED_ROOT / "latest_backtest_export.expanded.py"
+)
+GENERATED_RESEARCH_SCRIPT = GENERATED_ROOT / "latest_research_transport.py"
+GENERATED_MANIFEST = (
+    GENERATED_ROOT / "latest_backtest_research_generation_manifest.json"
+)
+PRODUCTION_BACKTEST_BATCH_SIZE = 1
+PRODUCTION_EXPORT_SCHEMA_VERSION = "signalforge_daily_backtest_export.v3_eod_snapshot"
+PRODUCTION_ACQUISITION_PROFILE_VERSION = (
+    "eod_hourly_chain_close_window_quotes_v2_structural_surface"
+)
+PRODUCTION_UNDERLYING_RESOLUTION = "daily"
+PRODUCTION_OPTION_CHAIN_RESOLUTION = "hour"
+PRODUCTION_EXACT_QUOTE_WINDOW = "15:00-16:01"
 
 BEGIN_MARKER = "SF_CHUNK_JSONL_BEGIN"
 END_MARKER = "SF_CHUNK_JSONL_END"
 SOURCE_BASE_KEY_PATTERN = re.compile(r"^signalforge/daily/(\d{8})$")
 
-DEFAULT_BATCH_SIZE = 10
-MAX_BATCH_SIZE = 40
+DEFAULT_BATCH_SIZE = 1
+MAX_BATCH_SIZE = 1
 MAX_DECODED_OPTION_ROWS = 250_000
 MAX_DECODED_OPTION_BYTES = 500 * 1024 * 1024
 MIN_FREE_DISK_BYTES = 10 * 1024 * 1024 * 1024
@@ -399,6 +407,7 @@ def clear_replaceable_current_batch(queue: dict[str, Any]) -> None:
 
     if state not in {
         "research_script_ready",
+        "backtest_research_ready",
         "generation_failed",
         "ingest_failed",
     }:
@@ -528,8 +537,8 @@ def generate_batch(
         clear_replaceable_current_batch(queue)
     elif isinstance(queue.get("current_batch"), dict):
         raise RuntimeError(
-            "A generated batch already exists. Use generate with a date "
-            "selector to replace it, or ingest/retry the current batch."
+            "A generated batch already exists. Ingest or retry the "
+            "current backtest/Research package before generating another."
         )
 
     batch_entries = select_entries(
@@ -538,81 +547,151 @@ def generate_batch(
         through_date=through_date,
         trading_days=trading_days,
     )
+
+    if len(batch_entries) != PRODUCTION_BACKTEST_BATCH_SIZE:
+        raise RuntimeError(
+            "The production backtest-to-Research workflow processes exactly "
+            "one trading date per start/finish cycle. Set BatchSize to 1. "
+            f"Selected {len(batch_entries)} dates."
+        )
+
     run_dates = [str(entry["run_date"]) for entry in batch_entries]
+    run_date = run_dates[0]
     batch_id = (
-        run_dates[0].replace("-", "")
+        run_date.replace("-", "")
         + "_"
-        + run_dates[-1].replace("-", "")
-        + "_"
-        + hashlib.sha256("|".join(run_dates).encode("utf-8")).hexdigest()[:10]
+        + hashlib.sha256(run_date.encode("utf-8")).hexdigest()[:10]
     )
 
-    for required_path in (RANGE_GENERATOR, SINGLE_DATE_TEMPLATE, UNIVERSE_YAML):
+    for required_path in (
+        BACKTEST_RESEARCH_GENERATOR,
+        UNIVERSE_YAML,
+    ):
         if not required_path.exists():
             raise FileNotFoundError(required_path)
 
     GENERATED_ROOT.mkdir(parents=True, exist_ok=True)
     command = [
         sys.executable,
-        str(RANGE_GENERATOR),
-        "--template",
-        str(SINGLE_DATE_TEMPLATE),
+        str(BACKTEST_RESEARCH_GENERATOR),
+        "--run-date",
+        run_date,
         "--universe-yaml",
         str(UNIVERSE_YAML),
+        "--output-dir",
+        str(GENERATED_ROOT),
     ]
-
-    for run_date in run_dates:
-        command.extend(["--run-date", run_date])
-
-    command.extend(
-        [
-            "--output-script",
-            str(GENERATED_SCRIPT),
-            "--manifest",
-            str(GENERATED_MANIFEST),
-        ]
-    )
-
     result = run_command(command)
 
     if result.returncode != 0:
         raise RuntimeError(
-            "Multi-date Research generation failed with exit code "
+            "Backtest/Research generation failed with exit code "
             f"{result.returncode}."
         )
 
-    if not GENERATED_SCRIPT.exists() or not GENERATED_MANIFEST.exists():
-        raise RuntimeError(
-            "Multi-date generator did not create its expected outputs."
-        )
+    required_outputs = (
+        GENERATED_BACKTEST_SCRIPT,
+        GENERATED_EXPANDED_BACKTEST_SCRIPT,
+        GENERATED_RESEARCH_SCRIPT,
+        GENERATED_MANIFEST,
+    )
+
+    for output_path in required_outputs:
+        if not output_path.exists():
+            raise RuntimeError(
+                "Backtest/Research generator did not create: "
+                + str(output_path)
+            )
 
     generation_manifest = load_json(GENERATED_MANIFEST)
 
     if generation_manifest.get("is_ready") is not True:
-        raise RuntimeError("Multi-date generation manifest is not ready.")
-
-    generated_dates = [
-        str(item)
-        for item in generation_manifest.get("run_dates", [])
-    ]
-
-    if generated_dates != run_dates:
         raise RuntimeError(
-            "Generated date range mismatch: "
-            f"expected={run_dates}, generated={generated_dates}."
+            "Backtest/Research generation manifest is not ready."
         )
 
-    generated_source = GENERATED_SCRIPT.read_text(encoding="utf-8-sig")
-
-    if generated_source.count("SF_BATCH_JSONL_BEGIN") != 1:
+    if str(generation_manifest.get("run_date")) != run_date:
         raise RuntimeError(
-            "Generated Research script has an invalid batch marker count."
+            "Generated run date mismatch: "
+            f"expected={run_date}, "
+            f"generated={generation_manifest.get('run_date')}."
         )
+
+    if int(generation_manifest.get("backtest_bytes") or 0) >= 40_000:
+        raise RuntimeError(
+            "Generated backtest clipboard script exceeds the QuantConnect "
+            "cloud editor limit."
+        )
+
+    acquisition_profile = generation_manifest.get("acquisition_profile")
+
+    if not isinstance(acquisition_profile, dict):
+        raise RuntimeError(
+            "Generated package is missing the production acquisition profile."
+        )
+
+    expected_profile = {
+        "profile_version": PRODUCTION_ACQUISITION_PROFILE_VERSION,
+        "underlying_resolution": PRODUCTION_UNDERLYING_RESOLUTION,
+        "option_chain_resolution": PRODUCTION_OPTION_CHAIN_RESOLUTION,
+        "exact_quote_window": PRODUCTION_EXACT_QUOTE_WINDOW,
+    }
+
+    for field, expected_value in expected_profile.items():
+        observed_value = acquisition_profile.get(field)
+
+        if observed_value != expected_value:
+            raise RuntimeError(
+                "Generated package acquisition profile mismatch: "
+                f"field={field}, expected={expected_value!r}, "
+                f"observed={observed_value!r}."
+            )
+
+    backtest_source = GENERATED_BACKTEST_SCRIPT.read_text(
+        encoding="utf-8-sig"
+    )
+    research_source = GENERATED_RESEARCH_SCRIPT.read_text(
+        encoding="utf-8-sig"
+    )
+
+    if "exec(gzip.decompress(base64.b64decode(" not in backtest_source:
+        raise RuntimeError(
+            "Generated backtest is missing the compact self-extracting "
+            "bootstrap."
+        )
+
+    expanded_backtest_source = GENERATED_EXPANDED_BACKTEST_SCRIPT.read_text(
+        encoding="utf-8-sig"
+    )
+
+    for required_token in (
+        PRODUCTION_EXPORT_SCHEMA_VERSION,
+        PRODUCTION_ACQUISITION_PROFILE_VERSION,
+        "Resolution.Daily",
+        "Resolution.Hour",
+        "EXACT_QUOTE_LOOKBACK_MINUTES = 61",
+    ):
+        if required_token not in expanded_backtest_source:
+            raise RuntimeError(
+                "Generated expanded backtest is missing production token: "
+                + required_token
+            )
+
+    for marker in (
+        "SF_BATCH_JSONL_BEGIN",
+        "SF_CHUNK_JSONL_BEGIN",
+        "SF_CHUNK_JSONL_END",
+        "SF_BATCH_JSONL_END",
+    ):
+        if marker not in research_source:
+            raise RuntimeError(
+                "Generated Research transport is missing " + marker + "."
+            )
 
     generated_at = utc_now()
 
     for entry in batch_entries:
-        entry["state"] = "research_script_ready"
+        entry["state"] = "backtest_research_ready"
         entry["batch_id"] = batch_id
         entry["generated_at_utc"] = generated_at
         entry["last_error"] = None
@@ -620,18 +699,33 @@ def generate_batch(
     queue["state"] = "active"
     queue["current_batch"] = {
         "batch_id": batch_id,
-        "state": "research_script_ready",
+        "state": "backtest_research_ready",
         "run_dates": run_dates,
-        "batch_size": len(run_dates),
+        "batch_size": 1,
         "selection": {
             "dates": explicit_dates,
             "through_date": through_date,
             "trading_days": trading_days,
         },
         "generated_at_utc": generated_at,
-        "generated_script": str(GENERATED_SCRIPT.resolve()),
+        "backtest_script": str(GENERATED_BACKTEST_SCRIPT.resolve()),
+        "expanded_backtest_script": str(
+            GENERATED_EXPANDED_BACKTEST_SCRIPT.resolve()
+        ),
+        "research_script": str(GENERATED_RESEARCH_SCRIPT.resolve()),
+        # Retained for status/readers that still expect generated_script.
+        "generated_script": str(GENERATED_RESEARCH_SCRIPT.resolve()),
         "generation_manifest": str(GENERATED_MANIFEST.resolve()),
         "clipboard_required": True,
+        "clipboard_phase": "backtest_then_research_output",
+        "export_schema_version": PRODUCTION_EXPORT_SCHEMA_VERSION,
+        "acquisition_profile": acquisition_profile,
+        "operator_sequence": [
+            "paste_and_run_backtest",
+            "paste_and_run_opened_research_script",
+            "copy_research_transport_output",
+            "run_finish",
+        ],
         "local_ingestion_policy": (
             "single_prepare_scan_and_single_postverify_scan_per_component"
         ),
@@ -871,6 +965,110 @@ def normalize_price_row(
     return normalized
 
 
+def manifest_symbol_inventory(
+    manifest: dict[str, Any],
+) -> list[str]:
+    symbols: set[str] = set()
+
+    declared_symbols = manifest.get("symbols")
+
+    if isinstance(declared_symbols, list):
+        for value in declared_symbols:
+            if isinstance(value, dict):
+                text = str(
+                    value.get("symbol")
+                    or value.get("underlying_symbol")
+                    or ""
+                ).strip().upper()
+            else:
+                text = str(value or "").strip().upper()
+
+            if text:
+                symbols.add(text)
+
+    symbol_reports = manifest.get("symbol_reports")
+
+    if isinstance(symbol_reports, list):
+        for value in symbol_reports:
+            if not isinstance(value, dict):
+                continue
+
+            text = str(
+                value.get("symbol")
+                or value.get("underlying_symbol")
+                or ""
+            ).strip().upper()
+
+            if text:
+                symbols.add(text)
+
+    if not symbols:
+        per_symbol_counts = manifest.get("per_symbol_retained_counts")
+
+        if isinstance(per_symbol_counts, dict):
+            symbols.update(
+                str(value or "").strip().upper()
+                for value in per_symbol_counts
+                if str(value or "").strip()
+            )
+
+    return sorted(symbols)
+
+
+def production_manifest_blockers(
+    manifest: dict[str, Any],
+) -> list[str]:
+    blockers: list[str] = []
+
+    if str(manifest.get("schema_version") or "") != (
+        PRODUCTION_EXPORT_SCHEMA_VERSION
+    ):
+        blockers.append("production_export_schema_version_mismatch")
+
+    profile = manifest.get("acquisition_profile")
+
+    if not isinstance(profile, dict):
+        blockers.append("production_acquisition_profile_missing")
+    else:
+        expected = {
+            "profile_version": PRODUCTION_ACQUISITION_PROFILE_VERSION,
+            "underlying_resolution": PRODUCTION_UNDERLYING_RESOLUTION,
+            "option_chain_resolution": PRODUCTION_OPTION_CHAIN_RESOLUTION,
+            "exact_quote_window_start": "15:00",
+            "exact_quote_window_end": "16:01",
+            "exact_quote_lookback_minutes": 61,
+        }
+
+        for field, expected_value in expected.items():
+            if profile.get(field) != expected_value:
+                blockers.append(
+                    "production_acquisition_profile_mismatch:" + field
+                )
+
+    if int(manifest.get("duplicate_exact_key_count") or 0) != 0:
+        blockers.append("production_duplicate_exact_keys")
+
+    invalid_states = manifest.get("invalid_quote_state_counts")
+
+    if isinstance(invalid_states, dict) and invalid_states:
+        blockers.append("production_invalid_quote_states")
+
+    if int(manifest.get("retained_incomplete_quote_count") or 0) != 0:
+        blockers.append("production_retained_incomplete_quotes")
+
+    if str(manifest.get("market_price_source") or "") != (
+        "backtest_daily_tradebar"
+    ):
+        blockers.append("production_market_price_source_mismatch")
+
+    if str(manifest.get("quote_source") or "") != (
+        "typed_per_contract_quote_bar_history_close_window"
+    ):
+        blockers.append("production_quote_source_mismatch")
+
+    return blockers
+
+
 def batch_market_price_preflight(
     *,
     canonical_json: Path,
@@ -935,6 +1133,10 @@ def batch_market_price_preflight(
         if manifest.get("is_ready") is not True:
             date_blockers.append("decoded_manifest_not_ready")
 
+        date_blockers.extend(
+            production_manifest_blockers(manifest)
+        )
+
         manifest_date = str(manifest.get("export_date") or "")[:10]
         if manifest_date != expected_date:
             date_blockers.append("decoded_manifest_date_mismatch")
@@ -988,14 +1190,7 @@ def batch_market_price_preflight(
             date_blockers.append("underlying_duplicate_keys")
 
         delta_symbols = sorted({symbol_of(row) for row in date_rows})
-        symbol_reports = manifest.get("symbol_reports", [])
-        manifest_symbols = sorted(
-            {
-                str(row.get("symbol") or "").strip().upper()
-                for row in symbol_reports
-                if isinstance(row, dict) and str(row.get("symbol") or "").strip()
-            }
-        )
+        manifest_symbols = manifest_symbol_inventory(manifest)
         manifest_symbol_count = int(
             manifest.get(
                 "symbol_count",
@@ -1377,6 +1572,10 @@ def prepare_batch(
     run_dates: list[str],
     exports: dict[str, Path],
 ) -> dict[str, Any]:
+    from signalforge.data.daily_eod_option_date_replace import (
+        build_date_replace_preflight,
+        resolve_structural_surface_repair_context,
+    )
     from signalforge.data.daily_eod_refresh_cli import (
         build_option_delta,
         decode_export,
@@ -1386,6 +1585,10 @@ def prepare_batch(
     batch_dir = BATCH_EXPORT_ROOT / batch_id
     staging_dir = batch_dir / "staging"
     preflight_dir = batch_dir / "preflight"
+    repair_context = resolve_structural_surface_repair_context(
+        queue_path=QUEUE_PATH,
+        run_dates=run_dates,
+    )
 
     for path in (staging_dir, preflight_dir):
         if path.exists():
@@ -1476,11 +1679,26 @@ def prepare_batch(
             "report_path": None,
         }
     else:
-        option_preflight = run_option_preflight(
+        append_preflight = run_option_preflight(
             canonical_jsonl=DEFAULT_CANONICAL_OPTIONS,
             delta_jsonl=combined_option_path,
             output_dir=preflight_dir / "options",
         )
+        option_preflight = append_preflight
+
+        if (
+            append_preflight.get("is_ready") is not True
+            and repair_context is not None
+        ):
+            option_preflight = build_date_replace_preflight(
+                append_preflight=append_preflight,
+                canonical_jsonl=DEFAULT_CANONICAL_OPTIONS,
+                delta_jsonl=combined_option_path,
+                target_date=str(repair_context["target_date"]),
+                repair_context=repair_context,
+                output_dir=preflight_dir / "options_date_replace",
+            )
+
         if option_preflight.get("is_ready") is not True:
             blockers.append("options:batch_preflight_not_ready")
 
@@ -1516,6 +1734,7 @@ def prepare_batch(
             "minimum_free_disk_bytes": MIN_FREE_DISK_BYTES,
         },
         "combined_option_delta": combined_option,
+        "option_repair_context": repair_context,
         "options": {"preflight": option_preflight},
         "market_price": {"preflight": market_preflight},
         "date_results": date_results,
@@ -1603,6 +1822,10 @@ def rollback_market_price(promotion: dict[str, Any]) -> dict[str, Any]:
 
 
 def promote_batch(*, batch_report: dict[str, Any]) -> dict[str, Any]:
+    from signalforge.data.daily_eod_option_date_replace import (
+        promote_date_replace,
+        rollback_date_replace,
+    )
     from signalforge.data.daily_eod_refresh_cli import (
         promote_market_price,
         run_option_preflight,
@@ -1647,7 +1870,7 @@ def promote_batch(*, batch_report: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError("Batch market-price post-promotion verification failed.")
 
     option_state = str(option_preflight.get("readiness_state") or "")
-    option_promotion: dict[str, Any]
+    option_promotion: dict[str, Any] = {}
 
     try:
         if option_state == "ready_to_promote":
@@ -1671,6 +1894,11 @@ def promote_batch(*, batch_report: dict[str, Any]) -> dict[str, Any]:
                 "promotion_action": "atomic_append",
                 "exit_code": result.returncode,
             }
+        elif option_state == "ready_to_replace_date":
+            option_promotion = promote_date_replace(
+                preflight=option_preflight,
+                output_dir=promotion_dir / "options_date_replace",
+            )
         elif option_state == "already_applied_ready":
             option_promotion = {
                 "promotion_action": "skipped_already_applied",
@@ -1694,6 +1922,7 @@ def promote_batch(*, batch_report: dict[str, Any]) -> dict[str, Any]:
             raise RuntimeError("Batch option post-promotion verification failed.")
 
     except Exception:
+        option_rollback_result = rollback_date_replace(option_promotion)
         rollback_result = rollback_market_price(market_promotion)
         recovery_path = batch_dir / "signalforge_daily_eod_batch_recovery_required.json"
         write_json_atomic(
@@ -1702,6 +1931,7 @@ def promote_batch(*, batch_report: dict[str, Any]) -> dict[str, Any]:
                 "artifact_type": "signalforge_daily_eod_batch_recovery_required",
                 "batch_id": batch_id,
                 "run_dates": run_dates,
+                "option_date_replace_rollback": option_rollback_result,
                 "market_price_rollback": rollback_result,
                 "note": (
                     "Retry is safe. Option preflight will detect whether the "
@@ -1836,6 +2066,7 @@ def ingest_current_batch(
 
     if current_batch.get("state") not in {
         "research_script_ready",
+        "backtest_research_ready",
         "ingest_failed",
         "recovery_required",
     }:
@@ -1977,6 +2208,15 @@ def status_payload(queue: dict[str, Any]) -> dict[str, Any]:
         "state_counts": dict(sorted(states.items())),
         "current_batch": current_batch,
         "batch_history_count": len(queue.get("batch_history", [])),
+        "production_export_contract": {
+            "schema_version": PRODUCTION_EXPORT_SCHEMA_VERSION,
+            "acquisition_profile_version": (
+                PRODUCTION_ACQUISITION_PROFILE_VERSION
+            ),
+            "underlying_resolution": PRODUCTION_UNDERLYING_RESOLUTION,
+            "option_chain_resolution": PRODUCTION_OPTION_CHAIN_RESOLUTION,
+            "exact_quote_window": PRODUCTION_EXACT_QUOTE_WINDOW,
+        },
         "local_ingestion_policy": {
             "option_canonical_scans_per_batch": 2,
             "market_price_canonical_loads_per_batch": 2,
@@ -1996,8 +2236,8 @@ def print_status(queue: dict[str, Any]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Manage selectable QuantConnect Research EOD batches with one "
-            "local canonical scan per component and separate daily closures."
+            "Manage single-date QuantConnect backtest-to-Research EOD packages "
+            "with guarded local canonical promotion and daily closure."
         )
     )
     parser.add_argument(

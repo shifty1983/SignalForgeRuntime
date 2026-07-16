@@ -29,7 +29,8 @@ automatic strategy changes, or portfolio actions.
 """
 
 
-EXPORTER_VERSION = "combined_research_daily_eod_v10_dedicated_quote_history_quantbook_20260714"
+EXPORTER_VERSION = "combined_research_daily_eod_v11_exact_contract_quote_history_20260715"
+OPTION_QUOTE_EXPORT_MODE = "exact_contract_quote_bar_history_v2"
 
 # SIGNALFORGE_GENERATED_CONFIG_BEGIN
 RUN_DATE = "2026-07-10"
@@ -2729,76 +2730,24 @@ def _quote_history_eod_by_contract(
     dict[str, Any],
 ]:
     """
-    Subscribe to one shortlisted contract at a time and retrieve
-    its final valid minute QuoteBar for the requested session.
+    Resolve one exact contract at a time with typed minute QuoteBar history.
+
+    Quote sides are read only from side-specific bid/ask fields. A generic
+    bar Close is never substituted for either side. Two-sided quotes are
+    preferred, while genuine ask-only and bid-only observations are retained
+    as incomplete source evidence.
     """
 
     start_time = datetime.combine(
         run_date,
         time.min,
     )
+    end_time = start_time + timedelta(days=1)
 
-    end_time = (
-        start_time
-        + timedelta(days=1)
-    )
-
-    history_range_end_date = (
-        run_date
-        + timedelta(days=1)
-    )
-
-    # Use a fresh QuantBook for contract history. This mirrors
-    # the standalone Research probe that returned 390 minute
-    # QuoteBars per contract.
     history_qb = QuantBook()
 
-    history_range_state = (
-        "dedicated_quantbook_explicit_history_range"
-    )
-
-    history_range_errors = []
-
-    history_underlying_subscription_state = (
-        "not_attempted"
-    )
-
-    history_underlying_subscription_errors = []
-
-    try:
-        history_qb.add_equity(
-            ticker,
-            Resolution.MINUTE,
-        )
-
-        history_underlying_subscription_state = (
-            "equity_subscribed"
-        )
-
-    except Exception as exc:
-        history_underlying_subscription_errors.append(
-            f"add_equity:{type(exc).__name__}:{exc}"
-        )
-
-    try:
-        history_qb.add_option(
-            ticker,
-            Resolution.MINUTE,
-        )
-
-        history_underlying_subscription_state = (
-            "equity_and_option_subscribed"
-        )
-
-    except Exception as exc:
-        history_underlying_subscription_errors.append(
-            f"add_option:{type(exc).__name__}:{exc}"
-        )
-
     diagnostics = {
-        "requested_contract_count": len(
-            contract_symbols
-        ),
+        "requested_contract_count": len(contract_symbols),
         "usable_symbol_count": 0,
         "non_symbol_contract_count": 0,
         "subscription_attempt_count": 0,
@@ -2811,6 +2760,11 @@ def _quote_history_eod_by_contract(
         "history_row_count": 0,
         "matched_contract_count": 0,
         "missing_contract_count": 0,
+        "full_valid_quote_count": 0,
+        "ask_only_count": 0,
+        "bid_only_count": 0,
+        "crossed_quote_count": 0,
+        "degenerate_zero_size_locked_count": 0,
         "cleanup_attempt_count": 0,
         "cleanup_success_count": 0,
         "cleanup_failure_count": 0,
@@ -2820,181 +2774,119 @@ def _quote_history_eod_by_contract(
             "quote_bar_minute_history"
         ),
         "request_mode": (
-            "sequential_subscribe_history_cleanup"
+            "sequential_subscribe_typed_history_cleanup"
         ),
+        "option_quote_export_mode": OPTION_QUOTE_EXPORT_MODE,
         "history_range_state": (
-            history_range_state
+            "dedicated_quantbook_explicit_history_range"
         ),
-        "history_range_start_date": (
-            run_date.isoformat()
-        ),
+        "history_range_start_date": run_date.isoformat(),
         "history_range_end_date": (
-            history_range_end_date.isoformat()
-        ),
-        "history_range_errors": (
-            history_range_errors
-        ),
-        "history_quantbook_mode": (
-            "dedicated_quantbook"
-        ),
-        "history_underlying_subscription_state": (
-            history_underlying_subscription_state
-        ),
-        "history_underlying_subscription_errors": (
-            history_underlying_subscription_errors
-        ),
+            run_date + timedelta(days=1)
+        ).isoformat(),
+        "history_quantbook_mode": "dedicated_quantbook",
+        "history_underlying_subscription_state": "not_attempted",
+        "history_underlying_subscription_errors": [],
     }
 
-    snapshots: dict[
-        str,
-        dict[str, Any],
-    ] = {}
-
+    snapshots: dict[str, dict[str, Any]] = {}
     available_columns = set()
 
+    try:
+        history_qb.add_equity(
+            ticker,
+            Resolution.MINUTE,
+        )
+        diagnostics[
+            "history_underlying_subscription_state"
+        ] = "equity_subscribed"
+    except Exception as exc:
+        diagnostics[
+            "history_underlying_subscription_errors"
+        ].append(
+            f"add_equity:{type(exc).__name__}:{exc}"
+        )
+
+    try:
+        history_qb.add_option(
+            ticker,
+            Resolution.MINUTE,
+        )
+        diagnostics[
+            "history_underlying_subscription_state"
+        ] = "equity_and_option_subscribed"
+    except Exception as exc:
+        diagnostics[
+            "history_underlying_subscription_errors"
+        ].append(
+            f"add_option:{type(exc).__name__}:{exc}"
+        )
+
     add_contract = (
-        getattr(
-            history_qb,
-            "add_option_contract",
-            None,
-        )
-        or getattr(
-            history_qb,
-            "AddOptionContract",
-            None,
-        )
+        getattr(history_qb, "add_option_contract", None)
+        or getattr(history_qb, "AddOptionContract", None)
     )
-
     history_method = (
-        getattr(
-            history_qb,
-            "history",
-            None,
-        )
-        or getattr(
-            history_qb,
-            "History",
-            None,
-        )
+        getattr(history_qb, "history", None)
+        or getattr(history_qb, "History", None)
     )
-
     remove_security = (
-        getattr(
-            history_qb,
-            "remove_security",
-            None,
-        )
-        or getattr(
-            history_qb,
-            "RemoveSecurity",
-            None,
-        )
+        getattr(history_qb, "remove_security", None)
+        or getattr(history_qb, "RemoveSecurity", None)
     )
 
     if add_contract is None:
-        diagnostics[
-            "subscription_failure_count"
-        ] = len(
+        diagnostics["subscription_failure_count"] = len(
             contract_symbols
         )
-
-        diagnostics[
-            "subscription_error_samples"
-        ].append(
-            "QuantBook option-contract subscription "
-            "method is unavailable."
+        diagnostics["subscription_error_samples"].append(
+            "QuantBook option-contract subscription method is unavailable."
         )
-
-        diagnostics[
-            "missing_contract_count"
-        ] = len(
+        diagnostics["missing_contract_count"] = len(
             contract_symbols
         )
-
         return snapshots, diagnostics
 
     if history_method is None:
-        diagnostics[
-            "request_failure_count"
-        ] = len(
+        diagnostics["request_failure_count"] = len(
             contract_symbols
         )
-
-        diagnostics[
-            "request_error_samples"
-        ].append(
+        diagnostics["request_error_samples"].append(
             "QuantBook history method is unavailable."
         )
-
-        diagnostics[
-            "missing_contract_count"
-        ] = len(
+        diagnostics["missing_contract_count"] = len(
             contract_symbols
         )
-
         return snapshots, diagnostics
 
-    for output_key, symbol in (
-        contract_symbols.items()
-    ):
-        if (
-            symbol is None
-            or isinstance(
-                symbol,
-                (
-                    str,
-                    bytes,
-                ),
-            )
-        ):
-            diagnostics[
-                "non_symbol_contract_count"
-            ] += 1
+    for output_key, symbol in contract_symbols.items():
+        if symbol is None or isinstance(symbol, (str, bytes)):
+            diagnostics["non_symbol_contract_count"] += 1
             continue
 
-        diagnostics[
-            "usable_symbol_count"
-        ] += 1
-
-        diagnostics[
-            "subscription_attempt_count"
-        ] += 1
+        diagnostics["usable_symbol_count"] += 1
+        diagnostics["subscription_attempt_count"] += 1
+        added_contract = False
 
         try:
             add_contract(
                 symbol,
                 Resolution.MINUTE,
             )
-
-            diagnostics[
-                "subscription_success_count"
-            ] += 1
-
+            added_contract = True
+            diagnostics["subscription_success_count"] += 1
         except Exception as exc:
-            diagnostics[
-                "subscription_failure_count"
-            ] += 1
-
-            if len(
-                diagnostics[
-                    "subscription_error_samples"
-                ]
-            ) < 20:
-                diagnostics[
-                    "subscription_error_samples"
-                ].append(
+            diagnostics["subscription_failure_count"] += 1
+            if len(diagnostics["subscription_error_samples"]) < 20:
+                diagnostics["subscription_error_samples"].append(
                     f"{type(exc).__name__}: {exc}"
                 )
-
             continue
 
         history_result = None
 
         try:
-            diagnostics[
-                "request_count"
-            ] += 1
-
+            diagnostics["request_count"] += 1
             history_result = history_method(
                 QuoteBar,
                 symbol,
@@ -3002,71 +2894,40 @@ def _quote_history_eod_by_contract(
                 end_time,
                 Resolution.MINUTE,
             )
-
         except Exception as exc:
-            diagnostics[
-                "request_failure_count"
-            ] += 1
-
-            if len(
-                diagnostics[
-                    "request_error_samples"
-                ]
-            ) < 20:
-                diagnostics[
-                    "request_error_samples"
-                ].append(
+            diagnostics["request_failure_count"] += 1
+            if len(diagnostics["request_error_samples"]) < 20:
+                diagnostics["request_error_samples"].append(
                     f"{type(exc).__name__}: {exc}"
                 )
-
         finally:
-            if remove_security is not None:
-                diagnostics[
-                    "cleanup_attempt_count"
-                ] += 1
-
+            if added_contract and remove_security is not None:
+                diagnostics["cleanup_attempt_count"] += 1
                 try:
-                    remove_security(
-                        symbol
-                    )
-
-                    diagnostics[
-                        "cleanup_success_count"
-                    ] += 1
-
+                    remove_security(symbol)
+                    diagnostics["cleanup_success_count"] += 1
                 except Exception:
-                    diagnostics[
-                        "cleanup_failure_count"
-                    ] += 1
+                    diagnostics["cleanup_failure_count"] += 1
 
         if history_result is None:
             continue
 
         try:
-            working = (
-                history_result.reset_index()
-            )
+            working = history_result.reset_index()
         except Exception:
             working = history_result
 
         try:
-            row_count = int(
-                len(working)
-            )
+            row_count = int(len(working))
         except Exception:
             row_count = 0
 
-        diagnostics[
-            "history_row_count"
-        ] += row_count
+        diagnostics["history_row_count"] += row_count
 
         try:
             available_columns.update(
                 str(column)
-                for column
-                in list(
-                    working.columns
-                )
+                for column in list(working.columns)
             )
         except Exception:
             pass
@@ -3080,7 +2941,7 @@ def _quote_history_eod_by_contract(
             continue
 
         best_snapshot = None
-        best_timestamp = ""
+        best_rank = None
 
         for _index, row in iterator:
             bid = number_or_none(
@@ -3090,11 +2951,12 @@ def _quote_history_eod_by_contract(
                         "bidclose",
                         "bid_close",
                         "BidClose",
+                        "bidprice",
+                        "bid_price",
                         "bid",
                     ),
                 )
             )
-
             ask = number_or_none(
                 value_or_none(
                     row,
@@ -3102,11 +2964,12 @@ def _quote_history_eod_by_contract(
                         "askclose",
                         "ask_close",
                         "AskClose",
+                        "askprice",
+                        "ask_price",
                         "ask",
                     ),
                 )
             )
-
             bid_size = number_or_none(
                 value_or_none(
                     row,
@@ -3117,7 +2980,6 @@ def _quote_history_eod_by_contract(
                     ),
                 )
             )
-
             ask_size = number_or_none(
                 value_or_none(
                     row,
@@ -3129,28 +2991,33 @@ def _quote_history_eod_by_contract(
                 )
             )
 
-            if (
-                bid is None
-                or ask is None
-                or bid < 0
-                or ask <= 0
-                or ask < bid
-            ):
+            if bid is not None and bid <= 0:
+                bid = None
+            if ask is not None and ask <= 0:
+                ask = None
+
+            has_bid = bid is not None
+            has_ask = ask is not None
+
+            if not has_bid and not has_ask:
+                continue
+
+            if has_bid and has_ask and ask < bid:
+                diagnostics["crossed_quote_count"] += 1
                 continue
 
             degenerate_quote = (
-                bid == ask
-                and (
-                    bid_size is None
-                    or bid_size <= 0
-                )
-                and (
-                    ask_size is None
-                    or ask_size <= 0
-                )
+                has_bid
+                and has_ask
+                and bid == ask
+                and (bid_size is None or bid_size <= 0)
+                and (ask_size is None or ask_size <= 0)
             )
 
             if degenerate_quote:
+                diagnostics[
+                    "degenerate_zero_size_locked_count"
+                ] += 1
                 continue
 
             timestamp = value_or_none(
@@ -3165,23 +3032,41 @@ def _quote_history_eod_by_contract(
                     "level_1",
                 ),
             )
+            timestamp_text = str(timestamp or "")
 
-            timestamp_text = str(
-                timestamp or ""
+            if has_bid and has_ask:
+                state = "quote_found"
+                quality_rank = 3
+                midpoint = (bid + ask) / 2.0
+                spread = ask - bid
+                spread_pct = (
+                    spread / midpoint
+                    if midpoint > 0
+                    else None
+                )
+                quote_complete = True
+            elif has_ask:
+                state = "ask_only"
+                quality_rank = 2
+                midpoint = None
+                spread = None
+                spread_pct = None
+                quote_complete = False
+            else:
+                state = "bid_only"
+                quality_rank = 1
+                midpoint = None
+                spread = None
+                spread_pct = None
+                quote_complete = False
+
+            rank = (
+                quality_rank,
+                timestamp_text,
             )
 
-            if (
-                best_snapshot is not None
-                and timestamp_text
-                < best_timestamp
-            ):
+            if best_rank is not None and rank <= best_rank:
                 continue
-
-            midpoint = (
-                bid + ask
-            ) / 2.0
-
-            spread = ask - bid
 
             best_snapshot = {
                 "bid": bid,
@@ -3191,46 +3076,39 @@ def _quote_history_eod_by_contract(
                 "mid": midpoint,
                 "mid_price": midpoint,
                 "spread": spread,
-                "spread_pct": (
-                    spread / midpoint
-                    if midpoint > 0
-                    else None
-                ),
-                "quote_complete": True,
+                "spread_pct": spread_pct,
+                "quote_complete": quote_complete,
+                "quote_resolution_state": state,
             }
-
-            best_timestamp = (
-                timestamp_text
-            )
+            best_rank = rank
 
         if best_snapshot is not None:
-            snapshots[
-                output_key
-            ] = best_snapshot
+            snapshots[output_key] = best_snapshot
+            state = best_snapshot[
+                "quote_resolution_state"
+            ]
+            if state == "quote_found":
+                diagnostics["full_valid_quote_count"] += 1
+            elif state == "ask_only":
+                diagnostics["ask_only_count"] += 1
+            elif state == "bid_only":
+                diagnostics["bid_only_count"] += 1
 
-    diagnostics[
-        "matched_contract_count"
-    ] = len(
-        snapshots
-    )
-
-    diagnostics[
-        "missing_contract_count"
-    ] = max(
+    diagnostics["matched_contract_count"] = len(snapshots)
+    diagnostics["missing_contract_count"] = max(
         0,
-        len(contract_symbols)
-        - len(snapshots),
+        len(contract_symbols) - len(snapshots),
     )
-
-    diagnostics[
-        "available_columns"
-    ] = sorted(
+    diagnostics["available_columns"] = sorted(
         available_columns
+    )
+    diagnostics["state"] = (
+        "ready"
+        if snapshots
+        else "no_exact_quote_history_matches"
     )
 
     return snapshots, diagnostics
-
-
 
 def build_raw_option_rows(
     *,
@@ -3808,6 +3686,7 @@ def merge_quote_history_into_rows(
             "spread": None,
             "spread_pct": None,
             "quote_complete": False,
+            "quote_resolution_state": "quote_missing",
             "source": (
                 "quantconnect_option_universe_"
                 "without_quote_history"
@@ -3839,6 +3718,54 @@ def merge_quote_history_into_rows(
     return enriched_rows, match_count
 
 
+
+
+def collect_partial_quote_rows(
+    quote_candidate_rows: list[dict[str, Any]],
+    retained_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Preserve genuine one-sided exact quotes without displacing tradable rows."""
+
+    retained_symbols = {
+        str(
+            row.get("option_symbol")
+            or row.get("contract_symbol")
+            or ""
+        )
+        for row in retained_rows
+    }
+
+    partial_rows = []
+
+    for row in quote_candidate_rows:
+        option_symbol = str(
+            row.get("option_symbol")
+            or row.get("contract_symbol")
+            or ""
+        )
+
+        if not option_symbol or option_symbol in retained_symbols:
+            continue
+
+        if row.get("quote_resolution_state") not in {
+            "ask_only",
+            "bid_only",
+        }:
+            continue
+
+        partial_rows.append(row)
+        retained_symbols.add(option_symbol)
+
+    partial_rows.sort(
+        key=lambda row: (
+            row.get("expiration") or "",
+            row.get("right") or "",
+            number_or_none(row.get("strike")) or 0.0,
+            row.get("option_symbol") or "",
+        )
+    )
+
+    return partial_rows
 
 def build_option_universe_rows(
     option_quote_rows: list[dict[str, Any]],
@@ -4362,6 +4289,14 @@ for bundle in bundles:
         retained_rows = retention_result[
             "retained_rows"
         ]
+        partial_quote_rows = collect_partial_quote_rows(
+            quote_candidate_rows,
+            retained_rows,
+        )
+        export_rows = (
+            retained_rows
+            + partial_quote_rows
+        )
         retention_manifest = retention_result[
             "manifest"
         ]
@@ -4372,6 +4307,12 @@ for bundle in bundles:
         symbol_report[
             "retained_option_row_count"
         ] = len(retained_rows)
+        symbol_report[
+            "partial_option_quote_row_count"
+        ] = len(partial_quote_rows)
+        symbol_report[
+            "exported_option_quote_row_count"
+        ] = len(export_rows)
 
         fallback_close = next(
             (
@@ -4522,12 +4463,12 @@ for bundle in bundles:
 
         symbol_universe_rows = (
             build_option_universe_rows(
-                retained_rows
+                export_rows
             )
         )
 
         option_quote_rows.extend(
-            retained_rows
+            export_rows
         )
         option_universe_rows.extend(
             symbol_universe_rows
@@ -4665,6 +4606,7 @@ manifest = {
         "signalforge_quantconnect_daily_eod_delta_manifest"
     ),
     "exporter_version": EXPORTER_VERSION,
+    "option_quote_export_mode": OPTION_QUOTE_EXPORT_MODE,
     "export_date": run_date.isoformat(),
     "object_store_base_key": base_key,
     "status": (
