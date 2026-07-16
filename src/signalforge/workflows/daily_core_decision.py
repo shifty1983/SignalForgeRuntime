@@ -1349,6 +1349,7 @@ def run_daily_core_decision(
         base_strategy_map=_read_json(paths["base_strategy_map"]),
         output_dir=stages / "16_execution_translation",
         mode=EXECUTION_CURRENT_DECISION_MODE,
+        execution_capacity_policy=config.get("execution_capacity_policy"),
     )
     stage_summaries["execution_translation"] = translation_result.summary
     blockers.extend(_stage_blockers("execution_translation", translation_result.summary))

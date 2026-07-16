@@ -25,6 +25,9 @@ from signalforge.engines.execution.translation_rulebook import (
     STRATEGY_ALIASES,
     build_portfolio_execution_translation_rulebook,
 )
+from signalforge.engines.execution.capacity_policy import (
+    HYBRID_BALANCED_EXECUTION_CAPACITY_POLICY,
+)
 from signalforge.engines.portfolio_construction.position_sizing import (
     CURRENT_DECISION_MODE as SIZING_CURRENT_MODE,
     HISTORICAL_REPLAY_MODE as SIZING_HISTORICAL_MODE,
@@ -125,8 +128,13 @@ EXECUTION_PARITY_FIELDS = (
     "max_loss_calculation_method",
     "strategy_position_size_multiplier",
     "strategy_adjusted_risk_budget_dollars",
+    "contract_quantity_before_capacity",
     "contract_quantity",
     "estimated_total_max_loss_dollars",
+    "execution_capacity_policy",
+    "execution_policy_state",
+    "execution_capacity_recovery_applied",
+    "execution_capacity_diagnostics",
     "close_instruction",
     "defense_instruction",
     "skip_conditions",
@@ -523,6 +531,7 @@ def _run_one_sample(
     parity_equity: float,
     risk_per_trade_pct: float,
     max_trade_risk_dollars: float,
+    execution_capacity_policy: str | Mapping[str, Any] | None,
 ) -> dict[str, Any]:
     decision_date, symbol, strategy = _identity(selection_row)
     sample_id = f"{decision_date}_{symbol}_{strategy}".replace("/", "_")
@@ -572,6 +581,7 @@ def _run_one_sample(
         base_strategy_map=base_strategy_map,
         output_dir=sample_root / "historical_execution",
         mode=EXECUTION_HISTORICAL_MODE,
+        execution_capacity_policy=execution_capacity_policy,
     )
     current_execution = build_portfolio_execution_translation_rulebook(
         position_sizing_rows=current_sizing.rows,
@@ -580,6 +590,7 @@ def _run_one_sample(
         base_strategy_map=base_strategy_map,
         output_dir=sample_root / "current_execution",
         mode=EXECUTION_CURRENT_MODE,
+        execution_capacity_policy=execution_capacity_policy,
     )
 
     original_return = _realized_return(selection_row)
@@ -610,6 +621,7 @@ def _run_one_sample(
         base_strategy_map=base_strategy_map,
         output_dir=sample_root / "mutated_historical_execution",
         mode=EXECUTION_HISTORICAL_MODE,
+        execution_capacity_policy=execution_capacity_policy,
     )
 
     changed_current_selection = _strip_outcome_payload(changed_selection)
@@ -637,6 +649,7 @@ def _run_one_sample(
         base_strategy_map=base_strategy_map,
         output_dir=sample_root / "mutated_current_execution",
         mode=EXECUTION_CURRENT_MODE,
+        execution_capacity_policy=execution_capacity_policy,
     )
 
     readiness = {
@@ -782,9 +795,12 @@ def build_historical_current_decision_parity_audit(
     risk_per_trade_pct: float = 0.01,
     max_trade_risk_dollars: float = 1000.0,
     source_paths: Mapping[str, str | None] | None = None,
+    execution_capacity_policy: str | Mapping[str, Any] | None = None,
 ) -> HistoricalCurrentParityResult:
     output_root = Path(output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
+    if execution_capacity_policy is None:
+        execution_capacity_policy = HYBRID_BALANCED_EXECUTION_CAPACITY_POLICY
 
     blockers: list[str] = []
     warnings: list[str] = []
@@ -831,6 +847,7 @@ def build_historical_current_decision_parity_audit(
             parity_equity=parity_equity,
             risk_per_trade_pct=risk_per_trade_pct,
             max_trade_risk_dollars=max_trade_risk_dollars,
+            execution_capacity_policy=execution_capacity_policy,
         )
         if detail.get("is_ready"):
             sample_details.append(detail)
@@ -991,6 +1008,7 @@ def build_historical_current_decision_parity_audit(
             "parity_equity": parity_equity,
             "risk_per_trade_pct": risk_per_trade_pct,
             "max_trade_risk_dollars": max_trade_risk_dollars,
+            "execution_capacity_policy": execution_capacity_policy,
             "max_portfolio_heat_pct": 1.0,
             "max_new_positions_per_isolated_sample": 1,
         },
