@@ -396,6 +396,8 @@ def _select_single_long(
     )
 
 
+_EXECUTION_RULE_ALIGNED_VERTICAL_PAIR_SEARCH_V2 = True
+
 def _select_vertical_debit(
     *,
     candidate: Mapping[str, Any],
@@ -405,43 +407,18 @@ def _select_vertical_debit(
     holding_period_days: int,
     exit_buffer_days: int,
 ) -> Dict[str, Any]:
-    _, group, reason = _select_expiration_group(
-        options,
+    from signalforge.engines.strategy_selection.vertical_pair_search import (
+        select_vertical_pair,
+    )
+
+    return select_vertical_pair(
+        candidate=candidate,
+        options=options,
+        strategy=strategy,
+        right=right,
         holding_period_days=holding_period_days,
         exit_buffer_days=exit_buffer_days,
-    )
-    if reason:
-        return _blocked_payload(reason=reason)
-
-    right_options = _filter_right(group, right)
-    long_option = _best_delta(right_options, 0.50)
-
-    if not long_option:
-        return _blocked_payload(reason=f"no_{right}_long_leg_available")
-
-    long_strike = _strike(long_option)
-    if long_strike is None:
-        return _blocked_payload(reason="long_leg_missing_strike")
-
-    if strategy == "bull_call_debit_spread":
-        short_option = _find_next_higher(right_options, long_strike)
-        short_role = "short_higher_strike_call"
-    elif strategy == "bear_put_debit_spread":
-        short_option = _find_next_lower(right_options, long_strike)
-        short_role = "short_lower_strike_put"
-    else:
-        return _blocked_payload(reason="unsupported_vertical_debit_strategy")
-
-    if not short_option:
-        return _blocked_payload(reason="no_valid_short_vertical_leg_available")
-
-    return _selection_payload(
-        candidate=candidate,
-        legs=[
-            _leg(action=BUY, quantity=1, option=long_option, role=f"long_{right}_debit_leg"),
-            _leg(action=SELL, quantity=1, option=short_option, role=short_role),
-        ],
-        selection_rule=f"{strategy}_atm_long_next_strike_short",
+        structure_type="debit",
     )
 
 
@@ -454,43 +431,18 @@ def _select_vertical_credit(
     holding_period_days: int,
     exit_buffer_days: int,
 ) -> Dict[str, Any]:
-    _, group, reason = _select_expiration_group(
-        options,
+    from signalforge.engines.strategy_selection.vertical_pair_search import (
+        select_vertical_pair,
+    )
+
+    return select_vertical_pair(
+        candidate=candidate,
+        options=options,
+        strategy=strategy,
+        right=right,
         holding_period_days=holding_period_days,
         exit_buffer_days=exit_buffer_days,
-    )
-    if reason:
-        return _blocked_payload(reason=reason)
-
-    right_options = _filter_right(group, right)
-    short_option = _best_delta(right_options, 0.30)
-
-    if not short_option:
-        return _blocked_payload(reason=f"no_{right}_short_leg_available")
-
-    short_strike = _strike(short_option)
-    if short_strike is None:
-        return _blocked_payload(reason="short_leg_missing_strike")
-
-    if strategy == "put_credit_spread":
-        long_option = _find_next_lower(right_options, short_strike)
-        long_role = "long_lower_strike_put_protection"
-    elif strategy == "call_credit_spread":
-        long_option = _find_next_higher(right_options, short_strike)
-        long_role = "long_higher_strike_call_protection"
-    else:
-        return _blocked_payload(reason="unsupported_vertical_credit_strategy")
-
-    if not long_option:
-        return _blocked_payload(reason="no_valid_protection_leg_available")
-
-    return _selection_payload(
-        candidate=candidate,
-        legs=[
-            _leg(action=SELL, quantity=1, option=short_option, role=f"short_{right}_credit_leg"),
-            _leg(action=BUY, quantity=1, option=long_option, role=long_role),
-        ],
-        selection_rule=f"{strategy}_30_delta_short_next_strike_protection",
+        structure_type="credit",
     )
 
 
@@ -624,6 +576,209 @@ def _front_back_available_for_exit(
     return dte >= holding_period_days + exit_buffer_days
 
 
+def _term_pair_candidates(
+    *,
+    candidate: Mapping[str, Any],
+    options: List[Mapping[str, Any]],
+    holding_period_days: int,
+    exit_buffer_days: int,
+) -> List[Tuple[str, str, List[Mapping[str, Any]], List[Mapping[str, Any]], bool]]:
+    groups = _group_by_expiration(options)
+    expirations: List[Tuple[int, str, List[Mapping[str, Any]]]] = []
+
+    for expiration, group in groups.items():
+        dte = _expiration_dte(group)
+
+        if dte is None:
+            continue
+
+        expirations.append((dte, expiration, list(group)))
+
+    expirations.sort(key=lambda item: (item[0], item[1]))
+    preferred_front, preferred_back = _term_expirations(candidate)
+    minimum_front_dte = holding_period_days + exit_buffer_days
+    pairs = []
+
+    for front_dte, front_expiration, front_group in expirations:
+        if front_dte < minimum_front_dte:
+            continue
+
+        for back_dte, back_expiration, back_group in expirations:
+            if back_dte <= front_dte:
+                continue
+
+            preferred = (
+                front_expiration == preferred_front
+                and back_expiration == preferred_back
+            )
+            pairs.append(
+                (
+                    0 if preferred else 1,
+                    abs(front_dte - minimum_front_dte),
+                    abs((back_dte - front_dte) - 28),
+                    back_dte - front_dte,
+                    front_expiration,
+                    back_expiration,
+                    front_group,
+                    back_group,
+                    preferred,
+                )
+            )
+
+    pairs.sort(key=lambda item: item[:6])
+
+    return [
+        (
+            front_expiration,
+            back_expiration,
+            front_group,
+            back_group,
+            preferred,
+        )
+        for (
+            _,
+            _,
+            _,
+            _,
+            front_expiration,
+            back_expiration,
+            front_group,
+            back_group,
+            preferred,
+        ) in pairs
+    ]
+
+
+def _execution_valid_selection(
+    *,
+    candidate: Mapping[str, Any],
+    selection: Mapping[str, Any],
+) -> Tuple[bool, Dict[str, Any]]:
+    validation_input = dict(selection)
+    validation_input["strategy"] = (
+        candidate.get("strategy")
+        or candidate.get("selected_strategy")
+    )
+
+    from signalforge.engines.strategy_selection.leg_execution_rule_alignment import (
+        validate_selected_structure_against_execution_rules,
+    )
+
+    validation = validate_selected_structure_against_execution_rules(
+        validation_input
+    )
+    return validation.get("is_valid") is True, validation
+
+
+def _feature_native_diagonal_direction(
+    candidate: Mapping[str, Any],
+) -> Dict[str, Any]:
+    asset_behavior = candidate.get("asset_behavior")
+
+    if not isinstance(asset_behavior, Mapping):
+        asset_behavior = {}
+
+    bullish_score = 0.0
+    bearish_score = 0.0
+    observations: List[Dict[str, Any]] = []
+
+    criteria = (
+        (
+            "trend_behavior",
+            {"uptrend": 2.0},
+            {"downtrend": 2.0},
+        ),
+        (
+            "return_behavior",
+            {"positive": 2.0},
+            {"negative": 2.0},
+        ),
+        (
+            "relative_strength_trend",
+            {"improving_relative_strength": 1.0},
+            {"deteriorating_relative_strength": 1.0},
+        ),
+        (
+            "momentum_state",
+            {"accelerating_momentum": 1.0},
+            {"negative_momentum": 1.0},
+        ),
+    )
+
+    for feature_key, bullish_values, bearish_values in criteria:
+        value = str(asset_behavior.get(feature_key) or "").strip()
+        bullish_add = bullish_values.get(value, 0.0)
+        bearish_add = bearish_values.get(value, 0.0)
+        bullish_score += bullish_add
+        bearish_score += bearish_add
+        observations.append(
+            {
+                "feature_key": feature_key,
+                "value": value or None,
+                "bullish_score": bullish_add,
+                "bearish_score": bearish_add,
+            }
+        )
+
+    if bullish_score > bearish_score:
+        return {
+            "direction": "bullish",
+            "right": "call",
+            "source": "feature_native_asset_thesis",
+            "bullish_score": bullish_score,
+            "bearish_score": bearish_score,
+            "observations": observations,
+        }
+
+    if bearish_score > bullish_score:
+        return {
+            "direction": "bearish",
+            "right": "put",
+            "source": "feature_native_asset_thesis",
+            "bullish_score": bullish_score,
+            "bearish_score": bearish_score,
+            "observations": observations,
+        }
+
+    legacy_state = str(
+        asset_behavior.get("state")
+        or candidate.get("asset_behavior_state")
+        or ""
+    ).strip()
+
+    if legacy_state in {"constructive", "sample_limited"}:
+        return {
+            "direction": "bullish",
+            "right": "call",
+            "source": "legacy_state_tie_fallback",
+            "bullish_score": bullish_score,
+            "bearish_score": bearish_score,
+            "legacy_state": legacy_state,
+            "observations": observations,
+        }
+
+    if legacy_state == "defensive":
+        return {
+            "direction": "bearish",
+            "right": "put",
+            "source": "legacy_state_tie_fallback",
+            "bullish_score": bullish_score,
+            "bearish_score": bearish_score,
+            "legacy_state": legacy_state,
+            "observations": observations,
+        }
+
+    return {
+        "direction": None,
+        "right": None,
+        "source": "feature_native_asset_thesis_tied_or_missing",
+        "bullish_score": bullish_score,
+        "bearish_score": bearish_score,
+        "legacy_state": legacy_state or None,
+        "observations": observations,
+    }
+
+
 def _select_calendar(
     *,
     candidate: Mapping[str, Any],
@@ -631,50 +786,143 @@ def _select_calendar(
     holding_period_days: int,
     exit_buffer_days: int,
 ) -> Dict[str, Any]:
-    front_expiration, back_expiration = _term_expirations(candidate)
+    pairs = _term_pair_candidates(
+        candidate=candidate,
+        options=options,
+        holding_period_days=holding_period_days,
+        exit_buffer_days=exit_buffer_days,
+    )
 
-    if not front_expiration or not back_expiration:
-        return _blocked_payload(reason="missing_term_structure_front_back_expirations")
-
-    for right in ["call", "put"]:
-        front_options = _options_for_expiration(options, front_expiration, right)
-        back_options = _options_for_expiration(options, back_expiration, right)
-
-        if not front_options or not back_options:
-            continue
-
-        if not _front_back_available_for_exit(
-            front_options=front_options,
-            holding_period_days=holding_period_days,
-            exit_buffer_days=exit_buffer_days,
-        ):
-            return _blocked_payload(reason="front_calendar_expiration_before_exit_horizon")
-
-        common_strikes = sorted(
-            { _strike(option) for option in front_options if _strike(option) is not None }
-            & { _strike(option) for option in back_options if _strike(option) is not None }
+    if not pairs:
+        return _blocked_payload(
+            reason="no_calendar_expiration_pair_before_exit_horizon"
         )
 
-        if not common_strikes:
-            continue
+    execution_rejections: List[str] = []
+    pair_candidate_count = 0
 
-        underlying_price = _as_float(front_options[0].get("underlying_price") or back_options[0].get("underlying_price"))
-        target_strike = sorted(common_strikes, key=lambda strike: abs(strike - (underlying_price or strike)))[0]
+    for (
+        front_expiration,
+        back_expiration,
+        front_group,
+        back_group,
+        preferred,
+    ) in pairs:
+        for right in ["call", "put"]:
+            front_options = _filter_right(front_group, right)
+            back_options = _filter_right(back_group, right)
 
-        short_front = next((option for option in front_options if _strike(option) == target_strike), None)
-        long_back = next((option for option in back_options if _strike(option) == target_strike), None)
+            if not front_options or not back_options:
+                continue
 
-        if short_front and long_back:
-            return _selection_payload(
-                candidate=candidate,
-                legs=[
-                    _leg(action=SELL, quantity=1, option=short_front, role=f"short_front_{right}"),
-                    _leg(action=BUY, quantity=1, option=long_back, role=f"long_back_{right}"),
-                ],
-                selection_rule=f"calendar_spread_same_strike_atm_{right}_front_short_back_long",
+            common_strikes = sorted(
+                {
+                    _strike(option)
+                    for option in front_options
+                    if _strike(option) is not None
+                }
+                & {
+                    _strike(option)
+                    for option in back_options
+                    if _strike(option) is not None
+                }
             )
 
-    return _blocked_payload(reason="no_same_strike_front_back_calendar_pair")
+            if not common_strikes:
+                continue
+
+            underlying_price = _as_float(
+                front_options[0].get("underlying_price")
+                or back_options[0].get("underlying_price")
+            )
+            target_strike = sorted(
+                common_strikes,
+                key=lambda strike: abs(
+                    strike - (underlying_price or strike)
+                ),
+            )[0]
+            short_front = next(
+                (
+                    option
+                    for option in front_options
+                    if _strike(option) == target_strike
+                ),
+                None,
+            )
+            long_back = next(
+                (
+                    option
+                    for option in back_options
+                    if _strike(option) == target_strike
+                ),
+                None,
+            )
+
+            if not short_front or not long_back:
+                continue
+
+            pair_candidate_count += 1
+            assumptions = [
+                (
+                    "preferred_term_pair_used"
+                    if preferred
+                    else "alternate_compatible_term_pair_used"
+                )
+            ]
+            selection = _selection_payload(
+                candidate=candidate,
+                legs=[
+                    _leg(
+                        action=SELL,
+                        quantity=1,
+                        option=short_front,
+                        role=f"short_front_{right}",
+                    ),
+                    _leg(
+                        action=BUY,
+                        quantity=1,
+                        option=long_back,
+                        role=f"long_back_{right}",
+                    ),
+                ],
+                selection_rule=(
+                    "calendar_spread_same_strike_atm_"
+                    f"{right}_front_short_back_long"
+                ),
+                assumptions=assumptions,
+            )
+            is_valid, validation = _execution_valid_selection(
+                candidate=candidate,
+                selection=selection,
+            )
+
+            if is_valid:
+                selection["execution_rule_validation"] = validation
+                selection["term_pair_search"] = {
+                    "preferred_pair_used": preferred,
+                    "front_expiration": front_expiration,
+                    "back_expiration": back_expiration,
+                    "pair_candidate_count_checked": pair_candidate_count,
+                }
+                return selection
+
+            execution_rejections.extend(
+                validation.get("block_reasons") or []
+            )
+
+    if execution_rejections:
+        blocked = _blocked_payload(
+            reason="no_execution_rule_compliant_calendar_pair"
+        )
+        blocked["term_pair_execution_rejection_reasons"] = list(
+            dict.fromkeys(execution_rejections)
+        )
+        blocked["term_pair_candidate_count_checked"] = pair_candidate_count
+        return blocked
+
+    return _blocked_payload(
+        reason="no_same_strike_front_back_calendar_pair"
+    )
 
 
 def _select_diagonal(
@@ -684,70 +932,163 @@ def _select_diagonal(
     holding_period_days: int,
     exit_buffer_days: int,
 ) -> Dict[str, Any]:
-    front_expiration, back_expiration = _term_expirations(candidate)
+    direction = _feature_native_diagonal_direction(candidate)
+    right = direction.get("right")
 
-    if not front_expiration or not back_expiration:
-        return _blocked_payload(reason="missing_term_structure_front_back_expirations")
+    if right not in {"call", "put"}:
+        blocked = _blocked_payload(
+            reason=(
+                "diagonal_requires_directional_feature_native_asset_thesis"
+            )
+        )
+        blocked["diagonal_directional_thesis"] = direction
+        return blocked
 
-    asset_behavior = candidate.get("asset_behavior")
-    asset_state = candidate.get("asset_behavior_state")
-    if isinstance(asset_behavior, Mapping):
-        asset_state = asset_behavior.get("state") or asset_state
-
-    if asset_state in {"constructive", "sample_limited"}:
-        right = "call"
-        short_front_finder = _find_next_higher
-        short_role = "short_front_higher_strike_call"
-        assumption = "sample_limited_defaults_to_call_diagonal" if asset_state == "sample_limited" else None
-    elif asset_state == "defensive":
-        right = "put"
-        short_front_finder = _find_next_lower
-        short_role = "short_front_lower_strike_put"
-        assumption = None
-    else:
-        return _blocked_payload(reason="diagonal_requires_directional_asset_behavior")
-
-    front_options = _options_for_expiration(options, front_expiration, right)
-    back_options = _options_for_expiration(options, back_expiration, right)
-
-    if not front_options or not back_options:
-        return _blocked_payload(reason=f"missing_front_or_back_{right}_options_for_diagonal")
-
-    if not _front_back_available_for_exit(
-        front_options=front_options,
+    short_front_finder = (
+        _find_next_higher
+        if right == "call"
+        else _find_next_lower
+    )
+    short_role = (
+        "short_front_higher_strike_call"
+        if right == "call"
+        else "short_front_lower_strike_put"
+    )
+    pairs = _term_pair_candidates(
+        candidate=candidate,
+        options=options,
         holding_period_days=holding_period_days,
         exit_buffer_days=exit_buffer_days,
-    ):
-        return _blocked_payload(reason="front_diagonal_expiration_before_exit_horizon")
-
-    long_back = _best_delta(back_options, 0.50)
-
-    if not long_back:
-        return _blocked_payload(reason=f"no_back_{right}_long_leg_for_diagonal")
-
-    long_strike = _strike(long_back)
-    if long_strike is None:
-        return _blocked_payload(reason="diagonal_long_leg_missing_strike")
-
-    short_front = short_front_finder(front_options, long_strike)
-
-    if not short_front:
-        return _blocked_payload(reason=f"no_front_{right}_short_leg_for_diagonal")
-
-    assumptions = [assumption] if assumption else []
-
-    return _selection_payload(
-        candidate=candidate,
-        legs=[
-            _leg(action=BUY, quantity=1, option=long_back, role=f"long_back_{right}"),
-            _leg(action=SELL, quantity=1, option=short_front, role=short_role),
-        ],
-        selection_rule=f"diagonal_spread_directional_{right}_back_atm_front_otm",
-        assumptions=assumptions,
     )
 
+    if not pairs:
+        blocked = _blocked_payload(
+            reason="no_diagonal_expiration_pair_before_exit_horizon"
+        )
+        blocked["diagonal_directional_thesis"] = direction
+        return blocked
 
-def select_legs_for_candidate(
+    execution_rejections: List[str] = []
+    pair_candidate_count = 0
+    missing_right_pair_count = 0
+    missing_short_leg_count = 0
+
+    for (
+        front_expiration,
+        back_expiration,
+        front_group,
+        back_group,
+        preferred,
+    ) in pairs:
+        front_options = _filter_right(front_group, right)
+        back_options = _filter_right(back_group, right)
+
+        if not front_options or not back_options:
+            missing_right_pair_count += 1
+            continue
+
+        long_back_candidates = sorted(
+            back_options,
+            key=lambda option: (
+                _delta_score(option, 0.50),
+                _atm_score(option),
+                _strike(option) or 0,
+            ),
+        )
+
+        for long_back in long_back_candidates:
+            long_strike = _strike(long_back)
+
+            if long_strike is None:
+                continue
+
+            short_front = short_front_finder(
+                front_options,
+                long_strike,
+            )
+
+            if not short_front:
+                missing_short_leg_count += 1
+                continue
+
+            pair_candidate_count += 1
+            assumptions = [
+                (
+                    "preferred_term_pair_used"
+                    if preferred
+                    else "alternate_compatible_term_pair_used"
+                ),
+                (
+                    "feature_native_directional_thesis"
+                    if direction.get("source")
+                    == "feature_native_asset_thesis"
+                    else "legacy_directional_tie_fallback"
+                ),
+            ]
+            selection = _selection_payload(
+                candidate=candidate,
+                legs=[
+                    _leg(
+                        action=BUY,
+                        quantity=1,
+                        option=long_back,
+                        role=f"long_back_{right}",
+                    ),
+                    _leg(
+                        action=SELL,
+                        quantity=1,
+                        option=short_front,
+                        role=short_role,
+                    ),
+                ],
+                selection_rule=(
+                    "diagonal_spread_feature_native_directional_"
+                    f"{right}_back_atm_front_otm"
+                ),
+                assumptions=assumptions,
+            )
+            is_valid, validation = _execution_valid_selection(
+                candidate=candidate,
+                selection=selection,
+            )
+
+            if is_valid:
+                selection["execution_rule_validation"] = validation
+                selection["diagonal_directional_thesis"] = direction
+                selection["term_pair_search"] = {
+                    "preferred_pair_used": preferred,
+                    "front_expiration": front_expiration,
+                    "back_expiration": back_expiration,
+                    "pair_candidate_count_checked": pair_candidate_count,
+                }
+                return selection
+
+            execution_rejections.extend(
+                validation.get("block_reasons") or []
+            )
+
+    if execution_rejections:
+        blocked = _blocked_payload(
+            reason="no_execution_rule_compliant_diagonal_pair"
+        )
+        blocked["term_pair_execution_rejection_reasons"] = list(
+            dict.fromkeys(execution_rejections)
+        )
+    elif missing_right_pair_count == len(pairs):
+        blocked = _blocked_payload(
+            reason=f"missing_front_or_back_{right}_options_for_diagonal"
+        )
+    else:
+        blocked = _blocked_payload(
+            reason=f"no_front_{right}_short_leg_for_diagonal"
+        )
+
+    blocked["diagonal_directional_thesis"] = direction
+    blocked["term_pair_candidate_count_checked"] = pair_candidate_count
+    blocked["missing_short_leg_count"] = missing_short_leg_count
+    return blocked
+
+def _select_legs_for_candidate_unvalidated(
     *,
     candidate: Mapping[str, Any],
     options: List[Mapping[str, Any]],
@@ -860,6 +1201,166 @@ def select_legs_for_candidate(
         )
 
     return _blocked_payload(reason=f"unsupported_strategy:{strategy}")
+
+
+
+_FEATURE_NATIVE_TERM_STRUCTURE_CONSTRUCTION_V1 = True
+
+
+_EXECUTION_RULE_ALIGNED_LEG_SELECTION_V2 = True
+
+
+_EXECUTION_RULE_VALIDATION_CANDIDATE_CONTEXT_V1 = True
+
+
+def select_legs_for_candidate(
+    *args: Any,
+    **kwargs: Any,
+) -> Dict[str, Any]:
+    selection = (
+        _select_legs_for_candidate_unvalidated(
+            *args,
+            **kwargs,
+        )
+    )
+
+    if not isinstance(selection, Mapping):
+        return selection
+
+    if (
+        str(
+            selection.get(
+                "leg_selection_state"
+            )
+            or ""
+        ).strip().lower()
+        != "selected"
+    ):
+        return dict(selection)
+
+    candidate = kwargs.get(
+        "candidate"
+    )
+
+    if not isinstance(
+        candidate,
+        Mapping,
+    ):
+        for value in args:
+            if not isinstance(
+                value,
+                Mapping,
+            ):
+                continue
+
+            if any(
+                key in value
+                for key in (
+                    "strategy",
+                    "selected_strategy",
+                    "strategy_candidate_id",
+                    "strategy_instance",
+                )
+            ):
+                candidate = value
+                break
+
+    validation_input = dict(
+        selection
+    )
+
+    if (
+        not validation_input.get(
+            "strategy"
+        )
+        and isinstance(
+            candidate,
+            Mapping,
+        )
+    ):
+        validation_input[
+            "strategy"
+        ] = (
+            candidate.get("strategy")
+            or candidate.get(
+                "selected_strategy"
+            )
+        )
+
+    from signalforge.engines.strategy_selection.leg_execution_rule_alignment import (
+        validate_selected_structure_against_execution_rules,
+    )
+
+    validation = (
+        validate_selected_structure_against_execution_rules(
+            validation_input
+        )
+    )
+
+    if validation.get("is_valid") is True:
+        output = dict(selection)
+
+        output[
+            "execution_rule_validation"
+        ] = validation
+
+        return output
+
+    blocked = _blocked_payload(
+        reason=(
+            "selected_structure_violates_"
+            "execution_rules"
+        )
+    )
+
+    reasons = [
+        (
+            "selected_structure_violates_"
+            "execution_rules"
+        ),
+        *list(
+            validation.get(
+                "block_reasons"
+            )
+            or []
+        ),
+    ]
+
+    blocked[
+        "leg_selection_block_reasons"
+    ] = list(
+        dict.fromkeys(reasons)
+    )
+
+    blocked[
+        "execution_rule_validation"
+    ] = validation
+
+    blocked[
+        "rejected_selection_rule"
+    ] = selection.get(
+        "selection_rule"
+    )
+
+    blocked[
+        "rejected_selected_legs"
+    ] = selection.get(
+        "selected_legs"
+    )
+
+    blocked[
+        "rejected_entry_net_mid_debit"
+    ] = selection.get(
+        "entry_net_mid_debit"
+    )
+
+    blocked[
+        "rejected_entry_net_mid_credit"
+    ] = selection.get(
+        "entry_net_mid_credit"
+    )
+
+    return blocked
 
 
 def _load_candidate_rows(path: str | Path) -> List[Dict[str, Any]]:

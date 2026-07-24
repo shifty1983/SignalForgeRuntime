@@ -7,6 +7,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
+from signalforge.engines.execution.capacity_policy import (
+    CONTRACT_MULTIPLIER,
+    entry_max_loss_per_contract,
+    execution_adjusted_pnl_per_contract,
+)
+
+_SHARED_EXECUTION_BOUND_OUTCOME_V1 = True
+
 
 BUY = "buy"
 SELL = "sell"
@@ -328,30 +336,46 @@ def _max_strike_width(legs: List[Mapping[str, Any]]) -> Optional[float]:
     return max(widths)
 
 
-def _risk_capital(row: Mapping[str, Any], entry_net_debit: float) -> Optional[float]:
-    strategy = str(row.get("strategy") or "")
-    legs = [leg for leg in row.get("selected_legs") or [] if isinstance(leg, Mapping)]
+def _risk_capital(
+    row: Mapping[str, Any],
+    entry_net_debit: float,
+) -> Optional[float]:
+    """Return midpoint maximum loss in option-price points.
+
+    Maximum-loss ownership belongs to the shared execution-capacity
+    engine. Its per-contract dollar result is converted back to
+    option-price points for the historical stage-17 row contract.
+    """
+    legs = [
+        leg
+        for leg in row.get("selected_legs") or []
+        if isinstance(leg, Mapping)
+    ]
 
     if entry_net_debit > 0:
-        return entry_net_debit
+        price_kind = "net_debit"
+        midpoint_price = entry_net_debit
+    elif entry_net_debit < 0:
+        price_kind = "net_credit"
+        midpoint_price = abs(entry_net_debit)
+    else:
+        return None
 
-    credit = abs(entry_net_debit)
     width = _max_strike_width(legs)
 
-    if strategy in {
-        "put_credit_spread",
-        "call_credit_spread",
-        "iron_condor",
-        "iron_butterfly",
-    } and width is not None:
-        risk = width - credit
-        if risk > 0:
-            return risk
+    max_loss_dollars, _ = entry_max_loss_per_contract(
+        price_kind=price_kind,
+        initial_limit_price=midpoint_price,
+        defined_risk_width=width,
+    )
 
-    if credit > 0:
-        return credit
+    if (
+        max_loss_dollars is None
+        or max_loss_dollars <= 0
+    ):
+        return None
 
-    return None
+    return max_loss_dollars / CONTRACT_MULTIPLIER
 
 
 def _complete_outcome_payload(
@@ -361,6 +385,7 @@ def _complete_outcome_payload(
     target_exit_date: str,
     outcome_date: str,
 ) -> Dict[str, Any]:
+    """Build a theoretically bounded historical option outcome."""
     entry_debit = _entry_net_debit(row)
 
     if entry_debit is None:
@@ -369,16 +394,28 @@ def _complete_outcome_payload(
             "outcome_state": "partial_entry_price_missing",
         }
 
-    exit_value = sum(_as_float(leg.get("exit_leg_value")) or 0.0 for leg in exit_legs)
-    strategy_pnl = exit_value - entry_debit
+    raw_exit_value = sum(
+        _as_float(
+            leg.get("exit_leg_value")
+        )
+        or 0.0
+        for leg in exit_legs
+    )
 
-    risk_capital = _risk_capital(row, entry_debit)
-    strategy_adjusted_return = None
+    raw_strategy_pnl = (
+        raw_exit_value
+        - entry_debit
+    )
 
-    if risk_capital is not None and risk_capital > 0:
-        strategy_adjusted_return = strategy_pnl / risk_capital
+    risk_capital = _risk_capital(
+        row,
+        entry_debit,
+    )
 
-    if strategy_adjusted_return is None:
+    if (
+        risk_capital is None
+        or risk_capital <= 0
+    ):
         return {
             "data_state": "partial_risk_capital_missing",
             "outcome_state": "partial_risk_capital_missing",
@@ -386,10 +423,80 @@ def _complete_outcome_payload(
             "outcome_date": outcome_date,
             "exit_legs": exit_legs,
             "entry_net_mid_debit": entry_debit,
-            "exit_strategy_value": exit_value,
-            "strategy_pnl": strategy_pnl,
+            "exit_strategy_value_raw": raw_exit_value,
+            "strategy_pnl_raw": raw_strategy_pnl,
+            "exit_strategy_value": raw_exit_value,
+            "strategy_pnl": raw_strategy_pnl,
             "risk_capital": risk_capital,
+            "outcome_valuation_owner": (
+                "signalforge.engines.execution."
+                "capacity_policy"
+            ),
         }
+
+    if entry_debit > 0:
+        price_kind = "net_debit"
+        midpoint_price = entry_debit
+    else:
+        price_kind = "net_credit"
+        midpoint_price = abs(entry_debit)
+
+    strategy = str(
+        row.get("strategy")
+        or ""
+    ).strip().lower()
+
+    legs = [
+        leg
+        for leg in row.get("selected_legs") or []
+        if isinstance(leg, Mapping)
+    ]
+
+    width = _max_strike_width(legs)
+
+    midpoint_max_loss_dollars = (
+        risk_capital
+        * CONTRACT_MULTIPLIER
+    )
+
+    raw_strategy_adjusted_return = (
+        raw_strategy_pnl
+        / risk_capital
+    )
+
+    bounded_pnl_dollars, diagnostics = (
+        execution_adjusted_pnl_per_contract(
+            strategy=strategy,
+            realized_return=(
+                raw_strategy_adjusted_return
+            ),
+            midpoint_max_loss_per_contract=(
+                midpoint_max_loss_dollars
+            ),
+            price_kind=price_kind,
+            midpoint_price=midpoint_price,
+            fill_price=midpoint_price,
+            defined_risk_width=width,
+            entry_max_loss_per_contract_dollars=(
+                midpoint_max_loss_dollars
+            ),
+        )
+    )
+
+    bounded_strategy_pnl = (
+        bounded_pnl_dollars
+        / CONTRACT_MULTIPLIER
+    )
+
+    bounded_exit_value = (
+        entry_debit
+        + bounded_strategy_pnl
+    )
+
+    strategy_adjusted_return = (
+        bounded_pnl_dollars
+        / midpoint_max_loss_dollars
+    )
 
     return {
         "data_state": "complete",
@@ -398,13 +505,42 @@ def _complete_outcome_payload(
         "outcome_date": outcome_date,
         "exit_legs": exit_legs,
         "entry_net_mid_debit": entry_debit,
-        "exit_strategy_value": exit_value,
-        "strategy_pnl": strategy_pnl,
+        "exit_strategy_value_raw": raw_exit_value,
+        "strategy_pnl_raw": raw_strategy_pnl,
+        "strategy_adjusted_return_raw": (
+            raw_strategy_adjusted_return
+        ),
+        "exit_strategy_value": (
+            bounded_exit_value
+        ),
+        "strategy_pnl": (
+            bounded_strategy_pnl
+        ),
         "risk_capital": risk_capital,
-        "strategy_adjusted_return": strategy_adjusted_return,
-        "strategy_return": strategy_adjusted_return,
+        "strategy_adjusted_return": (
+            strategy_adjusted_return
+        ),
+        "strategy_return": (
+            strategy_adjusted_return
+        ),
+        "defined_risk_width": width,
+        "pnl_was_theoretically_bounded": bool(
+            diagnostics.get(
+                "pnl_was_bounded"
+            )
+        ),
+        "theoretical_pnl_diagnostics": (
+            diagnostics
+        ),
+        "outcome_valuation_owner": (
+            "signalforge.engines.execution."
+            "capacity_policy."
+            "execution_adjusted_pnl_per_contract"
+        ),
         "outcome_availability_date": outcome_date,
-        "outcome_join_granularity": "selected_option_symbol_exit_quote",
+        "outcome_join_granularity": (
+            "selected_option_symbol_exit_quote"
+        ),
     }
 
 

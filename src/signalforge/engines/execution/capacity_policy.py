@@ -15,6 +15,9 @@ from typing import Any, Mapping, Sequence
 
 CONTRACT_MULTIPLIER = 100.0
 
+_DEFINED_RISK_NORMALIZATION_FLOOR_V1 = True
+MINIMUM_NORMALIZABLE_DEFINED_RISK_MAX_LOSS_PER_CONTRACT_DOLLARS = 1.0
+
 RECOVERABLE_EXECUTION_BLOCKER_PATTERN = re.compile(
     r"^leg_\d+_(?:volume_below_minimum|open_interest_below_minimum|spread_above_limit)$"
 )
@@ -299,9 +302,19 @@ def entry_max_loss_per_contract(
     if normalized_kind == "net_credit":
         if width is None or width <= 0:
             return None, "missing_defined_risk_width"
+
         max_loss = (width - price) * CONTRACT_MULTIPLIER
-        if max_loss <= 0:
-            return None, "invalid_credit_strategy_max_loss_at_initial_limit"
+
+        if (
+            max_loss
+            < MINIMUM_NORMALIZABLE_DEFINED_RISK_MAX_LOSS_PER_CONTRACT_DOLLARS
+            - 1e-9
+        ):
+            return (
+                None,
+                "defined_risk_max_loss_below_normalization_floor",
+            )
+
         return max_loss, "configured_initial_limit_defined_risk_less_credit"
 
     return None, "unsupported_entry_price_kind"

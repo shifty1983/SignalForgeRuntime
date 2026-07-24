@@ -40,6 +40,29 @@ SCOPE_CONFIDENCE_MULTIPLIER = {
     "strategy_global": 0.60,
 }
 
+
+_FEATURE_NATIVE_GROUPED_RANKING_V1 = True
+
+SCOPE_CONFIDENCE_MULTIPLIER.update(
+    {
+        "strategy_horizon": 0.60,
+        "strategy_horizon_map_status": 0.72,
+        "strategy_horizon_feature_signature": 0.82,
+        "symbol_strategy_horizon": 0.88,
+        "symbol_strategy_horizon_map_status": 0.95,
+        "symbol_strategy_horizon_feature_signature": 1.00,
+    }
+)
+
+FEATURE_NATIVE_SCOPE_SPECIFICITY_ORDER = {
+    "strategy_horizon": 1,
+    "strategy_horizon_map_status": 2,
+    "strategy_horizon_feature_signature": 3,
+    "symbol_strategy_horizon": 4,
+    "symbol_strategy_horizon_map_status": 5,
+    "symbol_strategy_horizon_feature_signature": 6,
+}
+
 def _as_float(value: Any) -> Optional[float]:
     if value in (None, ""):
         return None
@@ -135,35 +158,42 @@ def _confidence_adjusted_selection_score(row: Mapping[str, Any]) -> float:
         * _sample_confidence_multiplier(row)
     )
 
-def _rank_tuple(row: Mapping[str, Any]) -> Tuple[float, float, float, float, int, int, int, int]:
-    score = _selection_score(row)
+def _rank_tuple(row: Mapping[str, Any]) -> Tuple[Any, ...]:
+    confidence_adjusted_score = _confidence_adjusted_selection_score(row)
+    raw_daily_score = _selection_score(row)
     avg_return = _as_float(row.get("expectancy_average_return")) or 0.0
+    profit_factor = _as_float(row.get("expectancy_profit_factor")) or 0.0
     median_return = _as_float(row.get("expectancy_median_return")) or 0.0
     win_rate = _as_float(row.get("expectancy_win_rate")) or 0.0
     sample_count = _as_int(row.get("expectancy_sample_count")) or 0
     candidate_rank = _as_int(row.get("candidate_rank")) or 999_999
     holding_period = _as_int(row.get("holding_period_days")) or 999_999
-
-    scope_specificity_order = {
-        "strategy_global": 1,
-        "strategy_regime": 2,
-        "strategy_regime_asset": 3,
-        "strategy_regime_asset_option": 4,
-        "symbol_strategy_regime": 5,
-        "symbol_strategy_regime_asset": 6,
-        "symbol_strategy_regime_asset_option": 7,
-    }
-    scope_specificity = scope_specificity_order.get(str(row.get("expectancy_scope") or ""), 0)
+    scope = str(row.get("expectancy_scope") or "")
+    scope_specificity = FEATURE_NATIVE_SCOPE_SPECIFICITY_ORDER.get(
+        scope,
+        {
+            "strategy_global": 1,
+            "strategy_regime": 2,
+            "strategy_regime_asset": 3,
+            "strategy_regime_asset_option": 4,
+            "symbol_strategy_regime": 5,
+            "symbol_strategy_regime_asset": 6,
+            "symbol_strategy_regime_asset_option": 7,
+        }.get(scope, 0),
+    )
 
     return (
-        score,
+        confidence_adjusted_score,
+        raw_daily_score,
         avg_return,
+        profit_factor,
         median_return,
         win_rate,
         sample_count,
         scope_specificity,
         -candidate_rank,
         -holding_period,
+        _candidate_id(row),
     )
 
 def _selection_row(
@@ -233,6 +263,30 @@ def _selection_row(
             "selected_expectancy_state": selected.get("expectancy_state"),
             "selected_expectancy_scope": selected.get("expectancy_scope"),
             "selected_expectancy_score": _selection_score(selected),
+            "selected_confidence_adjusted_expectancy_score": (
+                _confidence_adjusted_selection_score(selected)
+            ),
+            "selected_expectancy_profit_factor": selected.get(
+                "expectancy_profit_factor"
+            ),
+            "selected_expectancy_map_status": selected.get(
+                "expectancy_map_status"
+            ),
+            "selected_strategy_map_status": selected.get(
+                "strategy_map_status"
+            ),
+            "selected_expectancy_feature_signature": selected.get(
+                "expectancy_feature_signature"
+            ),
+            "selected_expectancy_asset_sign": selected.get(
+                "expectancy_asset_sign"
+            ),
+            "selected_expectancy_option_sign": selected.get(
+                "expectancy_option_sign"
+            ),
+            "selected_expectancy_regime_sign": selected.get(
+                "expectancy_regime_sign"
+            ),
             "selected_expectancy_average_return": selected.get("expectancy_average_return"),
             "selected_expectancy_median_return": selected.get("expectancy_median_return"),
             "selected_expectancy_win_rate": selected.get("expectancy_win_rate"),

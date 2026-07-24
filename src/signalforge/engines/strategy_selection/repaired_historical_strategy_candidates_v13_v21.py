@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import json
@@ -134,7 +134,15 @@ def core_context(row: dict[str, Any]) -> dict[str, Any]:
         "decision_date": date,
         "source_decision_data_state": row.get("data_state") or row.get("source_decision_data_state"),
         "regime_state": row.get("regime_state") or regime.get("state"),
-        "asset_behavior_state": row.get("asset_behavior_state"),
+        # _NESTED_ASSET_BEHAVIOR_CARRY_FORWARD_V1
+        "asset_behavior_state": (
+            row.get("asset_behavior_state")
+            or (
+                row.get("asset_behavior", {}).get("state")
+                if isinstance(row.get("asset_behavior"), dict)
+                else None
+            )
+        ),
         "option_behavior_state": row.get("option_behavior_state") or option_behavior.get("option_behavior_state") or option_behavior.get("state"),
         "option_liquidity_state": row.get("option_liquidity_state") or option_behavior.get("option_liquidity_state") or option_behavior.get("liquidity_state"),
         "premium_bias": row.get("premium_bias") or option_behavior.get("premium_bias"),

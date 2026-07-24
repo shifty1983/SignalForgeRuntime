@@ -137,6 +137,35 @@ def term_structure_shape(row: dict[str, Any]) -> str:
     return ""
 
 
+def _resolved_asset_behavior_state(
+    row: dict[str, Any],
+) -> str:
+    direct = row.get(
+        "asset_behavior_state"
+    )
+
+    if (
+        direct is not None
+        and str(direct).strip()
+    ):
+        return str(direct).strip()
+
+    payload = row.get(
+        "asset_behavior"
+    )
+
+    if not isinstance(payload, dict):
+        return ""
+
+    nested = payload.get(
+        "state"
+    )
+
+    if nested is None:
+        return ""
+
+    return str(nested).strip()
+
 def derived_term_structure_status(status_map: dict[str, str]) -> str:
     statuses = [
         status_map.get("defined_risk_neutral"),
@@ -246,6 +275,8 @@ def main() -> int:
                 continue
 
             candidate = dict(row)
+            # _NESTED_ASSET_BEHAVIOR_TERM_CANDIDATE_CARRY_FORWARD_V1
+            candidate["asset_behavior_state"] = _resolved_asset_behavior_state(row)
             candidate.update({
                 "symbol": symbol,
                 "underlying_symbol": symbol,

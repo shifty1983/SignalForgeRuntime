@@ -1,0 +1,59 @@
+{
+  "artifact_type": "signalforge_held_contract_external_backfill_provider_contract",
+  "canonical_mutation_authorized": false,
+  "delivery_contract": {
+    "duplicate_policy": "Multiple rows per contract/date are allowed only with source timestamps and deterministic latest-valid-row selection metadata.",
+    "format": "CSV, JSONL, or Parquet with stable field names",
+    "provenance_required": [
+      "provider",
+      "source_dataset",
+      "retrieval_timestamp_utc",
+      "license_or_usage_scope"
+    ],
+    "timezone": "Quote date must represent the US options trading date."
+  },
+  "identity_contract": {
+    "option_symbol": "Exact OCC-style option contract identity matching the request manifest; substitutions are prohibited.",
+    "underlying_symbol": "May be supplied for reconciliation but cannot replace exact option-symbol identity."
+  },
+  "ingestion_authorized": false,
+  "optional_fields": [
+    "mid",
+    "underlying_symbol",
+    "expiration",
+    "strike",
+    "option_right",
+    "open_interest",
+    "volume",
+    "source_timestamp"
+  ],
+  "outcome_fill_authorized": false,
+  "prohibited_transformations": [
+    "contract substitution",
+    "underlying-price proxy",
+    "synthetic option pricing",
+    "assigned zero bid or zero pnl for absent quotes",
+    "interpolation across missing contract dates",
+    "post-outcome strategy or holding-period changes"
+  ],
+  "quote_validity_contract": {
+    "ask": "Finite numeric value greater than or equal to bid.",
+    "bid": "Finite numeric value greater than or equal to zero.",
+    "mid": "Finite numeric value or derivable as (bid + ask) / 2.",
+    "quote_date": "Valid ISO calendar date inside the requested window."
+  },
+  "request_scope": {
+    "contract_window_count": 2107,
+    "leg_request_count": 2392,
+    "maximum_request_date": "2026-06-27",
+    "minimum_request_date": "2021-06-11",
+    "structure_count": 1544,
+    "unique_option_symbol_count": 2107
+  },
+  "required_fields": [
+    "option_symbol",
+    "quote_date",
+    "bid",
+    "ask"
+  ]
+}
