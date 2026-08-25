@@ -1,0 +1,88 @@
+{
+  "append_only_log_schema": [
+    "observer_contract_version",
+    "observation_timestamp_utc",
+    "decision_date",
+    "symbol",
+    "eligible_candidate_count",
+    "locked_baseline_structure_id",
+    "shadow_structure_id",
+    "selection_changed",
+    "locked_baseline_predicted_probability",
+    "shadow_predicted_probability",
+    "locked_baseline_model_rank_percentile",
+    "shadow_model_rank_percentile",
+    "locked_baseline_expectancy_rank_percentile",
+    "shadow_expectancy_rank_percentile",
+    "shadow_score",
+    "historical_positive_probability",
+    "historical_mean_return",
+    "expectancy_sample_count",
+    "no_prior_sample_fallback_used",
+    "candidate_input_sha256",
+    "locked_selection_input_sha256",
+    "core_expectancy_sha256",
+    "core_selection_sha256",
+    "trade_authority",
+    "shadow_nontrading"
+  ],
+  "contract": "signalforge_prospective_dual_score_logging",
+  "contract_state": "locked",
+  "decision_authority": {
+    "must_remain_trading_authority": true,
+    "name": "locked_F_selector",
+    "shadow_score_may_change_trade": false,
+    "source": "src/signalforge/engines/strategy_selection/selection_pipeline.py",
+    "source_sha256": "d3f907c10288a10cb52e66f2864789ca8c9ba7c792a202b8a7e1fbcfef82bb07"
+  },
+  "expectancy_source": {
+    "availability_rule": "outcome_availability_date < decision_date",
+    "eligibility_gate_authorized": false,
+    "ranking_input_only": true,
+    "source": "src/signalforge/engines/strategy_selection/expectancy.py",
+    "source_sha256": "184e1f1c459b7e360234fa1ee77a0359e2f10181d2d4b45e59b27b946d302ad0"
+  },
+  "historical_cutoff_decision_date": "2026-04-30",
+  "prohibited_actions": [
+    "use shadow rank to place or suppress a trade",
+    "retune 0.75/0.25 weights",
+    "use future or same-day unavailable outcomes",
+    "impute incomplete outcomes as zero",
+    "mutate canonical historical artifacts",
+    "reopen repaired historical holdout for parameter selection",
+    "make portfolio, performance, or deployment claims"
+  ],
+  "prospective_evaluation_gate": {
+    "evaluation_timing": "evaluate only at the first observation checkpoint where every minimum support gate is satisfied",
+    "maximum_complete_coverage_loss": 0.02,
+    "minimum_calendar_quarters": 2,
+    "minimum_changed_paired_outcomes": 100,
+    "minimum_distinct_decision_dates": 60,
+    "minimum_total_paired_outcomes": 500,
+    "parameter_retuning_at_checkpoint": false,
+    "required_changed_pair_ci95_lower": "> 0",
+    "required_changed_pair_mean": "> 0",
+    "required_changed_pair_win_fraction": "> 0.50"
+  },
+  "prospective_observation_start_date": "2026-05-01",
+  "shadow_observer": {
+    "expectancy_rank_percentile": "model_rank_percentile when historical_positive_probability is null; otherwise 1 when eligible_candidate_count=1; otherwise 1-(refreshed_expectancy_rank-1)/(eligible_candidate_count-1)",
+    "expectancy_weight": 0.25,
+    "formula": "0.75*model_rank_percentile+0.25*expectancy_rank_percentile",
+    "historical_reoptimization_authorized": false,
+    "model_rank_percentile": "1 when eligible_candidate_count=1; otherwise 1-(locked_model_probability_rank-1)/(eligible_candidate_count-1)",
+    "model_weight": 0.75,
+    "one_shadow_structure_per_symbol_date": true,
+    "outcomes_used_during_scoring": false,
+    "tie_break_order": [
+      "shadow_score DESC NULLS LAST",
+      "historical_positive_probability DESC NULLS LAST",
+      "historical_mean_return DESC NULLS LAST",
+      "expectancy_sample_count DESC",
+      "predicted_probability DESC",
+      "structure_id ASC"
+    ],
+    "variant": "rank_blend_h25"
+  },
+  "version": "1.0.0"
+}

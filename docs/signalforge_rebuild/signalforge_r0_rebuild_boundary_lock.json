@@ -1,0 +1,24 @@
+{
+  "artifact_type": "signalforge_canonical_rebuild_boundary_lock",
+  "artifact_version": "1.0.0",
+  "blocked_actions_until_downstream_authorization": [
+    "historical backtest rerun",
+    "expectancy/ranking/selection",
+    "paper candidate promotion",
+    "repository deletion"
+  ],
+  "decision_logic_policy": "core_engines_only; historical/runtime/backtesting wrappers may orchestrate but may not independently define decision logic",
+  "feature_opportunity_policy": "candidate uses are hypotheses requiring explicit validation before decision-rule adoption",
+  "feature_policy": "retain_all_features; categorize current use and highlight justified potential uses; no feature deletion in rebuild",
+  "is_ready": true,
+  "locked_at_utc": "2026-08-07T06:01:29Z",
+  "pre_rebuild_derived_artifact_policy": "forensic_or_reference_only_unless_explicitly_repromoted_by_rebuild_stage",
+  "repository_cleanup_policy": "no deletion before R17; cleanup requires final workflow registry + no authoritative/downstream/forensic role",
+  "retain_authoritative_evidence": [
+    "data/canonical raw and canonical evidence",
+    "current core engines",
+    "B4P v1.0.4 strategy eligibility contract",
+    "all produced features"
+  ],
+  "stage": "R0"
+}

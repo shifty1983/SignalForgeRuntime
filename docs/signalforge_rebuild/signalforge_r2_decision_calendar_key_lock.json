@@ -1,0 +1,19 @@
+{
+  "artifact_type": "signalforge_r2_decision_calendar_key_lock",
+  "artifact_version": "1.0.0",
+  "blockers": [],
+  "calendar_key_count": 249482,
+  "cross_product_symbol_date_inference_prohibited": true,
+  "decision_date_count": 1286,
+  "downstream_attachment_semantics": "R3/R4/R5 must preserve exactly the R2 key population using left-join or equivalent explicit missing-row materialization",
+  "downstream_population_mutation_prohibited": true,
+  "earliest_decision_date": "2021-06-01",
+  "identity_contract": "R2_KEY=(decision_date,symbol)",
+  "is_ready": true,
+  "latest_decision_date": "2026-07-15",
+  "locked_at_utc": "2026-08-07T16:38:59Z",
+  "membership_authority": "exact observed symbol/date keys from R1-locked market_price_history authority",
+  "option_chain_membership_filter_prohibited": true,
+  "sorted_decision_date_symbol_key_sha256": "9f4070d4313be9f68952f4b0a40ba2703a4ab1aad7446517b2620457cf881d48",
+  "symbol_count": 194
+}

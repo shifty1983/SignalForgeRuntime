@@ -1,0 +1,569 @@
+[
+  {
+    "authoritative_core_engines": [],
+    "authoritative_output_artifacts": [
+      "workflow registry",
+      "script registry",
+      "artifact registry",
+      "feature registry",
+      "strategy-map registry",
+      "feature consumer graph",
+      "feature opportunity registry",
+      "rebuild boundary lock"
+    ],
+    "cleanup_eligibility": "never_delete_registry",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "R1-R17"
+    ],
+    "entrypoint_scripts": [
+      "run_r0.ps1",
+      "signalforge_r0_rebuild_boundary_and_system_audit.py"
+    ],
+    "historical_runtime_role": "governance/audit",
+    "optional_diagnostics": [],
+    "purpose": "Rebuild boundary, workflow registry, strategy-map completeness, feature utilization/opportunity audit",
+    "required_input_artifacts": [
+      "current repository source",
+      "B4P v1.0.4 lock",
+      "B4S v1.0.3/B4T/B4U forensic locks when present"
+    ],
+    "retention_class": "permanent_registry",
+    "stage_id": "R0",
+    "stage_name": "Rebuild boundary, workflow registry, strategy-map completeness, feature utilization/opportunity audit",
+    "status": "current",
+    "tests_and_validation": [
+      "10 strategy maps resolved",
+      "feature registry materialized",
+      "all features retained",
+      "repository mutation confined to docs/artifacts"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Canonical raw-data inventory and source authority lock",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R1",
+    "stage_name": "Canonical raw-data inventory and source authority lock",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Unified symbol/date decision calendar",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R2",
+    "stage_name": "Unified symbol/date decision calendar",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Current-core regime historical rebuild",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R3",
+    "stage_name": "Current-core regime historical rebuild",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Current-core asset-behavior historical rebuild",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R4",
+    "stage_name": "Current-core asset-behavior historical rebuild",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Current-core rich-option historical rebuild",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R5",
+    "stage_name": "Current-core rich-option historical rebuild",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Canonical unified feature-context materialization",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R6",
+    "stage_name": "Canonical unified feature-context materialization",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Concrete-strategy eligibility through canonical core",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R7",
+    "stage_name": "Concrete-strategy eligibility through canonical core",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Rule-compliant structure universe materialization",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R8",
+    "stage_name": "Rule-compliant structure universe materialization",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Outcome materialization",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R9",
+    "stage_name": "Outcome materialization",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Walk-forward historical expectancy",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R10",
+    "stage_name": "Walk-forward historical expectancy",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Current-period ranking and selection",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R11",
+    "stage_name": "Current-period ranking and selection",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Portfolio construction and position sizing",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R12",
+    "stage_name": "Portfolio construction and position sizing",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Entry/execution validation",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R13",
+    "stage_name": "Entry/execution validation",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Maintenance, defense, and exit validation",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R14",
+    "stage_name": "Maintenance, defense, and exit validation",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Portfolio reconstruction and robustness/stress validation",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R15",
+    "stage_name": "Portfolio reconstruction and robustness/stress validation",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Paper-candidate lock and runtime handoff",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R16",
+    "stage_name": "Paper-candidate lock and runtime handoff",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  },
+  {
+    "authoritative_core_engines": [
+      "TBD_during_stage_build"
+    ],
+    "authoritative_output_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "cleanup_eligibility": "TBD_after_stage_lock",
+    "decision_logic_owner_policy": "Core engines own decision logic; adapters/workflows orchestrate only.",
+    "downstream_consumers": [
+      "TBD_during_stage_build"
+    ],
+    "entrypoint_scripts": [
+      "TBD_during_stage_build"
+    ],
+    "historical_runtime_role": "TBD_during_stage_build",
+    "optional_diagnostics": [
+      "TBD_during_stage_build"
+    ],
+    "purpose": "Repository cleanup manifest and archival execution plan",
+    "required_input_artifacts": [
+      "TBD_during_stage_build"
+    ],
+    "retention_class": "TBD_during_stage_build",
+    "stage_id": "R17",
+    "stage_name": "Repository cleanup manifest and archival execution plan",
+    "status": "planned",
+    "tests_and_validation": [
+      "TBD_during_stage_build"
+    ]
+  }
+]

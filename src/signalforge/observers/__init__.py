@@ -1,0 +1,1 @@
+"""Nontrading observation adapters."""

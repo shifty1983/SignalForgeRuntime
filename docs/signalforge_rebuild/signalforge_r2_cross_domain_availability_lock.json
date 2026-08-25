@@ -1,0 +1,16 @@
+{
+  "artifact_type": "signalforge_r2_cross_domain_availability_lock",
+  "artifact_version": "1.0.0",
+  "asset_availability_semantics": "market membership retained; R4 evaluates current-core history/volume/benchmark prerequisites without changing R2 keys",
+  "blockers": [],
+  "is_ready": true,
+  "market_calendar_key_count": 249482,
+  "missing_option_chain_semantics": "explicit_not_evaluable_at_R5; calendar membership retained",
+  "option_chain_available_calendar_key_count": 115117,
+  "option_chain_available_fraction": 0.4614240706744374,
+  "option_chain_missing_calendar_key_count": 134365,
+  "option_contract_row_count": 3940855,
+  "option_symbol_date_key_count_total": 115117,
+  "option_symbol_date_orphan_key_count": 0,
+  "regime_availability_semantics": "not asserted in R2; R3 must resolve point-in-time publication/revision safety before historical regime attachment"
+}

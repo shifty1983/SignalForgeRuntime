@@ -1,0 +1,922 @@
+﻿feature,consumer_path,consumer_scope,consumer_roles,same_file_as_discovered_producer
+features.asset,src\signalforge\backtesting\historical_decision_rows_cli.py,backtesting,[],False
+features.asset,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.asset,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment_cli.py,backtesting,"[""eligibility""]",False
+features.asset,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.asset,src\signalforge\backtesting\portfolio_robustness_stress_validation_cli.py,backtesting,"[""diagnostic_explanation"", ""portfolio_risk""]",False
+features.asset,src\signalforge\backtesting\qc_5y_data_inventory.py,backtesting,"[""diagnostic_explanation""]",False
+features.asset,src\signalforge\bootstrap\asset_behavior_bootstrap.py,source_other,[],False
+features.asset,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.asset,src\signalforge\data_sources\data_source_inventory.py,source_other,[],False
+features.asset,src\signalforge\workflows\daily_core_decision_cli.py,workflow,[],False
+features.asset,src\signalforge\workflows\variant_f_shadow_sidecar.py,workflow,[],False
+features.asset,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\alignment\regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\behavior\asset_behavior_decision_export.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\asset_behavior_decision_export_cli.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\asset_behavior_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\behavior\asset_behavior_selection_cli.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\behavior\asset_behavior_selection_to_decision_inputs.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\behavior\asset_behavior_selection_to_decision_inputs_cli.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\behavior\asset_multi_horizon_behavior_cli.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\behavior_classifier.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\benchmark_symbol.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\beta_profile.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\breadth_participation.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\leadership_profile.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\market_price_behavior.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\market_price_behavior_cli.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\relative_strength_profile.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\returns_profile.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\sector_relative_strength.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\trend_quality.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\volatility_behavior.py,core_engine,[],False
+features.asset,src\signalforge\engines\behavior\volume_behavior.py,core_engine,[],False
+features.asset,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.asset,src\signalforge\engines\options\options_behavior_production_input_plan_cli.py,core_engine,[],False
+features.asset,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.asset,src\signalforge\engines\options_strategy\catalog.py,core_engine,[],False
+features.asset,src\signalforge\engines\options_strategy\policy_alignment.py,core_engine,[],False
+features.asset,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.asset,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.asset,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",False
+features.asset,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",True
+features.asset,src\signalforge\engines\strategy_selection\expected_value_scoring.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\filters.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\rules.py,core_engine,"[""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset,src\signalforge\engines\strategy_selection\strategy_family_eligibility_cli.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.momentum_state,src\signalforge\engines\behavior\leadership_profile.py,core_engine,[],False
+features.asset.momentum_state,src\signalforge\engines\behavior\trend_quality.py,core_engine,[],False
+features.asset.momentum_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.momentum_state,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.momentum_state,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.relative_strength_trend,src\signalforge\engines\behavior\breadth_participation.py,core_engine,[],False
+features.asset.relative_strength_trend,src\signalforge\engines\behavior\leadership_profile.py,core_engine,[],False
+features.asset.relative_strength_trend,src\signalforge\engines\behavior\relative_strength_profile.py,core_engine,[],False
+features.asset.relative_strength_trend,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.relative_strength_trend,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.return_behavior,src\signalforge\engines\behavior\asset_behavior_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.return_behavior,src\signalforge\engines\behavior\behavior_classifier.py,core_engine,[],False
+features.asset.return_behavior,src\signalforge\engines\behavior\behavior_score.py,core_engine,[],False
+features.asset.return_behavior,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.asset.return_behavior,src\signalforge\engines\behavior\schema.py,core_engine,[],False
+features.asset.return_behavior,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.asset.return_behavior,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.return_behavior,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.reversal_risk,src\signalforge\engines\behavior\leadership_profile.py,core_engine,[],False
+features.asset.reversal_risk,src\signalforge\engines\behavior\trend_quality.py,core_engine,[],False
+features.asset.reversal_risk,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.trend_behavior,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.asset.trend_behavior,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.asset.trend_behavior,src\signalforge\engines\behavior\asset_behavior_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.trend_behavior,src\signalforge\engines\behavior\asset_behavior_selection_to_decision_inputs.py,core_engine,"[""ranking_selection""]",False
+features.asset.trend_behavior,src\signalforge\engines\behavior\behavior_classifier.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\behavior\behavior_score.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\behavior\market_price_behavior.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\behavior\schema.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.asset.trend_behavior,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.trend_behavior,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.asset.trend_quality,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.asset.trend_quality,src\signalforge\engines\behavior\behavior_classifier.py,core_engine,[],False
+features.asset.trend_quality,src\signalforge\engines\behavior\breadth_participation.py,core_engine,[],False
+features.asset.trend_quality,src\signalforge\engines\behavior\leadership_profile.py,core_engine,[],False
+features.asset.trend_quality,src\signalforge\engines\behavior\trend_quality.py,core_engine,[],False
+features.asset.trend_quality,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.asset.volume_confirmation,src\signalforge\engines\behavior\breadth_participation.py,core_engine,[],False
+features.asset.volume_confirmation,src\signalforge\engines\behavior\volume_behavior.py,core_engine,[],False
+features.asset.volume_confirmation,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\all_structure_contract_quote_coverage_scope_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.data_state,src\signalforge\backtesting\all_structure_grouped_ranked_selection_replay.py,backtesting,"[""construction"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\all_structure_label_availability_confidence_features.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.data_state,src\signalforge\backtesting\all_structure_missing_common_date_forensic_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.data_state,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.data_state,src\signalforge\backtesting\all_structure_residual_lifecycle_forensic_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.data_state,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.data_state,src\signalforge\backtesting\all_structure_walk_forward_probability_return_distribution_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.data_state,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.data_state,src\signalforge\backtesting\feature_native_grouped_ranked_selection_replay.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\feature_native_historical_leg_selection_replay.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\feature_native_same_expiration_settlement_feasibility_ablation.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\feature_native_streaming_quote_outcome_replay.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\feature_native_walk_forward_expectancy_replay.py,backtesting,"[""expectancy""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_quote_scope_boundary_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_noncomplete_policy_recovery_grid.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_noncomplete_root_cause_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_winner_bounded_observed_outcome_portfolio_replay.py,backtesting,"[""portfolio_risk"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_winner_missingness_bias_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\grouped_selected_winner_right_censoring_construction_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""ranking_selection""]",False
+features.data_state,src\signalforge\backtesting\historical_strategy_quote_outcome_rows_builder.py,backtesting,[],False
+features.data_state,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.data_state,src\signalforge\backtesting\multi_expiration_coordinated_close_residual_diagnostic.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.data_state,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.data_state,src\signalforge\backtesting\multi_expiration_parity_engine_classification_diagnostic.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.data_state,src\signalforge\backtesting\package_common_date_policy_expectancy_rebuild.py,backtesting,"[""expectancy""]",False
+features.data_state,src\signalforge\backtesting\policy_aware_expectancy_contract_validation.py,backtesting,"[""diagnostic_explanation"", ""expectancy""]",False
+features.data_state,src\signalforge\bootstrap\strategy_selection_bootstrap.py,source_other,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\behavior\historical_decision_rows_core.py,core_engine,[],False
+features.data_state,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.data_state,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.data_state,src\signalforge\engines\execution\historical_outcome_observability.py,core_engine,"[""entry_execution""]",False
+features.data_state,src\signalforge\engines\execution\lifecycle_policy.py,core_engine,"[""entry_execution"", ""exit""]",False
+features.data_state,src\signalforge\engines\outcomes\multi_expiration_exact_date_coordinated_close.py,core_engine,"[""construction"", ""exit""]",False
+features.data_state,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.data_state,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.data_state,src\signalforge\engines\strategy_selection\term_structure_candidate_augmentation.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.entry_net_executable_debit,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.entry_net_executable_debit,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.entry_net_executable_debit,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.entry_net_executable_debit,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.entry_net_executable_debit,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.entry_net_executable_debit,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.entry_net_executable_debit,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.entry_net_executable_debit,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.executable_risk_capital_per_contract_dollars,src\signalforge\engines\execution\historical_outcome_observability.py,core_engine,"[""entry_execution""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.exit_strategy_executable_value,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.exit_strategy_executable_value,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.exit_strategy_executable_value,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.exit_strategy_executable_value,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.exit_strategy_executable_value,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.exit_strategy_executable_value,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.exit_strategy_executable_value,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.maximum_relative_spread,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.maximum_relative_spread,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.maximum_relative_spread,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.maximum_relative_spread,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.maximum_relative_spread,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.maximum_relative_spread,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.maximum_relative_spread,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.maximum_relative_spread,src\signalforge\backtesting\multi_expiration_cross_layer_provenance_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.maximum_relative_spread,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.maximum_relative_spread,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_grouped_ranked_selection_replay.py,backtesting,"[""construction"", ""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.net_executable_adjusted_return,src\signalforge\backtesting\all_structure_walk_forward_probability_return_distribution_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.net_executable_adjusted_return,src\signalforge\backtesting\feature_native_same_expiration_settlement_feasibility_ablation.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_winner_bounded_observed_outcome_portfolio_replay.py,backtesting,"[""portfolio_risk"", ""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\grouped_selected_winner_missingness_bias_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.net_executable_adjusted_return,src\signalforge\backtesting\package_common_date_policy_expectancy_rebuild.py,backtesting,"[""expectancy""]",False
+features.net_executable_adjusted_return,src\signalforge\workflows\variant_f_shadow_skip_adapter.py,workflow,[],False
+features.net_executable_adjusted_return,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.net_executable_adjusted_return,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_grouped_ranked_selection_replay.py,backtesting,"[""construction"", ""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\all_structure_walk_forward_probability_return_distribution_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\feature_native_same_expiration_settlement_feasibility_ablation.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\grouped_selected_winner_missingness_bias_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\workflows\variant_f_shadow_skip_adapter.py,workflow,[],False
+features.net_pnl_per_contract_dollars,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.net_pnl_per_contract_dollars,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.option,src\signalforge\backtesting\all_structure_contract_quote_coverage_scope_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.option,src\signalforge\backtesting\all_structure_missing_common_date_forensic_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.option,src\signalforge\backtesting\all_structure_shadow_continuity_warehouse.py,backtesting,"[""construction""]",False
+features.option,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution_cli.py,backtesting,[],False
+features.option,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay_cli.py,backtesting,[],False
+features.option,src\signalforge\backtesting\feature_native_historical_leg_selection_replay.py,backtesting,"[""ranking_selection""]",False
+features.option,src\signalforge\backtesting\feature_native_same_expiration_settlement_feasibility_ablation.py,backtesting,"[""construction""]",False
+features.option,src\signalforge\backtesting\feature_native_streaming_quote_outcome_replay.py,backtesting,[],False
+features.option,src\signalforge\backtesting\grouped_selected_held_contract_external_backfill_request_manifest.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.option,src\signalforge\backtesting\grouped_selected_held_contract_truncation_source_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.option,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.option,src\signalforge\backtesting\historical_behavior_row_normalizer_cli.py,backtesting,[],False
+features.option,src\signalforge\backtesting\historical_decision_rows_cli.py,backtesting,[],False
+features.option,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option,src\signalforge\backtesting\historical_strategy_leg_selection_rows_cli.py,backtesting,"[""ranking_selection""]",False
+features.option,src\signalforge\backtesting\historical_strategy_quote_outcome_rows_builder.py,backtesting,[],False
+features.option,src\signalforge\backtesting\historical_strategy_quote_outcome_rows_cli.py,backtesting,[],False
+features.option,src\signalforge\backtesting\migrated_workflow_stage8_strategy_leg_selection_rebuild_probe.py,backtesting,"[""ranking_selection""]",False
+features.option,src\signalforge\backtesting\multi_expiration_lifecycle_recoverability_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.option,src\signalforge\backtesting\portfolio_capital_sufficiency_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\portfolio_construction_rule_sensitivity_cli.py,backtesting,"[""construction"", ""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\portfolio_exposure_constraint_sensitivity_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\portfolio_position_sizing_replay_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\portfolio_robustness_stress_validation_cli.py,backtesting,"[""diagnostic_explanation"", ""portfolio_risk""]",False
+features.option,src\signalforge\backtesting\qc_5y_data_inventory_gate.py,backtesting,"[""diagnostic_explanation""]",False
+features.option,src\signalforge\backtesting\qc_5y_data_inventory_symbol_policy_from_split.py,backtesting,"[""diagnostic_explanation""]",False
+features.option,src\signalforge\backtesting\v3_2_1_native_quote_join_v1.py,backtesting,[],False
+features.option,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option,src\signalforge\bootstrap\option_behavior_bootstrap.py,source_other,[],False
+features.option,src\signalforge\bootstrap\option_quote_bootstrap.py,source_other,[],False
+features.option,src\signalforge\bootstrap\v3_2_2_pre_trade_decisions_bootstrap.py,source_other,[],False
+features.option,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.option,src\signalforge\data\canonical_options_bootstrap_cli.py,source_other,[],False
+features.option,src\signalforge\data\canonical_option_quote_identity.py,source_other,[],False
+features.option,src\signalforge\data\daily_eod_backfill_cli.py,source_other,"[""entry_execution""]",False
+features.option,src\signalforge\data\held_contract_quantconnect_refresh_cli.py,source_other,[],False
+features.option,src\signalforge\data\qc_canonical_backfill_rest_runner_cli.py,source_other,"[""diagnostic_explanation"", ""entry_execution""]",False
+features.option,src\signalforge\data_sources\data_source_inventory.py,source_other,[],False
+features.option,src\signalforge\options_execution\current_execution_context_cli.py,source_other,"[""entry_execution""]",False
+features.option,src\signalforge\options_execution\symbol_date_execution_metrics_cli.py,source_other,"[""entry_execution""]",False
+features.option,src\signalforge\validation\historical_current_parity.py,source_other,"[""diagnostic_explanation""]",False
+features.option,src\signalforge\workflows\daily_core_decision_cli.py,workflow,[],False
+features.option,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option,src\signalforge\engines\behavior\asset_behavior_decision_export.py,core_engine,[],False
+features.option,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.option,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.option,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.option,src\signalforge\engines\options\contract_requirement_retention.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_integration_cli.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_orats_gap_review.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_orats_gap_review_cli.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_production_input_plan.py,core_engine,[],False
+features.option,src\signalforge\engines\options\options_behavior_production_input_plan_cli.py,core_engine,[],False
+features.option,src\signalforge\engines\options_behavior\options_strategy_policy.py,core_engine,[],False
+features.option,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option,src\signalforge\engines\options_behavior\option_behavior_state_cli.py,core_engine,[],False
+features.option,src\signalforge\engines\options_behavior\rich_option_behavior.py,core_engine,[],False
+features.option,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.option,src\signalforge\engines\options_strategy\catalog.py,core_engine,[],False
+features.option,src\signalforge\engines\options_strategy\policy_alignment.py,core_engine,[],False
+features.option,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.option,src\signalforge\engines\portfolio_construction\value_ranked_allocator.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.option,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.option,src\signalforge\engines\regime\options_strategy_fit.py,core_engine,"[""regime_context""]",False
+features.option,src\signalforge\engines\strategy_selection\all_rule_compliant_structure_universe.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",False
+features.option,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",True
+features.option,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\filters.py,core_engine,"[""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\option_behavior_adapter.py,core_engine,"[""ranking_selection""]",False
+features.option,src\signalforge\engines\strategy_selection\vertical_pair_search.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\backtesting\cohort_risk_rejection_gate_v1_1_cli.py,backtesting,[],False
+features.option.asset_behavior,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment.py,backtesting,"[""eligibility""]",False
+features.option.asset_behavior,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.asset_behavior,src\signalforge\backtesting\portfolio_loss_pattern_attribution_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.asset_behavior,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.asset_behavior,src\signalforge\backtesting\v3_2_1_native_quote_attribution_v1.py,backtesting,[],False
+features.option.asset_behavior,src\signalforge\backtesting\v3_2_1_native_quote_walkforward_prune_validation_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.asset_behavior,src\signalforge\backtesting\v3_2_2_native_quote_attribution_v1.py,backtesting,[],False
+features.option.asset_behavior,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.asset_behavior,src\signalforge\bootstrap\asset_behavior_bootstrap.py,source_other,[],False
+features.option.asset_behavior,src\signalforge\bootstrap\strategy_selection_bootstrap.py,source_other,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.option.asset_behavior,src\signalforge\contracts\runtime_source_map.py,source_other,[],False
+features.option.asset_behavior,src\signalforge\data\asset_behavior_daily_refresh.py,source_other,[],False
+features.option.asset_behavior,src\signalforge\data\daily_refresh_cli.py,source_other,[],False
+features.option.asset_behavior,src\signalforge\workflows\daily_core_decision.py,workflow,[],False
+features.option.asset_behavior,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.asset_behavior,src\signalforge\engines\behavior\historical_decision_rows_core.py,core_engine,[],False
+features.option.asset_behavior,src\signalforge\engines\behavior\market_price_behavior.py,core_engine,[],False
+features.option.asset_behavior,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.option.asset_behavior,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.option.asset_behavior,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.option.asset_behavior,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.option.asset_behavior,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",True
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\feature_native_strategy_family_eligibility_core.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\historical_replay_matrix_metadata_stamp.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.asset_behavior,src\signalforge\engines\strategy_selection\term_structure_candidate_augmentation.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.atm_implied_volatility,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_abs_delta,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_implied_volatility,src\signalforge\backtesting\diagnose_rich_option_replay_iv_zero_loss.py,backtesting,[],False
+features.option.average_implied_volatility,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_implied_volatility,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.average_open_interest,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_open_interest,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.average_spread_pct,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_spread_pct,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.average_volume,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.average_volume,src\signalforge\engines\behavior\asset_multi_horizon_behavior.py,core_engine,[],False
+features.option.average_volume,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.back_dte,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.back_dte,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.back_dte,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.back_expiration,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.back_expiration,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.contract_row_count,src\signalforge\engines\strategy_selection\contract_candidate_scoring.py,core_engine,"[""ranking_selection""]",False
+features.option.delta_balance,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.expiration_count,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.option.expiration_count,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.option.expiration_count,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.option.expiration_count,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.option.expiration_count,src\signalforge\options_execution\rolling_symbol_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.expiration_count,src\signalforge\options_execution\symbol_date_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.expiration_count,src\signalforge\engines\strategy_selection\all_rule_compliant_structure_universe.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.expiration_count,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.expiration_count,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.expiration_count,src\signalforge\engines\strategy_selection\historical_probability_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.expiration_count,src\signalforge\engines\strategy_selection\vertical_pair_search.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.front_back_iv_spread,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.front_back_iv_spread,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.option.front_back_iv_spread,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.front_back_iv_spread,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.option.front_back_iv_spread,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.front_back_iv_spread,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.front_back_iv_spread,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.front_dte,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.front_dte,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.front_dte,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.front_dte,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.front_expiration,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.front_expiration,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.gamma_concentration_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.gamma_concentration_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.gamma_concentration_state,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.gamma_oi_total,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.implied_realized_spread,src\signalforge\backtesting\diagnose_rich_option_replay_iv_zero_loss.py,backtesting,[],False
+features.option.implied_realized_spread,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.iv_change_1,src\signalforge\backtesting\diagnose_rich_option_replay_iv_zero_loss.py,backtesting,[],False
+features.option.iv_expansion_state,src\signalforge\backtesting\diagnose_rich_option_replay_iv_zero_loss.py,backtesting,[],False
+features.option.iv_expansion_state,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.iv_expansion_state,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.iv_expansion_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.iv_expansion_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.iv_expansion_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.iv_expansion_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.iv_expansion_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.iv_expansion_state,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.iv_level_state,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.iv_level_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.iv_rank_percentile_20,src\signalforge\backtesting\diagnose_rich_option_replay_iv_zero_loss.py,backtesting,[],False
+features.option.iv_rank_percentile_20,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.liquidity_state,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.liquidity_state,src\signalforge\backtesting\v3_2_1_native_quote_attribution_v1.py,backtesting,[],False
+features.option.liquidity_state,src\signalforge\backtesting\v3_2_2_native_quote_attribution_v1.py,backtesting,[],False
+features.option.liquidity_state,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.liquidity_state,src\signalforge\bootstrap\option_behavior_bootstrap.py,source_other,[],False
+features.option.liquidity_state,src\signalforge\data\canonical_options_bootstrap_cli.py,source_other,[],False
+features.option.liquidity_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.liquidity_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.liquidity_state,src\signalforge\engines\options\options_behavior_orats_gap_review.py,core_engine,[],False
+features.option.liquidity_state,src\signalforge\engines\options\options_behavior_production_input_plan.py,core_engine,[],False
+features.option.liquidity_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.liquidity_state,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.option.liquidity_state,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.liquidity_state,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.option.liquidity_state,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.liquidity_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.liquidity_state,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.option.median_implied_volatility,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.median_open_interest,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.median_open_interest,src\signalforge\options_execution\rolling_symbol_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.median_open_interest,src\signalforge\options_execution\symbol_date_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.median_spread_pct,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.median_volume,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.median_volume,src\signalforge\options_execution\rolling_symbol_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.median_volume,src\signalforge\options_execution\symbol_date_execution_metrics.py,source_other,"[""entry_execution""]",False
+features.option.option,src\signalforge\backtesting\all_structure_contract_quote_coverage_scope_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.option.option,src\signalforge\backtesting\all_structure_missing_common_date_forensic_audit.py,backtesting,"[""construction"", ""diagnostic_explanation""]",False
+features.option.option,src\signalforge\backtesting\all_structure_shadow_continuity_warehouse.py,backtesting,"[""construction""]",False
+features.option.option,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution_cli.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay_cli.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\feature_native_historical_leg_selection_replay.py,backtesting,"[""ranking_selection""]",False
+features.option.option,src\signalforge\backtesting\feature_native_same_expiration_settlement_feasibility_ablation.py,backtesting,"[""construction""]",False
+features.option.option,src\signalforge\backtesting\feature_native_streaming_quote_outcome_replay.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\grouped_selected_held_contract_external_backfill_request_manifest.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.option.option,src\signalforge\backtesting\grouped_selected_held_contract_truncation_source_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.option.option,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\historical_behavior_row_normalizer_cli.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\historical_decision_rows_cli.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\historical_strategy_leg_selection_rows_cli.py,backtesting,"[""ranking_selection""]",False
+features.option.option,src\signalforge\backtesting\historical_strategy_quote_outcome_rows_builder.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\historical_strategy_quote_outcome_rows_cli.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\migrated_workflow_stage8_strategy_leg_selection_rebuild_probe.py,backtesting,"[""ranking_selection""]",False
+features.option.option,src\signalforge\backtesting\multi_expiration_lifecycle_recoverability_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.option.option,src\signalforge\backtesting\portfolio_capital_sufficiency_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\portfolio_construction_rule_sensitivity_cli.py,backtesting,"[""construction"", ""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\portfolio_exposure_constraint_sensitivity_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\portfolio_position_sizing_replay_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\portfolio_robustness_stress_validation_cli.py,backtesting,"[""diagnostic_explanation"", ""portfolio_risk""]",False
+features.option.option,src\signalforge\backtesting\qc_5y_data_inventory_gate.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.option,src\signalforge\backtesting\qc_5y_data_inventory_symbol_policy_from_split.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.option,src\signalforge\backtesting\v3_2_1_native_quote_join_v1.py,backtesting,[],False
+features.option.option,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.option,src\signalforge\bootstrap\option_behavior_bootstrap.py,source_other,[],False
+features.option.option,src\signalforge\bootstrap\option_quote_bootstrap.py,source_other,[],False
+features.option.option,src\signalforge\bootstrap\v3_2_2_pre_trade_decisions_bootstrap.py,source_other,[],False
+features.option.option,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.option.option,src\signalforge\data\canonical_options_bootstrap_cli.py,source_other,[],False
+features.option.option,src\signalforge\data\canonical_option_quote_identity.py,source_other,[],False
+features.option.option,src\signalforge\data\daily_eod_backfill_cli.py,source_other,"[""entry_execution""]",False
+features.option.option,src\signalforge\data\held_contract_quantconnect_refresh_cli.py,source_other,[],False
+features.option.option,src\signalforge\data\qc_canonical_backfill_rest_runner_cli.py,source_other,"[""diagnostic_explanation"", ""entry_execution""]",False
+features.option.option,src\signalforge\data_sources\data_source_inventory.py,source_other,[],False
+features.option.option,src\signalforge\options_execution\current_execution_context_cli.py,source_other,"[""entry_execution""]",False
+features.option.option,src\signalforge\options_execution\symbol_date_execution_metrics_cli.py,source_other,"[""entry_execution""]",False
+features.option.option,src\signalforge\validation\historical_current_parity.py,source_other,"[""diagnostic_explanation""]",False
+features.option.option,src\signalforge\workflows\daily_core_decision_cli.py,workflow,[],False
+features.option.option,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.option,src\signalforge\engines\behavior\asset_behavior_decision_export.py,core_engine,[],False
+features.option.option,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.option.option,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.option.option,src\signalforge\engines\execution\historical_expiration_settlement.py,core_engine,"[""construction"", ""entry_execution""]",False
+features.option.option,src\signalforge\engines\options\contract_requirement_retention.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_integration_cli.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_orats_gap_review.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_orats_gap_review_cli.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_production_input_plan.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options\options_behavior_production_input_plan_cli.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_behavior\options_strategy_policy.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_behavior\option_behavior_state_cli.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_behavior\rich_option_behavior.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_strategy\catalog.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_strategy\policy_alignment.py,core_engine,[],False
+features.option.option,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.option.option,src\signalforge\engines\portfolio_construction\value_ranked_allocator.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.option.option,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.option.option,src\signalforge\engines\regime\options_strategy_fit.py,core_engine,"[""regime_context""]",False
+features.option.option,src\signalforge\engines\strategy_selection\all_rule_compliant_structure_universe.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",True
+features.option.option,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\filters.py,core_engine,"[""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\leg_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\option_behavior_adapter.py,core_engine,"[""ranking_selection""]",False
+features.option.option,src\signalforge\engines\strategy_selection\vertical_pair_search.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.p90_spread_pct,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.realized_volatility,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.option.realized_volatility,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.realized_volatility,src\signalforge\engines\behavior\asset_multi_horizon_behavior.py,core_engine,[],False
+features.option.realized_volatility,src\signalforge\engines\behavior\behavior_classifier.py,core_engine,[],False
+features.option.realized_volatility,src\signalforge\engines\behavior\diagnostics.py,core_engine,"[""diagnostic_explanation""]",False
+features.option.realized_volatility,src\signalforge\engines\behavior\schema.py,core_engine,[],False
+features.option.realized_volatility,src\signalforge\engines\behavior\volatility_profile.py,core_engine,[],False
+features.option.realized_volatility,src\signalforge\engines\options\options_behavior_production_input_plan.py,core_engine,[],False
+features.option.regime,src\signalforge\backtesting\cohort_risk_rejection_gate_v1_1_cli.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\grouped_selected_winner_missingness_bias_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\backtesting\historical_behavior_row_normalizer_cli.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\historical_decision_rows.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\historical_decision_rows_cli.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment.py,backtesting,"[""eligibility""]",False
+features.option.regime,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment_cli.py,backtesting,"[""eligibility""]",False
+features.option.regime,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\migrated_workflow_closure_audit.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.regime,src\signalforge\backtesting\migrated_workflow_stage3_semantic_continuity_replay.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\portfolio_loss_pattern_attribution_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.regime,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.option.regime,src\signalforge\backtesting\v3_2_1_native_quote_attribution_v1.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\v3_2_1_native_quote_walkforward_prune_validation_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.regime,src\signalforge\backtesting\v3_2_2_native_quote_attribution_v1.py,backtesting,[],False
+features.option.regime,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.option.regime,src\signalforge\backtesting\v3_2_2_symbol_regime_walkforward_prune_stress_v1.py,backtesting,"[""regime_context""]",False
+features.option.regime,src\signalforge\bootstrap\market_regime_bootstrap.py,source_other,"[""regime_context""]",False
+features.option.regime,src\signalforge\bootstrap\prior_gate_asof_parity.py,source_other,[],False
+features.option.regime,src\signalforge\bootstrap\prior_gate_evaluation_outcomes_bootstrap.py,source_other,[],False
+features.option.regime,src\signalforge\bootstrap\prior_symbol_regime_state_builder.py,source_other,"[""regime_context""]",False
+features.option.regime,src\signalforge\bootstrap\strategy_selection_bootstrap.py,source_other,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\bootstrap\v3_2_2_pre_trade_decisions_bootstrap.py,source_other,[],False
+features.option.regime,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.option.regime,src\signalforge\contracts\runtime_source_map.py,source_other,[],False
+features.option.regime,src\signalforge\data\daily_refresh_cli.py,source_other,[],False
+features.option.regime,src\signalforge\data\fred_regime_refresh_cli.py,source_other,"[""regime_context""]",False
+features.option.regime,src\signalforge\data_sources\data_source_inventory.py,source_other,[],False
+features.option.regime,src\signalforge\migration\legacy_source_graph.py,source_other,[],False
+features.option.regime,src\signalforge\runtime\closed_outcomes_discovery.py,source_other,"[""exit""]",False
+features.option.regime,src\signalforge\runtime\market_regime_source_discovery.py,source_other,"[""regime_context""]",False
+features.option.regime,src\signalforge\workflows\daily_core_decision.py,workflow,[],False
+features.option.regime,src\signalforge\workflows\daily_core_decision_cli.py,workflow,[],False
+features.option.regime,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\alignment\regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\behavior\asset_behavior_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\behavior\asset_behavior_selection_cli.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\behavior\historical_decision_rows_core.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\options_strategy\policy_alignment.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.option.regime,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.option.regime,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\portfolio_construction\value_ranked_allocator.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\fred_pipeline.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\fred_regime_pipeline_cli.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\fred_source_builder.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\fred_weekly_regime_pipeline_cli.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\historical_weekly_regime_index.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\regime\options_strategy_fit.py,core_engine,"[""regime_context""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\allocation.py,core_engine,"[""portfolio_risk"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\candidates.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",True
+features.option.regime,src\signalforge\engines\strategy_selection\expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\expected_value_scoring.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_family_eligibility_core.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\filters.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\historical_replay_matrix_metadata_stamp.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\ranking.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\rules.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.regime,src\signalforge\engines\strategy_selection\strategy_family_eligibility_cli.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.skew_contract_count,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.skew_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.skew_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.skew_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.skew_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.skew_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.spread_state,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.spread_state,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.spread_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.spread_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.spread_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.spread_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.spread_state,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.spread_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.strike_count,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.surface_dislocation_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.term_expiration_count,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.term_expiration_count,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.term_expiration_count,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.option.term_structure_shape,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.option.term_structure_shape,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.term_structure_shape,src\signalforge\engines\strategy_selection\term_structure_candidate_augmentation.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.option.theta_abs_oi_weighted,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.theta_sensitivity_state,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.option.theta_sensitivity_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.theta_sensitivity_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.theta_sensitivity_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.theta_sensitivity_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.theta_sensitivity_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.option.theta_sensitivity_state,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.tight_spread_contract_rate,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.total_open_interest,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.total_open_interest,src\signalforge\engines\options\options_behavior_orats_gap_review.py,core_engine,[],False
+features.option.total_volume,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],True
+features.option.total_volume,src\signalforge\engines\options\options_behavior_orats_gap_review.py,core_engine,[],False
+features.option.vega_abs_oi_weighted,src\signalforge\backtesting\historical_rich_option_behavior_replay.py,backtesting,[],False
+features.option.vega_sensitivity_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.volatility_risk_premium_state,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.option.volatility_risk_premium_state,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.option.volatility_risk_premium_state,src\signalforge\engines\options_behavior\option_behavior_state.py,core_engine,[],False
+features.option.volatility_risk_premium_state,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.volatility_risk_premium_state,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.option.volatility_risk_premium_state,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\backtesting\cohort_risk_rejection_gate_v1_1_cli.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\grouped_selected_winner_missingness_bias_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.regime,src\signalforge\backtesting\historical_behavior_row_normalizer_cli.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\historical_decision_rows.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\historical_decision_rows_cli.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment.py,backtesting,"[""eligibility""]",False
+features.regime,src\signalforge\backtesting\historical_strategy_family_eligibility_enrichment_cli.py,backtesting,"[""eligibility""]",False
+features.regime,src\signalforge\backtesting\layer_field_carry_forward_enrichment_v2.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\migrated_workflow_closure_audit.py,backtesting,"[""diagnostic_explanation""]",False
+features.regime,src\signalforge\backtesting\migrated_workflow_stage3_semantic_continuity_replay.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\portfolio_loss_pattern_attribution_cli.py,backtesting,"[""portfolio_risk""]",False
+features.regime,src\signalforge\backtesting\portfolio_loss_pocket_rule_sweep_cli.py,backtesting,"[""portfolio_risk""]",False
+features.regime,src\signalforge\backtesting\v3_2_1_native_quote_attribution_v1.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\v3_2_1_native_quote_walkforward_prune_validation_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.regime,src\signalforge\backtesting\v3_2_2_native_quote_attribution_v1.py,backtesting,[],False
+features.regime,src\signalforge\backtesting\v3_2_2_pre_broker_audit_pack_v1.py,backtesting,"[""diagnostic_explanation""]",False
+features.regime,src\signalforge\backtesting\v3_2_2_symbol_regime_walkforward_prune_stress_v1.py,backtesting,"[""regime_context""]",False
+features.regime,src\signalforge\bootstrap\market_regime_bootstrap.py,source_other,"[""regime_context""]",False
+features.regime,src\signalforge\bootstrap\prior_gate_asof_parity.py,source_other,[],False
+features.regime,src\signalforge\bootstrap\prior_gate_evaluation_outcomes_bootstrap.py,source_other,[],False
+features.regime,src\signalforge\bootstrap\prior_symbol_regime_state_builder.py,source_other,"[""regime_context""]",False
+features.regime,src\signalforge\bootstrap\strategy_selection_bootstrap.py,source_other,"[""ranking_selection""]",False
+features.regime,src\signalforge\bootstrap\v3_2_2_pre_trade_decisions_bootstrap.py,source_other,[],False
+features.regime,src\signalforge\contracts\runtime_inputs.py,source_other,[],False
+features.regime,src\signalforge\contracts\runtime_source_map.py,source_other,[],False
+features.regime,src\signalforge\data\daily_refresh_cli.py,source_other,[],False
+features.regime,src\signalforge\data\fred_regime_refresh_cli.py,source_other,"[""regime_context""]",False
+features.regime,src\signalforge\data_sources\data_source_inventory.py,source_other,[],False
+features.regime,src\signalforge\migration\legacy_source_graph.py,source_other,[],False
+features.regime,src\signalforge\runtime\closed_outcomes_discovery.py,source_other,"[""exit""]",False
+features.regime,src\signalforge\runtime\market_regime_source_discovery.py,source_other,"[""regime_context""]",False
+features.regime,src\signalforge\workflows\daily_core_decision.py,workflow,[],False
+features.regime,src\signalforge\workflows\daily_core_decision_cli.py,workflow,[],False
+features.regime,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\alignment\regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\behavior\asset_behavior_selection.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\behavior\asset_behavior_selection_cli.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\behavior\historical_decision_rows_core.py,core_engine,[],False
+features.regime,src\signalforge\engines\behavior\options_setup_policy.py,core_engine,[],False
+features.regime,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.regime,src\signalforge\engines\options_strategy\candidate_builder.py,core_engine,[],False
+features.regime,src\signalforge\engines\options_strategy\policy_alignment.py,core_engine,[],False
+features.regime,src\signalforge\engines\options_strategy\setup_matcher.py,core_engine,[],False
+features.regime,src\signalforge\engines\portfolio_construction\position_sizing.py,core_engine,"[""construction"", ""portfolio_risk""]",False
+features.regime,src\signalforge\engines\portfolio_construction\selected_trade_sequence.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\portfolio_construction\value_ranked_allocator.py,core_engine,"[""construction"", ""portfolio_risk"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\fred_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\fred_regime_pipeline_cli.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\fred_source_builder.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\fred_weekly_regime_pipeline_cli.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\historical_weekly_regime_index.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\regime\options_strategy_fit.py,core_engine,"[""regime_context""]",False
+features.regime,src\signalforge\engines\strategy_selection\allocation.py,core_engine,"[""portfolio_risk"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\candidates.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\candidate_filter_decision.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\canonical_concrete_strategy_eligibility_dual_path.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\canonical_granular_regime_asset_options_alignment.py,core_engine,"[""ranking_selection"", ""regime_context""]",False
+features.regime,src\signalforge\engines\strategy_selection\expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\expectancy_availability_safe.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\expectancy_feature_ablation.py,core_engine,"[""expectancy"", ""ranking_selection""]",True
+features.regime,src\signalforge\engines\strategy_selection\expected_value_scoring.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\feature_native_stage11_candidate_expansion.py,core_engine,"[""construction"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_family_eligibility_core.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\filters.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\historical_replay_matrix_metadata_stamp.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\pruned_selection.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\ranking.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\repaired_historical_strategy_candidates_v13_v21.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\rules.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\strategy_candidate_rows.py,core_engine,"[""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\strategy_family_eligibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime,src\signalforge\engines\strategy_selection\strategy_family_eligibility_cli.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime.growth_regime,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.regime.growth_regime,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\regime\classifier.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\regime\fred_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\regime\growth.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.regime.growth_regime,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime.liquidity_regime,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.regime.liquidity_regime,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\options\options_behavior_integration.py,core_engine,[],False
+features.regime.liquidity_regime,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\classifier.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\fred_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\liquidity.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.regime.liquidity_regime,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime.risk_environment,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.regime.risk_environment,src\signalforge\bootstrap\market_regime_bootstrap.py,source_other,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\data\fred_regime_refresh_cli.py,source_other,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\classifier.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\fred_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\fred_regime_pipeline_cli.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\regime\risk_environment.py,core_engine,"[""regime_context""]",False
+features.regime.risk_environment,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime.risk_environment,src\signalforge\engines\strategy_selection\feature_native_strategy_map_compatibility.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.regime.volatility_regime,src\signalforge\backtesting\historical_behavior_row_normalizer.py,backtesting,[],False
+features.regime.volatility_regime,src\signalforge\bootstrap\market_regime_bootstrap.py,source_other,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\alignment\historical_regime_asset_options_alignment_cli.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\alignment\regime_asset_options_alignment.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\regime\asset_class_policy.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\regime\fred_source_builder.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\regime\fred_weekly_pipeline.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\regime\market_proxy_overlay.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\regime\options_policy.py,core_engine,"[""regime_context""]",False
+features.regime.volatility_regime,src\signalforge\engines\strategy_selection\feature_native_strategy_maps.py,core_engine,"[""eligibility"", ""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_outcome_observability_resolution.py,backtesting,[],False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\feature_native_executable_quote_outcome_replay.py,backtesting,[],False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\feature_native_held_contract_retention_repair.py,backtesting,[],False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.round_trip_fees_per_contract_dollars,src\signalforge\engines\execution\historical_executable_outcome.py,core_engine,"[""entry_execution""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_bulk_outcome_materialization.py,backtesting,"[""construction""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_lifecycle_revised_outcome_materialization.py,backtesting,"[""construction"", ""exit""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_multi_expiration_outcome_merge_materialization.py,backtesting,"[""construction""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.selected_exit_date,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.selected_exit_date,src\signalforge\backtesting\feature_native_exit_timing_policy_ablation.py,backtesting,"[""exit""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_merge.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_held_contract_backfill_shadow_outcome_recompute.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_noncomplete_locked_recovery_economic_preflight.py,backtesting,"[""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_outcome_coverage_preflight.py,backtesting,"[""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_winner_bounded_observed_outcome_portfolio_replay.py,backtesting,"[""portfolio_risk"", ""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\grouped_selected_winner_locked_recovery_shadow_merge.py,backtesting,"[""ranking_selection""]",False
+features.selected_exit_date,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.selected_exit_date,src\signalforge\backtesting\multi_expiration_coordinated_close_residual_diagnostic.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.selected_exit_date,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.selected_exit_date,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.selected_exit_date,src\signalforge\engines\outcomes\multi_expiration_exact_date_coordinated_close.py,core_engine,"[""construction"", ""exit""]",False
+features.selected_source_layer_id,src\signalforge\backtesting\all_structure_bulk_outcome_parity_preflight.py,backtesting,"[""construction""]",False
+features.selected_source_layer_id,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",True
+features.selected_source_layer_id,src\signalforge\backtesting\feature_native_package_common_date_rebuild.py,backtesting,[],False
+features.selected_source_layer_id,src\signalforge\backtesting\multi_expiration_exact_date_cross_layer_economic_preflight.py,backtesting,"[""construction""]",False
+features.selected_source_layer_id,src\signalforge\backtesting\multi_expiration_native_exact_date_engine_parity.py,backtesting,"[""construction""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_rule_compliant_structure_universe_sizing.py,backtesting,"[""construction""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_label_availability_confidence_features.py,backtesting,"[""construction""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_prior_close_policy_decision_grid_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_prior_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_walk_forward_expectancy_basis_lock.py,backtesting,"[""construction"", ""expectancy""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.strategy_horizon,src\signalforge\backtesting\all_structure_walk_forward_probability_return_distribution_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.strategy_horizon,src\signalforge\backtesting\feature_native_grouped_ranked_selection_replay.py,backtesting,"[""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\backtesting\feature_native_walk_forward_expectancy_replay.py,backtesting,"[""expectancy""]",False
+features.strategy_horizon,src\signalforge\backtesting\grouped_selected_held_contract_external_backfill_request_manifest.py,backtesting,"[""entry_execution"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\backtesting\grouped_selected_held_contract_truncation_source_audit.py,backtesting,"[""diagnostic_explanation"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\backtesting\multi_expiration_coordinated_close_policy_economic_preflight.py,backtesting,"[""construction"", ""exit""]",False
+features.strategy_horizon,src\signalforge\backtesting\multi_expiration_lifecycle_recoverability_audit.py,backtesting,"[""construction"", ""diagnostic_explanation"", ""exit""]",False
+features.strategy_horizon,src\signalforge\backtesting\package_common_date_policy_expectancy_rebuild.py,backtesting,"[""expectancy""]",False
+features.strategy_horizon,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\engines\strategy_selection\historical_probability_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\engines\strategy_selection\policy_aware_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\engines\strategy_selection\policy_aware_walk_forward_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True
+features.strategy_horizon_feature_signature,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon_feature_signature,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True
+features.strategy_horizon_map_status,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.strategy_horizon_map_status,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True
+features.symbol_strategy_horizon,src\signalforge\backtesting\all_structure_walk_forward_expectancy_features.py,backtesting,"[""construction"", ""expectancy""]",False
+features.symbol_strategy_horizon,src\signalforge\backtesting\package_common_date_policy_expectancy_rebuild.py,backtesting,"[""expectancy""]",False
+features.symbol_strategy_horizon,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon,src\signalforge\engines\strategy_selection\historical_probability_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon,src\signalforge\engines\strategy_selection\policy_aware_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon,src\signalforge\engines\strategy_selection\policy_aware_walk_forward_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True
+features.symbol_strategy_horizon_feature_signature,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon_feature_signature,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True
+features.symbol_strategy_horizon_map_status,src\signalforge\engines\strategy_selection\feature_native_expectancy.py,core_engine,"[""expectancy"", ""ranking_selection""]",False
+features.symbol_strategy_horizon_map_status,src\signalforge\engines\strategy_selection\selection_decision.py,core_engine,"[""ranking_selection""]",True

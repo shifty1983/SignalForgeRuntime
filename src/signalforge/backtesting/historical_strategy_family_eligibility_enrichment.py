@@ -8,7 +8,7 @@ from typing import Any, Iterable, Mapping
 from signalforge.engines.alignment.regime_asset_options_alignment import (
     build_signalforge_regime_asset_options_alignment,
 )
-from signalforge.engines.strategy_selection.strategy_family_eligibility import (
+from signalforge.engines.strategy_selection.canonical_concrete_strategy_eligibility_dual_path import (
     build_signalforge_strategy_family_eligibility,
 )
 from signalforge.engines.options_behavior.option_behavior_state import (

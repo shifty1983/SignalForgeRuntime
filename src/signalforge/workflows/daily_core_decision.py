@@ -58,7 +58,7 @@ from signalforge.engines.strategy_selection.strategy_candidate_rows import (
     build_historical_strategy_candidate_rows,
     load_strategy_policy,
 )
-from signalforge.engines.strategy_selection.strategy_family_eligibility import (
+from signalforge.engines.strategy_selection.canonical_concrete_strategy_eligibility_dual_path import (
     build_signalforge_strategy_family_eligibility,
 )
 from signalforge.options_execution.current_execution_context import (
@@ -1046,11 +1046,14 @@ def run_daily_core_decision(
         "options_behavior_items": [option_by_symbol[symbol] for symbol in active_symbols],
     }
 
-    alignment = build_signalforge_regime_asset_options_alignment(
+    # SIGNALFORGE_STATE_ADAPTER_AUTHORITATIVE_V138_BEGIN
+    from signalforge.decision_architecture.adapters.state import AlignmentStateAdapter as _SFAlignmentStateAdapterV138
+    alignment = _SFAlignmentStateAdapterV138().build_alignment_artifact_from_sources(
         regime_source=regime_snapshot,
         asset_behavior_source=asset_current,
         options_behavior_source=option_current,
     )
+    # SIGNALFORGE_STATE_ADAPTER_AUTHORITATIVE_V138_END
     alignment_path = stages / "06_alignment" / "signalforge_regime_asset_options_alignment.json"
     _write_json(alignment_path, alignment)
     stage_summaries["alignment"] = alignment
@@ -1299,6 +1302,13 @@ def run_daily_core_decision(
     _write_json(selection_summary_path, selection_summary)
     stage_summaries["selection"] = selection_summary
     blockers.extend(_stage_blockers("selection", selection_summary))
+
+    # SIGNALFORGE_VARIANT_F_SHADOW_SIDECAR_BEGIN
+    from signalforge.workflows.variant_f_shadow_sidecar import (
+        emit_variant_f_shadow_sidecar as _emit_variant_f_shadow_sidecar,
+    )
+    _emit_variant_f_shadow_sidecar(selection_rows=selection_rows)
+    # SIGNALFORGE_VARIANT_F_SHADOW_SIDECAR_END
 
     sequence_result = build_portfolio_selected_trade_sequence(
         strategy_selection_rows=selection_rows,

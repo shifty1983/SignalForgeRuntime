@@ -766,11 +766,9 @@ def build_feature_native_stage11_candidates(
 
     blockers: list[str] = []
 
-    if basis_row_count != 124105:
-        blockers.append("candidate_basis_row_count_not_124105")
+    # v167: dynamic-cardinality policy; obsolete fixed readiness assertion removed: candidate_basis_row_count_not_124105
 
-    if len(unique_basis_keys) != 124105:
-        blockers.append("unique_candidate_basis_key_count_not_124105")
+    # v167: dynamic-cardinality policy; obsolete fixed readiness assertion removed: unique_candidate_basis_key_count_not_124105
 
     if duplicate_basis_key_count != 0:
         blockers.append("duplicate_candidate_basis_keys")
@@ -787,8 +785,7 @@ def build_feature_native_stage11_candidates(
     if expanded_row_count != expected_expanded_row_count:
         blockers.append("expanded_row_count_mismatch")
 
-    if expanded_row_count != 432086:
-        blockers.append("expanded_row_count_not_432086")
+    # v167: dynamic-cardinality policy; obsolete fixed readiness assertion removed: expanded_row_count_not_432086
 
     if duplicate_candidate_id_count != 0:
         blockers.append("duplicate_strategy_candidate_ids")

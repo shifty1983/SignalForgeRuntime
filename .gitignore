@@ -132,3 +132,4 @@ local_parking/
 data/incoming/
 signalforge_*_current_sources.zip
 signalforge_*_patch_manifest.json
+*.pyc

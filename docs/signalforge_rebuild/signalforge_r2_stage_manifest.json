@@ -1,0 +1,29 @@
+{
+  "artifact_type": "signalforge_rebuild_stage_manifest",
+  "authoritative_outputs": [
+    "signalforge_r2_unified_historical_decision_calendar.jsonl",
+    "signalforge_r2_decision_calendar_key_lock.json",
+    "signalforge_r2_cross_domain_availability_lock.json"
+  ],
+  "diagnostic_outputs": [
+    "signalforge_r2_decision_calendar_date_profile.csv",
+    "signalforge_r2_decision_calendar_symbol_profile.csv",
+    "signalforge_r2_option_orphan_symbol_date_keys.csv",
+    "signalforge_r2_validation_checks.csv"
+  ],
+  "downstream_contract": "R3/R4/R5/R6 must preserve calendar_key_count and decision_calendar_key_sha256; missing domain evidence is explicit availability, never row removal.",
+  "purpose": "Lock one unified historical decision calendar and cross-domain availability population.",
+  "required_inputs": [
+    "clean R1 v1.0.3 summary/lock/input contract",
+    "R1-locked market_price_history",
+    "R1-locked option_contract_chain",
+    "R0/R1 permanent registries"
+  ],
+  "retention": "permanent through R17; key lock remains permanent while any rebuilt downstream artifact depends on it",
+  "scripts": [
+    "run_r2.ps1",
+    "signalforge_r2_unified_decision_calendar.py"
+  ],
+  "stage_id": "R2",
+  "version": "1.0.0"
+}

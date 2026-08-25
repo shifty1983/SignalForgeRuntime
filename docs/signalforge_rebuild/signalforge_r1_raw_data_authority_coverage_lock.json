@@ -1,0 +1,51 @@
+{
+  "artifact_type": "signalforge_r1_raw_data_authority_coverage_lock",
+  "artifact_version": "1.0.3",
+  "blockers": [],
+  "declared_vs_effective_fred_dependency_contract_resolved": true,
+  "dormant_declared_fred_series": [
+    "BAMLC0A0CM"
+  ],
+  "downstream_authorization": {
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true
+  },
+  "effective_required_fred_series": [
+    "ANFCI",
+    "BAMLH0A0HYM2",
+    "CPIAUCSL",
+    "CPILFESL",
+    "DGS10",
+    "DGS2",
+    "FEDFUNDS",
+    "GDPC1",
+    "INDPRO",
+    "M2SL",
+    "NFCI",
+    "PAYEMS",
+    "PCEPI",
+    "PCEPILFE",
+    "RESBALNS",
+    "T10Y2Y",
+    "USREC",
+    "VIXCLS",
+    "W875RX1",
+    "WALCL"
+  ],
+  "historical_backtest_rerun_authorized": false,
+  "is_ready": true,
+  "locked_at_utc": "2026-08-07T16:23:05Z",
+  "r3_point_in_time_revision_safety_audit_required": true,
+  "regime_lower_level_input_contract_ready": true,
+  "repository_cleanup_authorized": false,
+  "stage": "R1",
+  "strategy_selection_authorized": false,
+  "warnings": [
+    "no_dedicated_trading_calendar_source_locked_R2_must_derive_or_bind_one",
+    "no_dedicated_symbol_universe_metadata_source_locked_R2_must_derive_or_bind_one",
+    "one_or_more_source_builder_series_are_declared_dormant_and_retained_as_documented_contract_drift",
+    "historical_FRED_point_in_time_revision_semantics_not_locked_R3_audit_required"
+  ]
+}

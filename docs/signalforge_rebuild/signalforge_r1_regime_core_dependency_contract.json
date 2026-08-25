@@ -1,0 +1,116 @@
+{
+  "core_module_count": 3,
+  "core_modules": [
+    {
+      "declared_regime_outputs": [
+        "volatility_regime"
+      ],
+      "exists": true,
+      "module": "src\\signalforge\\engines\\regime\\fred_source_builder.py",
+      "role": "current_regime_core",
+      "sha256": "0fdddef901e28e393d4917e3706cbe127c024ab1bb09996fc23a94be5cc2b7ae",
+      "signalforge_imports": [
+        "signalforge.data_sources.data_source_inventory"
+      ]
+    },
+    {
+      "declared_regime_outputs": [
+        "growth_regime",
+        "liquidity_regime",
+        "risk_environment",
+        "volatility_regime"
+      ],
+      "exists": true,
+      "module": "src\\signalforge\\engines\\regime\\fred_weekly_pipeline.py",
+      "role": "current_regime_core",
+      "sha256": "932703146f48968d64c717acd895da2739bee8113076dce299f48e9822ac8263",
+      "signalforge_imports": [
+        "signalforge.engines.regime.asset_class_policy",
+        "signalforge.engines.regime.options_policy"
+      ]
+    },
+    {
+      "declared_regime_outputs": [
+        "liquidity_regime",
+        "risk_environment",
+        "volatility_regime"
+      ],
+      "exists": true,
+      "module": "src\\signalforge\\engines\\regime\\market_proxy_overlay.py",
+      "role": "current_regime_core",
+      "sha256": "8c6b9df9ef8327a46fbffb10a3ba765cf25f3f7862d518f94f2d2c2818ccd7ab",
+      "signalforge_imports": []
+    }
+  ],
+  "locked_regime_outputs": [
+    "growth_regime",
+    "liquidity_regime",
+    "risk_environment",
+    "volatility_regime"
+  ],
+  "market_proxy_overlay_bound_to_market_price_authority": true,
+  "missing_core_modules": [],
+  "source_builder_contract": {
+    "all_uppercase_tokens_in_group_calls": [
+      "ANFCI",
+      "BAMLC0A0CM",
+      "BAMLH0A0HYM2",
+      "CPIAUCSL",
+      "CPILFESL",
+      "DGS10",
+      "DGS2",
+      "FEDFUNDS",
+      "GDPC1",
+      "INDPRO",
+      "M2SL",
+      "NFCI",
+      "PAYEMS",
+      "PCEPI",
+      "PCEPILFE",
+      "RESBALNS",
+      "T10Y2Y",
+      "USREC",
+      "VIXCLS",
+      "W875RX1",
+      "WALCL"
+    ],
+    "assignment_found": true,
+    "excluded_uppercase_group_tokens": [],
+    "exists": true,
+    "extraction_method": "FredSeriesGroup_field_binding",
+    "fred_series_group_fields": [
+      "group",
+      "series",
+      "required",
+      "description"
+    ],
+    "group_call_count": 7,
+    "parse_error": "",
+    "series_count": 21,
+    "series_ids": [
+      "ANFCI",
+      "BAMLC0A0CM",
+      "BAMLH0A0HYM2",
+      "CPIAUCSL",
+      "CPILFESL",
+      "DGS10",
+      "DGS2",
+      "FEDFUNDS",
+      "GDPC1",
+      "INDPRO",
+      "M2SL",
+      "NFCI",
+      "PAYEMS",
+      "PCEPI",
+      "PCEPILFE",
+      "RESBALNS",
+      "T10Y2Y",
+      "USREC",
+      "VIXCLS",
+      "W875RX1",
+      "WALCL"
+    ],
+    "sha256": "0fdddef901e28e393d4917e3706cbe127c024ab1bb09996fc23a94be5cc2b7ae",
+    "source_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\regime\\fred_source_builder.py"
+  }
+}

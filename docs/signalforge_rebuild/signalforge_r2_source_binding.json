@@ -1,0 +1,36 @@
+{
+  "R1_artifact_root": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\r1_v103_20260807T162256Z",
+  "artifact_type": "signalforge_r2_source_binding",
+  "artifact_version": "1.0.0",
+  "calendar_derivation": "distinct exact (decision_date,symbol) identities from market-price authority",
+  "market_price_authority": {
+    "authority_class": "canonical_source_raw",
+    "authority_role": "market_price_history",
+    "coverage_note": "rows=249482 dates=2021-06-01..2026-07-15",
+    "rebuild_consumers": [
+      "R2",
+      "R4"
+    ],
+    "sha256": "c8dd9f9138706ddab47277dd8467fc13b380a1ca8865bbbdc7b31d56cab20920",
+    "size_bytes": "133837870",
+    "source_path": "data\\canonical\\signalforge_pipeline\\00_qc_source_root\\source_raw\\market_price\\signalforge_qc_replay_market_price_behavior_input.json"
+  },
+  "market_price_observed_sha256": "c8dd9f9138706ddab47277dd8467fc13b380a1ca8865bbbdc7b31d56cab20920",
+  "market_price_observed_size_bytes": 133837870,
+  "option_contract_authority": {
+    "authority_class": "canonical_source_raw",
+    "authority_role": "option_contract_chain",
+    "coverage_note": "rows=3940855 dates=2021-06-01..2026-07-15",
+    "rebuild_consumers": [
+      "R2",
+      "R5"
+    ],
+    "sha256": "50e2496126b5010834e6ccbd30549f8abcc12794693c652f0009780dcea233d8",
+    "size_bytes": "3596246525",
+    "source_path": "data\\canonical\\signalforge_pipeline\\00_qc_source_root\\source_raw\\options_data\\signalforge_option_contract_execution_features_v21.jsonl"
+  },
+  "option_contract_observed_sha256": "50e2496126b5010834e6ccbd30549f8abcc12794693c652f0009780dcea233d8",
+  "option_contract_observed_size_bytes": 3596246525,
+  "symbol_membership_derivation": "observed symbol/date membership only; no symbol x date cross-product",
+  "trading_date_derivation": "distinct decision_date values present in market-price authority; no synthetic dates"
+}
