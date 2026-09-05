@@ -1,0 +1,27 @@
+{
+  "artifact_type": "signalforge_current_workflow_lock",
+  "files": {
+    "DECISIONS.md": {
+      "sha256": "6885d0a06b66faeda37bb6b95bd472e00a1d6bcdbcfd9a41b0347038c0908d41",
+      "size_bytes": 3259
+    },
+    "README.md": {
+      "sha256": "11e63315f537adf9a7627b5909e2147e88972383e1d65100546b68d4a2d83ee8",
+      "size_bytes": 5208
+    },
+    "signalforge_current_provenance_manifest.json": {
+      "sha256": "b454d13dac7f4c4af961bef87432a6aee9cbf285f10a78ef03930943e9860a99",
+      "size_bytes": 1588961
+    },
+    "signalforge_current_stage_status.json": {
+      "sha256": "ff614e223813a50553c502c8a8b5eb587436c3167081474de18e492249ac87b0",
+      "size_bytes": 10625
+    },
+    "signalforge_current_workflow.json": {
+      "sha256": "d379fb6939cab0a39a1693f36f0144e345830d7d0fa698cd87253234334d231e",
+      "size_bytes": 8463
+    }
+  },
+  "generated_utc": "2026-08-29T03:33:39.980425Z",
+  "runtime_version": "1.0.139"
+}

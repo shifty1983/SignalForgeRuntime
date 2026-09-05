@@ -1,0 +1,18 @@
+{
+  "artifact_type": "signalforge_thetadata_current_day_thetaclient_adapter_contract",
+  "current_day_behavior": {
+    "at_time_quote": "one wildcard attempt; existing proven v1.0.2 Greeks-driven quote decomposition on exact current-day provider constraint; otherwise normal v1.0.2 retry/fallback semantics",
+    "expiration_discovery": "ThetaClient expiration-list method on the already-authorized client",
+    "full_chain_scope": "all active expirations returned by ThetaClient, strike=*, right=both",
+    "greeks_eod": "explicit-expiration decomposition; no wildcard attempt",
+    "open_interest": "one wildcard attempt; explicit-expiration only on exact current-day provider constraint",
+    "provider_constraint_match": "Cannot fetch current-day data without specifying an expiration"
+  },
+  "historical_behavior": "unchanged permanent v1.0.2",
+  "new_external_transport_dependencies": [],
+  "persistence_finalization_certification": "unchanged v1.0.2",
+  "purpose": "repair current-day provider request shape without introducing a new transport",
+  "semantic_change": "provider request shape only for current-day acquisition",
+  "transport": "existing certified ThetaClient transport from v1.5.71c-c4 only",
+  "version": "1.0.5"
+}

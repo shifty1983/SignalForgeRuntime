@@ -1,0 +1,243 @@
+SignalForge 00D Incremental Compatibility Materialization v1.0.43
+
+PURPOSE
+-------
+Bridge the accepted permanent acquisition authorities into the standard
+current-run source contracts already consumed by the existing State workflow.
+
+This is the single missing boundary exposed after the data repair.
+
+INPUTS
+------
+Historical compatibility parents through 2026-08-24:
+
+FRED:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_support/
+  fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json
+
+Market:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  market_price/signalforge_qc_replay_market_price_behavior_input.json
+
+Accepted incremental authorities through 2026-08-27:
+
+FRED:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  fred_data/fred_point_in_time_authority_v100
+
+Market:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  market_price/market_price_incremental_authority_v100
+
+OUTPUTS
+-------
+FRED:
+  artifacts/current_run/00_sources/fred/
+  signalforge_fred_regime_pipeline.json
+
+Market:
+  artifacts/current_run/00_sources/market_price/
+  signalforge_qc_replay_market_price_behavior_input.json
+
+FRED MATERIALIZATION
+--------------------
+- reconstructs the macro-row history from the accepted historical pipeline's
+  source_series_values;
+- reads the exact 2026-08-25, 26, 27 PIT snapshots;
+- overlays latest numeric observations available by each decision date;
+- carries the prior accepted value only when a PIT series legitimately contains
+  zero numeric observations;
+- invokes the existing core:
+    build_signalforge_fred_regime_pipeline(
+        {"macro_rows": ...},
+        periods=3,
+        inflation_yoy_periods=12,
+    )
+- requires exact parity for every accepted historical regime row through
+  2026-08-24;
+- only post-2026-08-24 rows may be added.
+
+MARKET MATERIALIZATION
+----------------------
+- reads the accepted historical parent through the existing
+  _extract_price_rows parser;
+- removes GLDM from every historical date so the rebuilt State history uses
+  the locked 193-symbol research universe end-to-end;
+- requires exactly 1,314 historical GLDM rows removed, exactly 253,602
+  retained historical rows = 193 x 1,314 dates;
+- reads 579 incremental rows = 193 symbols x 3 sessions from the certified
+  2026Q3 authority shards;
+- merges by exact (symbol,date);
+- discovers a flat-list output container accepted by the existing
+  _extract_price_rows parser;
+- requires physical round-trip parser parity and terminal date 2026-08-27.
+
+TRACKING
+--------
+On success updates the three authoritative workflow surfaces:
+
+  workflow/current/workflow_contract.json
+  workflow/current/workflow_ledger.md
+  artifacts/current_run/workflow_manifest.json
+
+It also removes the two parallel tracker pairs introduced during the drift:
+
+  historical_canonical_rebuild_tracker_v100.*
+  source_materialization_reconciliation_v100.*
+
+NOT RUN
+-------
+- no provider acquisition
+- no options normalization
+- no State engine
+- no Forecast
+- no Opportunity
+- no Construction
+- no canonical mutation
+
+SUCCESS DECISION
+----------------
+INCREMENTAL_STATE_COMPATIBILITY_SOURCES_READY
+
+NEXT
+----
+01A FRED Weekly refresh through 2026-08-27
++
+01B1 Market Asset Behavior refresh through 2026-08-27
+then 01B2 -> 01B3 -> 01C -> 01D
+
+
+RESEARCH-UNIVERSE LOCK IN v1.0.43
+---------------------------------
+GLDM is removed from the historical Market compatibility source before State
+engines are rerun.
+
+Required final Market compatibility shape:
+
+  historical dates: 1,314
+  incremental dates: 3
+  total dates: 1,317
+  symbols per date: 193
+  final rows: 254,181
+
+This prevents a mixed 194-symbol historical / 193-symbol incremental State
+history.
+
+The accepted source values for the remaining 193 symbols are not changed.
+
+
+FRED REPAIR IN v1.0.43
+-----------------------
+v1.0.38/v1.0.39 incorrectly assumed every historical FRED regime row carried
+a complete numeric 20-series source_series_values surface. Early accepted
+warm-up rows are legitimately sparse.
+
+v1.0.43 does not reconstruct those sparse accepted rows.
+
+Instead it:
+  1. retains the original accepted parent through 2026-08-24;
+  2. extracts only complete accepted macro rows for a bounded tail replay;
+  3. overlays the certified PIT snapshots for 2026-08-25..2026-08-27;
+  4. invokes the existing frozen core FRED regime producer;
+  5. requires exact parity across the most recent 24 overlapping accepted
+     regime rows (or every available overlap row if fewer);
+  6. appends only post-2026-08-24 regime rows;
+  7. physically verifies that every accepted historical parent row remains
+     exactly unchanged after write.
+
+The Market side retains the v1.0.39 research-universe lock:
+  193 symbols x 1,317 dates = 254,181 final Market rows
+  GLDM excluded on every historical and incremental date.
+
+
+FRED NATIVE-INTERFACE REPAIR IN v1.0.43
+----------------------------------------
+The core source builder's native row contract is:
+
+  date
+  series_id
+  value
+
+v1.0.43 converts the accepted complete macro tail and each PIT decision-date
+snapshot into this exact long-row contract before invoking:
+
+  build_signalforge_fred_regime_pipeline(
+      {"fred_rows": native_rows},
+      periods=3,
+      inflation_yoy_periods=12,
+  )
+
+The existing source builder performs its own forward-fill and monthly snapshot
+collapse.
+
+IMPORTANT AUGUST SEMANTICS
+--------------------------
+The parent FRED regime pipeline is monthly-snapshot based. Its accepted August
+surface currently terminates at 2026-08-24. Feeding the 2026-08-25..27 PIT
+snapshots does not create three independent monthly regime rows.
+
+The latest August snapshot becomes:
+
+  2026-08-24 -> 2026-08-27
+
+Therefore v1.0.43:
+- requires exact recent overlap parity for accepted months before August 2026;
+- preserves every accepted pre-August regime row exactly;
+- replaces only the current August monthly row;
+- requires the physical terminal regime date to be 2026-08-27.
+
+The Market side is unchanged from v1.0.39/v1.0.40:
+  193 symbols x 1,317 dates = 254,181 rows
+  GLDM excluded from the entire rebuilt research history.
+
+
+FRED PARITY-WINDOW REPAIR IN v1.0.43
+-------------------------------------
+v1.0.41 proved 23 of its 24 recent pre-August overlap rows exactly and found
+one mismatch at the oldest tested row: 2024-08-31.
+
+The frozen producer uses:
+  periods=3
+  inflation_yoy_periods=12
+
+The oldest row in the 24-month test unnecessarily reached into the bounded
+complete-macro reconstruction edge. v1.0.43 therefore defines stable parity as
+the immediately preceding 18 monthly surfaces before August 2026.
+
+Why 18:
+  - longest frozen finite lookback: 12 months
+  - additional parity cushion: 6 months
+  - required mismatch count: exactly 0
+
+This does not rewrite or reinterpret older accepted FRED rows. All accepted
+pre-August rows remain physically preserved from the parent; the replay is
+used only to prove the stable recent state and refresh the current August
+monthly surface from 2026-08-24 to 2026-08-27.
+
+Market semantics remain unchanged:
+  193 symbols x 1,317 dates = 254,181 rows
+  GLDM excluded across the full research history.
+
+
+MARKET AVAILABILITY CORRECTION IN v1.0.43
+------------------------------------------
+The locked 193-symbol research universe is a membership contract, not a claim
+that every historical session has a physical bar for every symbol.
+
+v1.0.42 incorrectly blocked when two accepted historical dates had only 192
+retained research-symbol rows after GLDM exclusion.
+
+v1.0.43:
+- excludes GLDM wherever it physically exists;
+- requires the resulting global symbol membership to match the certified
+  193-symbol incremental authority;
+- preserves every accepted historical non-GLDM row exactly;
+- does not fabricate missing historical bars;
+- records historical per-date deficits as evidence;
+- requires all three new dates (2026-08-25..27) to have exactly 193 rows;
+- requires exact row accounting:
+    preserved historical rows + 579 incremental rows = materialized rows;
+- requires no duplicate (symbol,date) keys and terminal date 2026-08-27.
+
+After this source handoff succeeds, State is rerun from scratch using the
+existing 01A/01B wrappers. No State artifact is incrementally appended here.

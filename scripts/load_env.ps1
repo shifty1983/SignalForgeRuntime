@@ -25,3 +25,6 @@ Get-Content $Path | ForEach-Object {
 "ENV_LOADED"
 "QC_USER_ID loaded: " + [bool]$env:QC_USER_ID
 "QC_API_TOKEN loaded: " + [bool]$env:QC_API_TOKEN
+"APCA_API_KEY_ID loaded: " + [bool]$env:APCA_API_KEY_ID
+"APCA_API_SECRET_KEY loaded: " + [bool]$env:APCA_API_SECRET_KEY
+

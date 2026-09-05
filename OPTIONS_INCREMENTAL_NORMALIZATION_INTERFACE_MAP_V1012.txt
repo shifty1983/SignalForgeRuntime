@@ -1,0 +1,15 @@
+SignalForge Options Incremental Normalization Interface Map v1.0.12
+
+The exact source identities are now locked. This package does not search for
+anything and does not score candidates.
+
+It reads only the five exact frozen Python implementations and emits:
+- exact function signatures
+- builder CLI arguments
+- calls from the builder into normalization helpers
+- relevant source excerpts into a current-run JSON detail artifact
+
+No RAW or normalized authority is modified.
+
+This is the final implementation-interface step before writing the bounded
+incremental normalized-authority adapter.

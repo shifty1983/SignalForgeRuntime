@@ -1,0 +1,44 @@
+SignalForge ThetaClient Current-Day Adapter v1.0.5
+===================================================
+
+This revision removes the v1.0.4 localhost REST / Theta Terminal dependency.
+
+It uses only the existing certified ThetaClient transport already used by the
+historical RAW authority.
+
+Current-day behavior:
+  Greeks EOD:
+    ThetaClient expiration-list method
+    -> explicit expiration calls
+    -> strike=* / right=both
+
+  Open Interest:
+    one existing wildcard request
+    -> only if provider returns the exact current-day expiration constraint,
+       use the same ThetaClient expiration list and explicit expirations.
+
+  At-time quote:
+    one existing wildcard request
+    -> only if provider returns the exact current-day expiration constraint,
+       use the existing v1.0.2 same-day-Greeks quote decomposition.
+    -> other failures retain the v1.0.2 retry/fallback semantics.
+
+Historical dates are exactly v1.0.2.
+
+No new provider transport is introduced.
+No localhost endpoint is used.
+Theta Terminal is not required.
+Persistence, finalization, receipts, state DB, and incremental certification
+remain owned by v1.0.2.
+
+IMPORTANT:
+The package does not replace the stable run_signalforge_data_acquisition.ps1.
+First prove the one-symbol current-day adapter:
+
+  .\run_signalforge_options_current_day_canary_v105.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -Date "2026-08-27" `
+      -Symbol "SPY" `
+      -Workers 1
+
+If green, use/promote run_signalforge_data_acquisition_v105.ps1.

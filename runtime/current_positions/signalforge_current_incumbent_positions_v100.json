@@ -1,0 +1,23 @@
+{
+  "artifact_type": "signalforge_current_incumbent_positions_snapshot_v100",
+  "as_of_timestamp": "2026-09-02T15:34:20.212229Z",
+  "authoritative_zero_incumbents": true,
+  "environment": "PAPER",
+  "leg_count": 0,
+  "position_count": 0,
+  "positions": [],
+  "schema_version": "1.0.0",
+  "snapshot_id": "alpaca_paper_e6b5757b79cb848855720c0b",
+  "source_metadata": {
+    "account_blocked": false,
+    "account_identity_sha256": "2a1cda6c3de24cdbfb889b0e07ed458178cb317351f26983d3cf390dd26ca382",
+    "account_status": "ACTIVE",
+    "broker": "ALPACA",
+    "multi_leg_structure_inference_executed": false,
+    "option_position_contract_enrichment_failure_count": 0,
+    "positions_endpoint": "/v2/positions",
+    "trading_api_host": "https://paper-api.alpaca.markets",
+    "trading_blocked": false
+  },
+  "source_system": "ALPACA_TRADING_API_V2_POSITIONS"
+}

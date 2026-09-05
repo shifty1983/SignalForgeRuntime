@@ -1,0 +1,14 @@
+SignalForge workflow/current acquisition v1.0.5 update
+
+Updates in-place:
+  workflow/current/workflow_contract.json
+  workflow/current/workflow_ledger.md
+
+The updater preserves all existing contract keys, adds/updates only the top-level permanent_data_acquisition lock, appends one idempotent ASCII Markdown ledger section, validates both outputs, and rolls both files back if either update fails.
+
+Run:
+  .\update_signalforge_workflow_current_acquisition_v105.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime"
+
+Expected final decision:
+  WORKFLOW_CURRENT_UPDATED

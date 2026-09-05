@@ -1,0 +1,14 @@
+usage: r1b.py [-h] --repo-root REPO_ROOT --r1b-artifact-root R1B_ARTIFACT_ROOT
+              --shadow-producer SHADOW_PRODUCER --patch-lock PATCH_LOCK
+              --canonical-fred-regime CANONICAL_FRED_REGIME
+              --output-dir OUTPUT_DIR
+
+options:
+  -h, --help            show this help message and exit
+  --repo-root REPO_ROOT
+  --r1b-artifact-root R1B_ARTIFACT_ROOT
+  --shadow-producer SHADOW_PRODUCER
+  --patch-lock PATCH_LOCK
+  --canonical-fred-regime CANONICAL_FRED_REGIME
+  --output-dir OUTPUT_DIR
+

@@ -1,0 +1,190 @@
+{
+  "architecture_state": "LOCKED_CURRENT_INTENT",
+  "artifact_type": "signalforge_current_intended_workflow_contract",
+  "construction_search_internal_runtime": [
+    "bounded physical contract search",
+    "valid structure generation through live Construction registry/validators",
+    "explicit forecast-conditioned scenario model",
+    "multi-time settlement where required",
+    "mark-to-market option/structure repricing",
+    "candidate payoff-distribution metrics",
+    "theoretical Pareto/candidate retention"
+  ],
+  "current_data_date": "2026-08-27",
+  "decision_date": "2026-08-28",
+  "execution_fill_internal_runtime": [
+    "fill probability",
+    "expected fill price/slippage",
+    "transaction/execution cost",
+    "capacity",
+    "time-to-fill",
+    "partial-fill risk",
+    "legging risk",
+    "execution confidence",
+    "execution-adjusted candidate value"
+  ],
+  "historical_expectancy_role": {
+    "allowed_roles": [
+      "historical calibration",
+      "forecast validation",
+      "valuation calibration",
+      "model residual/error analysis",
+      "prior/shrinkage evidence where explicitly designed",
+      "execution calibration once fill outcomes exist",
+      "portfolio calibration/monitoring"
+    ],
+    "live_selector": false,
+    "prohibited_role": "Do not restore historical expectancy as the primary live structure eligibility/ranking stage without an explicit architecture decision change."
+  },
+  "implementation_sequence": [
+    "COMPLETED: current State / Forecast / Opportunity surfaces",
+    "COMPLETED: exact current option chain",
+    "COMPLETED: Opportunity + Forecast Structure Search Request",
+    "COMPLETED: adaptive forecast-conditioned search envelope",
+    "COMPLETED: live registry-reconciled bounded topology",
+    "COMPLETED: validator-bound 20-family Construction canary",
+    "COMPLETED: producer-native Forecast semantic contract",
+    "COMPLETED: existing horizon repricer capability check (none proven)",
+    "ACTIVE NEXT: build forecast-horizon mark-to-market repricing kernel canary",
+    "THEN: build explicit forecast-conditioned scenario model",
+    "THEN: build multi-time structure valuation and metrics",
+    "THEN: retain theoretical Pareto-relevant candidates",
+    "THEN: build Execution/Fill model",
+    "THEN: compute execution-adjusted value",
+    "THEN: build/complete Portfolio Allocation",
+    "THEN: order/paper runtime handoff"
+  ],
+  "locked_decisions": [
+    {
+      "decision": "State -> Forecast -> Opportunity -> Construction/Search -> Execution/Fill -> Portfolio Allocation.",
+      "id": "D001",
+      "title": "Six-problem live decision architecture"
+    },
+    {
+      "decision": "Do not insert Strategy Family Eligibility between Opportunity and Construction/Search.",
+      "id": "D002",
+      "title": "No Strategy Family Eligibility in current live path"
+    },
+    {
+      "decision": "Opportunity supplies characterization/context; it does not duplicate Forecast numeric payloads.",
+      "id": "D003",
+      "title": "Forecast remains quantitative authority"
+    },
+    {
+      "decision": "Do not enumerate the full grammatical contract Cartesian universe. Use actual expirations, forecast-conditioned strike geometry, and the live Construction registry/validators.",
+      "id": "D004",
+      "title": "Bounded forecast-conditioned Construction"
+    },
+    {
+      "decision": "Historical expectancy is demoted from the primary live ranking mechanism to calibration, validation, prior/shrinkage, and model-monitoring evidence.",
+      "id": "D005",
+      "title": "Forecast-conditioned valuation replaces historical expectancy as live structure selector"
+    },
+    {
+      "decision": "Do not fold liquidity/fill heuristics into theoretical Construction valuation. The Execution/Fill layer remains required after theoretical candidate valuation/retention.",
+      "id": "D006",
+      "title": "Execution/Fill model is required and separate"
+    },
+    {
+      "decision": "Build forecast-horizon mark-to-market repricing as part of the valuation subsystem inside Construction/Search, not as a new top-level decision stage.",
+      "id": "D007",
+      "title": "Repricing is an internal Construction/Search capability"
+    },
+    {
+      "decision": "Calendars/diagonals may require settlement of a near leg before the main forecast horizon and mark-to-market valuation of surviving legs later. Scenario valuation must support this path.",
+      "id": "D008",
+      "title": "Multi-time valuation for cross-expiry structures"
+    },
+    {
+      "decision": "Use the producer-native v1.4.8 semantic contract. Build an explicit downstream scenario model rather than imposing the retired v1.0.132 cross-field moment identity.",
+      "id": "D009",
+      "title": "Forecast descriptors are not a presumed three-moment joint distribution"
+    },
+    {
+      "decision": "Construction/Search produces theoretical forecast-conditioned value. Execution produces fill/slippage/cost/capacity estimates. Portfolio consumes execution-adjusted value.",
+      "id": "D010",
+      "title": "Separate theoretical value from executable value"
+    }
+  ],
+  "portfolio_internal_runtime": [
+    "expected execution-adjusted value",
+    "correlation",
+    "beta",
+    "vega",
+    "theta",
+    "sector/regime concentration",
+    "tail overlap",
+    "capital requirements",
+    "diversification"
+  ],
+  "prohibited_drift": [
+    "Do not reinsert Strategy Family Eligibility into the live path.",
+    "Do not restore historical expectancy as the primary live structure selector without an explicit architecture decision change.",
+    "Do not collapse theoretical Construction value and Execution/Fill feasibility into one opaque gate.",
+    "Do not treat Opportunity as the numeric Forecast authority.",
+    "Do not use stale v21 option-chain compatibility data for current Construction.",
+    "Do not use forward_* historical labels as live Forecast values.",
+    "Do not return to full Cartesian contract enumeration.",
+    "Do not reuse the retired v1.0.132 three-field moment/Jensen gate.",
+    "Do not silently skip the Execution/Fill model after theoretical valuation."
+  ],
+  "runtime_version": "1.0.136",
+  "runtime_workflow": [
+    "01 State Estimation",
+    "02 Forecast",
+    "03 Opportunity Characterization",
+    "04 Construction/Search: bounded candidate generation",
+    "04 Construction/Search: forecast-conditioned scenario valuation",
+    "04 Construction/Search: theoretical candidate retention/Pareto set",
+    "05 Execution/Fill Model",
+    "05 Execution-adjusted candidate value",
+    "06 Portfolio Allocation",
+    "07 Order/Paper Runtime Handoff"
+  ],
+  "superseded_or_diagnostic_history": [
+    {
+      "reason": "Opportunity-only Structure Search Request lacked quantitative Forecast payload.",
+      "version": "v1.0.115"
+    },
+    {
+      "reason": "Selected stale v21 compatibility option snapshot; diagnostic only.",
+      "version": "v1.0.116"
+    },
+    {
+      "reason": "Blocked because it consumed defective v1.0.115 search requests.",
+      "version": "v1.0.121"
+    },
+    {
+      "reason": "Selected historical training/outcome forecast history with forward_* labels; rejected to prevent leakage.",
+      "version": "v1.0.123"
+    },
+    {
+      "reason": "Fixed continuous DTE windows rejected; replaced by adaptive actual-expiry search.",
+      "version": "v1.0.126"
+    },
+    {
+      "reason": "Naive literal grammar-name presence test; superseded by live registry reconciliation v1.0.129.",
+      "version": "v1.0.128"
+    },
+    {
+      "reason": "External checker representation mismatch and diagonal same-strike topology issue; superseded by v1.0.131.",
+      "version": "v1.0.130"
+    },
+    {
+      "reason": "Imposed unauthorized three-field moment/Jensen identity; retired by v1.0.133/v1.0.134.",
+      "version": "v1.0.132"
+    },
+    {
+      "reason": "Accepted diagnostic characterization; its semantic conclusions were codified by v1.0.134.",
+      "version": "v1.0.133"
+    }
+  ],
+  "top_level_decision_problems": [
+    "State Estimation",
+    "Forecast",
+    "Opportunity Characterization",
+    "Structure Construction/Search",
+    "Execution/Fill",
+    "Portfolio Allocation"
+  ]
+}

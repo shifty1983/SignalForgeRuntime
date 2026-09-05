@@ -1,0 +1,10 @@
+{
+  "accepted_decision": "MARKET_ANCHORED_MARK_TO_MARKET_REPRICING_KERNEL_PROVEN",
+  "accepted_stage_id": "04h_mark_to_market_pricer",
+  "artifact_type": "signalforge_current_workflow_stage_acceptance",
+  "decision": "CURRENT_WORKFLOW_UPDATED_FOR_STAGE_04H_V1138",
+  "is_ready": true,
+  "next_stage_id": "04i_forecast_scenario_model",
+  "runtime_version": "1.0.138",
+  "workflow_backup": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\workflow\\current\\_history\\20260829T030537Z"
+}

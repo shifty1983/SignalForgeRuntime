@@ -1,0 +1,40 @@
+SignalForge Options 2026Q3 Normalized Authority Promotion v1.0.18
+
+Input
+-----
+The already-built reusable v1.0.17 candidate:
+  artifacts/current_run/00_sources/options/
+    incremental_normalization_q3_v1017/staging_authority/
+
+Promotion scope
+---------------
+579 ledgers x 4 normalized categories = 2,316 payload replacements.
+579 per-ledger receipts are regenerated with the frozen v1.5.76b
+write_receipt implementation.
+
+Before any canonical mutation the package:
+1. requires the v1.0.17 candidate to be green;
+2. reproduces the certified SPY 2026Q2 receipt with frozen write_receipt;
+3. prepares every payload and receipt as .next;
+4. verifies staged -> .next SHA for every payload;
+5. validates every generated receipt as JSON.
+
+Promotion is rollback-safe:
+- current target -> .previous
+- .next -> current
+- post-promotion payload SHA certification
+- receipt validation
+- incremental readiness lock
+- workflow/current contract + ledger update
+- only then are .previous files deleted
+
+On any failure, promoted files and workflow/current are rolled back.
+
+The parent historical v1.5.77a readiness lock is preserved. A new incremental
+readiness lock extends normalized coverage through 2026-08-27.
+
+Success decision:
+  OPTION_DATASET_INCREMENTAL_READY_FOR_STATE
+
+Next:
+  incremental FRED regime derivation + Market asset behavior.

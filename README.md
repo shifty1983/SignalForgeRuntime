@@ -1,21 +1,14 @@
-﻿# SignalForge Runtime
+# Workflow ledger encoding repair
 
-Clean runtime build for the locked V3.2.2 paper candidate.
+The previous ledger was corrupted because a PowerShell double-quoted here-string
+interpreted Markdown/backslash content and Unicode tree glyphs were not preserved
+cleanly in the local display.
 
-This repo is for:
-- source code
-- rulebooks
-- schemas/contracts
-- runtime process code
-- broker rehearsal logic
-- small golden fixtures
-- docs
+This repair:
 
-This repo does not track:
-- generated artifacts
-- large historical ledgers
-- raw QuantConnect data
-- optimization sweeps
-- replay outputs
+- uses ASCII-only tree characters;
+- writes the ledger from a literal single-quoted PowerShell here-string;
+- preserves Windows paths exactly;
+- does not modify workflow artifacts or canonical data.
 
-The historical V3.2.2 seed bundle is stored outside Git.
+Run `tools\workflow\repair_workflow_ledger.ps1`.

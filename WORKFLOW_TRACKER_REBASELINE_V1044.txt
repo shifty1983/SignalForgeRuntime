@@ -1,0 +1,35 @@
+SignalForge Workflow Tracker Rebaseline v1.0.44
+
+This package does not rerun data acquisition, source materialization, State,
+Forecast, Opportunity, Construction, Outcomes, or Expectancy.
+
+It exists because v1.0.43 completed FRED and Market source materialization but
+failed afterward while writing an obsolete ledger field:
+  KeyError: new_regime_dates
+
+The package first validates the physical v1.0.43 outputs:
+- FRED terminal date 2026-08-27
+- FRED stable-tail parity mismatches 0
+- Market 254,179 rows
+- Market 193 symbols
+- Market 1,317 dates
+- GLDM absent
+- duplicate symbol/date keys 0
+- 193 rows on each of 2026-08-25, 26, 27
+- two preserved historical availability-deficit dates
+
+Only after those validations pass does it replace the three authoritative
+tracking surfaces with a clean current-state tracker:
+
+  workflow/current/workflow_contract.json
+  workflow/current/workflow_ledger.md
+  artifacts/current_run/workflow_manifest.json
+
+It also removes the parallel tracker/reconciliation files introduced during
+workflow drift.
+
+Decision:
+  WORKFLOW_TRACKER_REBASELINED_TO_VERIFIED_PHYSICAL_STATE
+
+Next gate:
+  RUN_01A_FRED_WEEKLY_STATE

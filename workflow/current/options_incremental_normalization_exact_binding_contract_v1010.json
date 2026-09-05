@@ -1,0 +1,18 @@
+{
+  "artifact_type": "signalforge_options_incremental_normalization_exact_binding_contract",
+  "authority_mutation": "NONE",
+  "bindings": {
+    "historical_normalization_builder_v1576b": "tools/workflow/options/build_thetadata_full_normalized_authority_v1576b.py",
+    "normalization_common_v1576a": "tools/workflow/options/thetadata_normalization_v1576_common.py",
+    "normalization_common_v1576b": "tools/workflow/options/thetadata_normalization_v1576b_common.py",
+    "oi_latest_timestamp_conflict_resolution_v1576d": "tools/workflow/options/resolve_thetadata_oi_timestamp_conflicts_v1576d.py",
+    "raw_to_normalized_parity_certifier_v1577a": "tools/workflow/options/certify_thetadata_raw_to_normalized_parity_v1577a.py"
+  },
+  "excluded_as_non_builder": {
+    "conflict_reconciliation": "tools/workflow/options/reconcile_thetadata_conflicting_duplicates_v1576c.py",
+    "semantic_canary": "tools/workflow/options/run_thetadata_normalization_semantic_canary_v1576a.py"
+  },
+  "next_gate": "BUILD_INCREMENTAL_NORMALIZED_AUTHORITY_ADAPTER",
+  "purpose": "lock the exact frozen normalization implementation after deterministic filename resolution",
+  "version": "1.0.10"
+}

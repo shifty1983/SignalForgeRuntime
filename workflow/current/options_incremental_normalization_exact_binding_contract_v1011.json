@@ -1,0 +1,30 @@
+{
+  "artifact_type": "signalforge_options_incremental_normalization_exact_binding_contract",
+  "authority_mutation": "NONE",
+  "bindings": {
+    "historical_normalization_builder_v1576b": {
+      "path": "tools/workflow/options/build_thetadata_full_normalized_authority_v1576b.py",
+      "sha256": "d1b7f152bf5d24796ad6d925d9a5ffcf3ce4088888a0695d1e58e0be37262730"
+    },
+    "normalization_common_v1576a": {
+      "path": "tools/workflow/options/thetadata_normalization_v1576_common.py",
+      "sha256": "52d8636582b04b132c1f58cc4788295cfef041fd019940607b6b7bcdf0ebe860"
+    },
+    "normalization_common_v1576b": {
+      "path": "tools/workflow/options/thetadata_normalization_v1576b_common.py",
+      "sha256": "83e7d4402931681ab6931247b389f5c6d9fe32c4c20de2b85588875980052b1b"
+    },
+    "oi_latest_timestamp_conflict_resolution_v1576d": {
+      "path": "tools/workflow/options/resolve_thetadata_oi_timestamp_conflicts_v1576d.py",
+      "sha256": "ecee63744339287a46538cff9486e1e19fa336755d10c05aefe034f11ceb3db1"
+    },
+    "raw_to_normalized_parity_certifier_v1577a": {
+      "path": "tools/workflow/options/certify_thetadata_raw_to_normalized_parity_v1577a.py",
+      "sha256": "ed377c064944ed49fc8ffef1a24b69d729ed5862bb72b475286a0bfe12e485a2"
+    }
+  },
+  "decision_if_all_match": "INCREMENTAL_NORMALIZATION_EXACT_BINDING_READY",
+  "next_gate": "BUILD_INCREMENTAL_NORMALIZED_AUTHORITY_ADAPTER",
+  "repair": "replace brittle source-literal semantic marker checks with exact installed SHA256 identity lock",
+  "version": "1.0.11"
+}

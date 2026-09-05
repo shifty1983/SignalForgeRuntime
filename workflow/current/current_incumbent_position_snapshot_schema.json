@@ -1,0 +1,58 @@
+{
+  "allowed_environment_values": [
+    "PAPER",
+    "SIMULATED"
+  ],
+  "allowed_leg_side_values": [
+    "LONG",
+    "SHORT"
+  ],
+  "artifact_type": "signalforge_current_incumbent_position_snapshot_schema",
+  "canonical_snapshot_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\runtime\\current_positions\\signalforge_current_incumbent_positions_v100.json",
+  "forward_decision_semantics": {
+    "entry_basis_role": "ACCOUNTING_AND_PNL_ATTRIBUTION_ONLY",
+    "historical_entry_cost_is_forward_action_utility": false,
+    "hold_must_be_affirmative_action": true,
+    "incumbent_action_baseline": "CURRENT_EXECUTABLE_LIQUIDATION_VALUE",
+    "incumbent_ownership_priority": false
+  },
+  "optional_leg_fields": [
+    "average_entry_price",
+    "broker_contract_id",
+    "expiration",
+    "strike",
+    "option_right"
+  ],
+  "optional_position_fields": [
+    "current_operator",
+    "opened_at",
+    "entry_net_price",
+    "accounting_cost_basis",
+    "broker_position_id"
+  ],
+  "positions_type": "LIST",
+  "required_leg_fields": [
+    "contract_identifier",
+    "side",
+    "structure_leg_quantity"
+  ],
+  "required_position_fields": [
+    "position_id",
+    "symbol",
+    "structure_quantity",
+    "legs"
+  ],
+  "required_top_level_fields": [
+    "artifact_type",
+    "schema_version",
+    "snapshot_id",
+    "as_of_timestamp",
+    "environment",
+    "source_system",
+    "positions"
+  ],
+  "schema_version": "1.0.445mftfiddaeccbambpz",
+  "snapshot_artifact_type": "signalforge_current_incumbent_positions_snapshot_v100",
+  "snapshot_schema_version": "1.0.0",
+  "zero_incumbent_semantics": "positions=[] IS authoritative zero incumbents only when this canonical snapshot is written by the bound runtime/account source"
+}

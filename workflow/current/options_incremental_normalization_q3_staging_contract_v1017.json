@@ -1,0 +1,22 @@
+{
+  "artifact_type": "signalforge_options_incremental_normalization_q3_staging_contract",
+  "authority_mutation": "NONE",
+  "candidate_is_reusable_for_promotion": true,
+  "frozen_engine": "tools/workflow/options/thetadata_normalization_v1576b_common.py::process_ledger",
+  "next_gate": "PROMOTE_STAGED_2026Q3_NORMALIZED_CANDIDATE",
+  "post_build_policy": "if conflicts are nonzero, stop before promotion and apply only frozen v1.5.76c/v1.5.76d resolution required by those staged conflicts",
+  "purpose": "build the actual bounded 2026Q3 normalized candidate for all 193 symbols x 3 streams using frozen v1.5.76b process_ledger",
+  "target": {
+    "ledger_count": 579,
+    "newly_acquired_dates": [
+      "2026-08-25",
+      "2026-08-26",
+      "2026-08-27"
+    ],
+    "quarter": 3,
+    "stream_count": 3,
+    "symbol_count": 193,
+    "year": 2026
+  },
+  "version": "1.0.17"
+}

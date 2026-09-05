@@ -1,0 +1,25 @@
+SignalForge v1.4.8 corrected completion + preservation reconciliation
+v1.0.369 / v1.0.370
+
+v1369 fixes only the v1368 schema assumption:
+- v1268 summary is_ready=True is authoritative producer completion state.
+- exact corrected 1,313-date authority coverage is independently scanned.
+- the summary is NOT required to expose a completed_target_dates scalar.
+- zero missing corrected required dates + producer is_ready=True closes completion.
+
+v1370 then performs the narrow preservation proof:
+- exact frozen v1269 SHA
+- old 1,282 dates subset of corrected 1,313
+- exactly 31 additive dates
+- frozen runner completed-prefix/resume semantics
+- decision-date partition write semantics
+- temporary/atomic partition write semantics
+
+The preservation claim is intentionally limited:
+    write-set semantic preservation
+
+It does NOT invent a byte-for-byte snapshot claim after the interrupted wrapper.
+
+No Forecast replay.
+No canonical mutation.
+No workflow/current mutation.

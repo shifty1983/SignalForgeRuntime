@@ -1,0 +1,27 @@
+SignalForge Options Incremental Normalization Binding v1.0.7
+
+v1.0.6 correctly refused to proceed but its scoring logic was too permissive:
+it selected the binding resolver itself as the historical v1.5.76 builder.
+
+v1.0.7 fixes only that implementation-binding defect.
+
+It:
+- excludes binding/inspection scripts;
+- requires v1576-specific filename/version evidence for the historical builder;
+- excludes v1576d conflict and v1577 parity scripts from the builder role;
+- requires normalized-authority, expired-row, and duplicate semantics;
+- hard-gates the v1576d OI resolver;
+- hard-gates the v1577a parity certifier;
+- treats ambiguity only among files that pass the exact role gate.
+
+No RAW or normalized authority is modified.
+
+Run:
+  .\run_signalforge_options_incremental_normalization_binding_v107.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime"
+
+Target:
+  selected bindings: 3 / 3
+  ambiguous roles:   0
+  blocker count:     0
+  decision:          INCREMENTAL_NORMALIZATION_BINDING_READY

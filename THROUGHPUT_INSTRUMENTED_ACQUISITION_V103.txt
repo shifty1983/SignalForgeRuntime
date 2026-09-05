@@ -1,0 +1,47 @@
+SignalForge Throughput-Instrumented Acquisition v1.0.3
+=======================================================
+
+Purpose
+-------
+Measure the permanent acquisition runtime before running the full 193-symbol
+catch-up. v1.0.3 intentionally DOES NOT change any v1.0.2 provider, persistence,
+retry, quote-fallback, or certification semantics.
+
+Options telemetry
+-----------------
+Each provider request emits:
+  stream / symbol / date
+  row count
+  elapsed seconds
+  rows/sec
+  attempts
+  whether expiration decomposition was used
+  fallback expiration count
+  fallback elapsed seconds
+  estimated wildcard/retry time
+
+Outputs
+-------
+artifacts/current_run/00_sources/options/
+  thetadata_throughput_instrumentation_v103/
+    thetadata_request_throughput_v103.csv
+    thetadata_throughput_v103_summary.json
+    throughput_canary_selection_v103.json
+
+The summary includes a simple concurrency-adjusted projection for one
+193-symbol session. It is a sizing estimate, not a provider SLA.
+
+Recommended next run
+--------------------
+Use one NEW session so the selected symbols are actually acquired:
+
+  .\run_signalforge_options_throughput_canary_v103.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -Date "2026-08-26" `
+      -SampleCount 10 `
+      -Workers 4
+
+The selector uses the certified 2026-08-24 historical at_time_quote row-count
+distribution and samples small through large chains automatically.
+
+Do not use -Force. Existing completed/pending states stay resumable.

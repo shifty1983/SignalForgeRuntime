@@ -1,0 +1,17 @@
+SignalForge Options Incremental Normalization Canary v1.0.14
+
+v1.0.13 should be stopped if it is still sitting immediately after its header.
+Its descriptor discovery recursively read every JSON/JSONL file under the
+normalized authority and was unnecessarily broad.
+
+v1.0.14 removes that scan.
+
+It:
+- reads only small metadata files under receipt/manifest/metadata/ledger dirs;
+- otherwise does filename-only discovery for the single SPY 2026Q2 quote ledger;
+- prints progress before every potentially nontrivial step;
+- runs the exact frozen v1.5.76b process_ledger only after the canary is resolved;
+- writes only to current-run staging;
+- compares staged payload SHA256 with the existing certified payload.
+
+No RAW or normalized authority is modified.

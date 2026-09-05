@@ -1,0 +1,24 @@
+SignalForge Options Normalization Canary Logical Parity v1.0.15
+
+v1.0.14 proved the frozen v1.5.76b `process_ledger` runs successfully, but the
+four staged compressed payload SHA256 values did not equal the final certified
+authority.
+
+Compressed SHA mismatch alone is not enough to conclude semantic drift.
+
+v1.0.15 reads ONLY the four exact staged/certified pairs already recorded by
+v1.0.14 and compares them at four levels:
+
+1. compressed file SHA256
+2. decompressed ordered NDJSON SHA256
+3. canonicalized JSON ordered SHA256
+4. canonicalized row multiset fingerprint (order-independent)
+
+If all four pairs are logically identical, the canary is accepted even when
+compressed bytes differ.
+
+If logical rows genuinely differ, v1.0.15 also prints the installed v1.5.76c
+conflict-reconciliation interface so the next step can attribute only that
+specific mismatch to the known post-build reconciliation stages.
+
+No RAW or normalized authority is modified.

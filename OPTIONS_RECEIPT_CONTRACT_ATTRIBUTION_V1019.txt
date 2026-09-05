@@ -1,0 +1,21 @@
+SignalForge Options Receipt Contract Attribution v1.0.19
+
+v1.0.18 correctly made no canonical mutation. Its only blocker was the
+additional receipt reproduction gate.
+
+This package is intentionally narrow. It compares exactly:
+- the certified SPY 2026Q2 receipt used by the historical authority;
+- a receipt generated from the proven v1.0.14 process_ledger result using the
+  frozen v1.5.76b write_receipt function.
+
+It prints:
+- the exact write_receipt source;
+- the exact builder call site and surrounding source;
+- top-level receipt schemas;
+- every JSON-path difference (first 40 to console; all to detail JSON);
+- difference classes such as path/hash/count/timestamp/value.
+
+No RAW, normalized authority, receipts, readiness locks, or workflow files are
+modified.
+
+The v1.0.17 Q3 staged candidate remains intact and reusable.

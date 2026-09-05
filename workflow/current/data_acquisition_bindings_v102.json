@@ -1,0 +1,20 @@
+{
+  "artifact_type": "signalforge_data_acquisition_bindings",
+  "bindings": {
+    "fred": {
+      "runner": "tools/workflow/acquisition/acquire_fred_point_in_time_v102.py",
+      "transport": "official_fred_api_v1"
+    },
+    "market_price": {
+      "runner": "tools/workflow/acquisition/acquire_market_price_yahoo_v102.py",
+      "transport": "yahoo_chart_v8"
+    },
+    "options": {
+      "bootstrap_helper": "tools/workflow/options/run_full_thetadata_greenfield_authority_v1571c_c4.py",
+      "runner": "tools/workflow/options/acquire_thetadata_incremental_v102.py",
+      "transport": "existing_authorized_ThetaClient_from_v1571c_c4"
+    }
+  },
+  "decision": "PERMANENT_SOURCE_BINDINGS_FROZEN",
+  "version": "1.0.2"
+}

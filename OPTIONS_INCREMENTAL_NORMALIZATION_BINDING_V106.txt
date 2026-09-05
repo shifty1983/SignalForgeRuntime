@@ -1,0 +1,28 @@
+SignalForge Options Incremental Normalization Binding v1.0.6
+
+Purpose
+-------
+Resolve the exact already-proven normalization implementation before creating
+the permanent incremental normalized-authority adapter.
+
+This is intentionally NOT another historical data audit.
+
+It scans only the repository's workflow/options implementation surface and
+binds three existing authorities:
+
+1. v1.5.76 historical normalization builder
+2. v1.5.76d Open Interest latest-timestamp duplicate resolver
+3. v1.5.77a RAW -> normalized parity certifier
+
+No RAW or normalized data is modified.
+
+Run
+---
+  .\run_signalforge_options_incremental_normalization_binding_v106.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime"
+
+Expected:
+  INCREMENTAL_NORMALIZATION_BINDING_READY
+
+Then build the incremental adapter by importing those frozen implementations
+rather than recreating their semantics.

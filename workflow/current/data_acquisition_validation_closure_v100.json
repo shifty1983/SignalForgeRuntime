@@ -1,0 +1,140 @@
+{
+  "artifact_type": "signalforge_data_acquisition_validation_closure",
+  "blocker_count": 0,
+  "closure_state": "CLOSED_DATA_ACQUISITION_AND_SOURCE_VALIDATION",
+  "coverage_through": "2026-08-27",
+  "created_utc": "2026-08-28T03:35:36.253208Z",
+  "decision": "DATA_ACQUISITION_AND_VALIDATION_CLOSED",
+  "evidence": {
+    "acquisition": [
+      {
+        "blocker_count": null,
+        "coverage_through": null,
+        "decision": "DATA_ACQUISITION_READY",
+        "file": "artifacts\\current_run\\00_sources\\data_acquisition\\signalforge_data_acquisition_manifest.json",
+        "is_ready": null,
+        "json_path": "$",
+        "version": "1.0.2"
+      },
+      {
+        "blocker_count": null,
+        "coverage_through": null,
+        "decision": "DATA_ACQUISITION_READY",
+        "file": "artifacts\\current_run\\00_sources\\data_acquisition\\signalforge_data_acquisition_manifest_v105.json",
+        "is_ready": null,
+        "json_path": "$",
+        "version": "1.0.5"
+      },
+      {
+        "blocker_count": null,
+        "coverage_through": null,
+        "decision": "DATA_ACQUISITION_READY",
+        "file": "workflow\\current\\workflow_contract.json",
+        "is_ready": null,
+        "json_path": "$.permanent_data_acquisition",
+        "version": "1.0.5"
+      },
+      {
+        "blocker_count": 0,
+        "coverage_through": null,
+        "decision": "DATA_ACQUISITION_READY",
+        "file": "workflow\\current\\workflow_contract.json",
+        "is_ready": null,
+        "json_path": "$.permanent_data_acquisition.acceptance_evidence.current_day_full_universe_2026_08_27",
+        "version": null
+      },
+      {
+        "blocker_count": 0,
+        "coverage_through": null,
+        "decision": "DATA_ACQUISITION_READY",
+        "file": "workflow\\current\\workflow_contract.json",
+        "is_ready": null,
+        "json_path": "$.permanent_data_acquisition.acceptance_evidence.catchup_2026_08_25_through_2026_08_27",
+        "version": null
+      }
+    ],
+    "options_incremental_validation": [
+      {
+        "blocker_count": 0,
+        "coverage_through": "2026-08-27",
+        "decision": "OPTION_DATASET_INCREMENTAL_READY_FOR_STATE",
+        "file": "artifacts\\current_run\\00_sources\\options\\incremental_normalization_q3_promotion_v1020\\signalforge_options_incremental_normalization_q3_promotion_v1020_summary.json",
+        "is_ready": true,
+        "json_path": "$",
+        "version": "1.0.20"
+      },
+      {
+        "blocker_count": null,
+        "coverage_through": "2026-08-27",
+        "decision": "OPTION_DATASET_INCREMENTAL_READY_FOR_STATE",
+        "file": "workflow\\current\\workflow_contract.json",
+        "is_ready": null,
+        "json_path": "$.options_incremental_normalization",
+        "version": "1.0.20"
+      },
+      {
+        "blocker_count": null,
+        "coverage_through": null,
+        "decision": "OPTION_DATASET_INCREMENTAL_READY_FOR_STATE",
+        "file": "data\\canonical\\signalforge_pipeline\\00_qc_source_root\\source_normalized\\options_data\\thetadata_option_normalized_authority_v1576\\manifests\\option_dataset_incremental_ready_v1020.json",
+        "is_ready": true,
+        "json_path": "$",
+        "version": "1.0.20"
+      }
+    ]
+  },
+  "is_ready": true,
+  "notes": [
+    "No provider acquisition was rerun.",
+    "No historical or incremental dataset validation was rerun.",
+    "No canonical source authority was mutated.",
+    "Closure is based only on already-existing green readiness evidence.",
+    "v1.0.21-v1.0.30 downstream reverse-engineering scaffolding is superseded."
+  ],
+  "return_to_workflow": {
+    "next_gate": "RECONCILE_EXISTING_SOURCE_MATERIALIZATION_WITH_PERMANENT_AUTHORITIES",
+    "reason": "Existing current-source scripts still stage legacy historical payloads and the FRED Weekly wrapper remains targeted to 2026-08-24.",
+    "status": "RECONCILIATION_REQUIRED_BEFORE_STATE_EXECUTION"
+  },
+  "superseded_scaffolding_removed": [
+    "FRED_AUTHORITY_CONTRACT_BRIDGE_V1026.txt",
+    "FRED_BRIDGE_SHAPE_ATTRIBUTION_V1029.txt",
+    "FRED_PIT_CORE_REGIME_BRIDGE_V1030.txt",
+    "FRED_PIT_STATEFUL_BRIDGE_V1028.txt",
+    "FRED_PIT_TO_V1511_BRIDGE_V1027.txt",
+    "INCREMENTAL_FRED_MARKET_DERIVATIONS_V1024.txt",
+    "INCREMENTAL_FRED_MARKET_DERIVATIONS_V1025.txt",
+    "INCREMENTAL_STATE_DERIVATION_INTERFACE_V1023.txt",
+    "INCREMENTAL_STATE_EXACT_BINDING_V1022.txt",
+    "INCREMENTAL_STATE_SOURCE_BINDING_V1021.txt",
+    "artifacts\\current_run\\01_state\\fred_authority_contract_bridge_v1026",
+    "artifacts\\current_run\\01_state\\fred_bridge_shape_attribution_v1029",
+    "artifacts\\current_run\\01_state\\fred_pit_core_regime_bridge_v1030",
+    "artifacts\\current_run\\01_state\\fred_pit_stateful_bridge_v1028",
+    "artifacts\\current_run\\01_state\\fred_pit_to_v1511_bridge_v1027",
+    "artifacts\\current_run\\01_state\\incremental_source_derivations_v1025",
+    "artifacts\\current_run\\01_state\\incremental_state_derivation_interface_v1023",
+    "artifacts\\current_run\\01_state\\incremental_state_exact_binding_v1022",
+    "artifacts\\current_run\\01_state\\incremental_state_source_binding_v1021",
+    "run_signalforge_fred_authority_contract_bridge_v1026.ps1",
+    "run_signalforge_fred_bridge_shape_attribution_v1029.ps1",
+    "run_signalforge_fred_pit_core_regime_bridge_v1030.ps1",
+    "run_signalforge_fred_pit_stateful_bridge_v1028.ps1",
+    "run_signalforge_fred_pit_to_v1511_bridge_v1027.ps1",
+    "run_signalforge_incremental_fred_market_derivations_v1024.ps1",
+    "run_signalforge_incremental_fred_market_derivations_v1025.ps1",
+    "run_signalforge_incremental_state_derivation_interface_v1023.ps1",
+    "run_signalforge_incremental_state_exact_binding_v1022.ps1",
+    "run_signalforge_incremental_state_source_binding_v1021.ps1",
+    "tools\\workflow\\state\\inspect_fred_authority_contract_bridge_v1026.py",
+    "tools\\workflow\\state\\resolve_incremental_state_exact_binding_v1022.py",
+    "tools\\workflow\\state\\run_fred_pit_core_regime_bridge_v1030.py",
+    "tools\\workflow\\state\\run_fred_pit_stateful_bridge_v1028.py",
+    "tools\\workflow\\state\\run_fred_pit_to_v1511_bridge_v1027.py",
+    "tools\\workflow\\state\\run_incremental_fred_market_derivations_v1024.py",
+    "tools\\workflow\\state\\run_incremental_fred_market_derivations_v1025.py",
+    "workflow\\current\\incremental_state_exact_binding_contract_v1022.json"
+  ],
+  "updated_utc": "2026-08-28T03:42:05.174262Z",
+  "version": "1.0.0"
+}

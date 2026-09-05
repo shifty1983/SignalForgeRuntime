@@ -1,0 +1,31 @@
+{
+  "artifact_type": "signalforge_workflow_current_xrt_existence_supersession",
+  "version": "1.0.0",
+  "status": "COMPLETE_ACCEPTED",
+  "decision": "XRT_HISTORICAL_CONTRACT_EXISTENCE_AUTHORITY_DOCUMENTED_COMPLETE_ACCEPTED",
+  "prior_governing_record": {
+    "path": "artifacts/current_run/26_unresolved_same_root_listing_xrt_v100/result_v100.json",
+    "sha256": "9F0F5C5EB0FB53FA2B34EE902362C9ED113AB5BC52C56B32FC1E4BC2B39A0A0C",
+    "decision": "UNRESOLVED_SAME_ROOT_LISTING_CHRONOLOGY_INCOMPLETE",
+    "blocker_count": 1,
+    "next_gate": "RECONCILE_ONLY_XRT_HISTORICAL_CONTRACT_EXISTENCE_AUTHORITY",
+    "preserved": true
+  },
+  "successor_evidence": [
+    {"path":"artifacts/current_run/40_xrt_historical_existence_authority_v100/xrt_historical_existence_authority_v100.json","decision":"XRT_HISTORICAL_CONTRACT_EXISTENCE_AUTHORITY_DOCUMENTED_COMPLETE_ACCEPTED"},
+    {"path":"artifacts/current_run/27_xrt_historical_contract_existence_authority_v1445mftfiddaeccbambsf/result_v1445mftfiddaeccbambsf.json","sha256":"BAB155BCB24A66372162561102D07C7542A593B66C6BEE53D4FCB86CF26B5028","decision":"XRT_HISTORICAL_CONTRACT_EXISTENCE_AUTHORITY_STILL_INCOMPLETE"},
+    {"path":"artifacts/current_run/32_xrt_occ_37412_downloads_semantic_discovery_v1445mftfiddaeccbambsl/result_v1445mftfiddaeccbambsl.json","sha256":"67A9BC5660B7457C8A5D709514C61143878D2818A1C1A87A6A2D8E07CA86E269","decision":"XRT_MULTIPLIER_AUTHORITY_DISJUNCTIVE_SAME_VALUE_DOCUMENTED_COMPLETE_ACCEPTED"},
+    {"path":"artifacts/current_run/38_strict_historical_multiplier_authority_import_v1445mftfiddaeccbambss/result_v1445mftfiddaeccbambss.json","sha256":"2DD7B325D75820F2657315695DB23E9B142529FCEDA44FA178936F77E466F99B","decision":"STRICT_HISTORICAL_MULTIPLIER_AUTHORITY_IMPORT_FOR_1757_CONTRACTS_DOCUMENTED_COMPLETE_ACCEPTED"},
+    {"path":"artifacts/current_run/39_single_date_historical_valuation_multiplier_parity_v1445mftfiddaeccbambst/result_v1445mftfiddaeccbambst.json","sha256":"523D05A4D50941D28F45E4EAA6A071F355ACFD51ADD44A787CE53ED56D549C11","decision":"SINGLE_DATE_HISTORICAL_VALUATION_MULTIPLIER_PARITY_REVALIDATED_COMPLETE_ACCEPTED"}
+  ],
+  "semantic_supersession": "The SEC-filed pre-2015 39-month BOX LEAPS rule makes every exact 2026 XRT expiration impossible on 2015-09-11. Memo 37412 therefore cannot apply to these exact series as legacy pre-split contracts. The independently accepted standard XRT multiplier-100 authority remains applicable without defaulting.",
+  "xrt_historical_contract_existence_authority_status": "COMPLETE_ACCEPTED",
+  "prior_unresolved_evidence_preserved": true,
+  "default_multiplier_applied": false,
+  "current_alpaca_used": false,
+  "network_requests": 2,
+  "production_engines_executed": false,
+  "historical_replay_executed": false,
+  "blocker_count": 0,
+  "next_gate": "RESUME_SINGLE_DATE_HISTORICAL_INVOCATION_CHAIN_CLOSURE"
+}

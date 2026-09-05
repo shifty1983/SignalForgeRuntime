@@ -1,0 +1,34 @@
+SignalForge workflow/current reconciliation v1.0.32
+
+This updates workflow/current to the actual pipeline position after the data
+closure.
+
+It does NOT run acquisition, validation, source materialization, or State.
+
+It records:
+
+  Data acquisition / validation:
+    CLOSED through 2026-08-27
+
+  Current source materialization:
+    RECONCILIATION_REQUIRED
+
+Why source materialization is not marked ready:
+- stage_current_sources.ps1 still copies the legacy historical FRED regime JSON;
+- stage_current_sources.ps1 still copies the legacy historical Market JSON;
+- stage_current_sources.ps1 still references the old raw options execution-
+  feature JSONL rather than the promoted normalized option authority;
+- run_refresh_current_fred_weekly.ps1 still hard-codes 2026-08-24;
+- the State wrappers expect their standard current_run/00_sources payloads, but
+  those payloads have not yet been rematerialized from the permanent acquisition
+  authorities through 2026-08-27.
+
+Therefore the correct next gate is:
+
+  RECONCILE_EXISTING_SOURCE_MATERIALIZATION_WITH_PERMANENT_AUTHORITIES
+
+The updater also removes any remaining v1.0.21-v1.0.30 reverse-engineering
+helpers under tools/workflow/state when their content identifies them as the
+superseded bridge work.
+
+No canonical authority is mutated.

@@ -1,0 +1,13 @@
+usage: shadow.py [-h] --repo-root REPO_ROOT --market-data MARKET_DATA
+                 --sparse-regime-map SPARSE_REGIME_MAP --start-date START_DATE
+                 --end-date END_DATE --output-dir OUTPUT_DIR
+
+options:
+  -h, --help            show this help message and exit
+  --repo-root REPO_ROOT
+  --market-data MARKET_DATA
+  --sparse-regime-map SPARSE_REGIME_MAP
+  --start-date START_DATE
+  --end-date END_DATE
+  --output-dir OUTPUT_DIR
+

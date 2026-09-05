@@ -1,0 +1,9 @@
+$ErrorActionPreference = "Stop"
+
+$Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+$Runner = Join-Path $PSScriptRoot "run_forecast_conditioned_search_envelope_v1126.py"
+
+& python $Runner --repo $Repo
+if ($LASTEXITCODE -ne 0) {
+    throw "Forecast-conditioned search-envelope rerun v1.0.126 failed with exit code $LASTEXITCODE"
+}

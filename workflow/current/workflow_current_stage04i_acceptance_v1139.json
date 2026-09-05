@@ -1,0 +1,10 @@
+{
+  "accepted_decision": "FORECAST_CONDITIONED_MULTI_TIME_SCENARIO_MODEL_PROVEN",
+  "accepted_stage_id": "04i_forecast_scenario_model",
+  "artifact_type": "signalforge_current_workflow_stage_acceptance",
+  "decision": "CURRENT_WORKFLOW_UPDATED_FOR_STAGE_04I_V1139",
+  "is_ready": true,
+  "next_stage_id": "04j_structure_valuation",
+  "runtime_version": "1.0.139",
+  "workflow_backup": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\workflow\\current\\_history\\20260829T033339Z"
+}

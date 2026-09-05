@@ -1,0 +1,36 @@
+SignalForge Historical Canonical Rebuild Resume v1.0.33
+
+WORKSTREAM: HISTORICAL
+
+This corrects the tracker semantics after the temporary drift.
+
+workflow/current
+  persistent tracker for the active end-to-end canonical rebuild
+
+artifacts/current_run
+  files created during that rebuild
+
+data/canonical
+  accepted durable authorities / promoted final outputs
+
+The data-repair phase is already accepted through 2026-08-27. v1.0.33 does
+not rerun or mutate data.
+
+It changes the active canonical rebuild position to:
+
+  00 data acquisition             ACCEPTED
+  00 data validation              ACCEPTED
+  00 options normalization        ACCEPTED
+  01 historical source materialization  NEXT
+  02 historical State             WAITING
+  downstream historical stages    WAITING
+
+It removes the mistaken v1.0.32 interpretation that workflow/current represents
+a separate current-date operational pipeline.
+
+It also reads only the two already-known existing source-materialization CLIs
+and prints their exact prepare/promote argument contracts. This is the interface
+needed for the next package to run the historical source-materialization stage,
+not a repository rediscovery pass.
+
+No canonical authority is mutated.

@@ -1,0 +1,14 @@
+{
+  "artifact_type": "signalforge_options_incremental_normalization_binding_contract",
+  "authority_mutation": "NONE",
+  "next_gate": "BUILD_INCREMENTAL_NORMALIZED_AUTHORITY_ADAPTER",
+  "purpose": "repair v1.0.6 self-selection and bind only frozen v1.5.76/v1.5.77 implementations",
+  "repair": [
+    "exclude binding/inspection scripts from candidate pool",
+    "require role-specific filename/version evidence",
+    "require semantic implementation functions rather than text-marker matches",
+    "do not treat score-near non-role files as ambiguity"
+  ],
+  "scope": "bounded implementation binding only",
+  "version": "1.0.7"
+}

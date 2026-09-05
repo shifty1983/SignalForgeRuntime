@@ -1,0 +1,24 @@
+SignalForge Current-Day Expiration-Aware Acquisition v1.0.4
+
+Observed ThetaData constraint:
+  Cannot fetch current-day data without specifying an expiration
+
+Current-day only:
+  - list active expirations from ThetaData v3
+  - request Greeks EOD explicitly by expiration
+  - request Open Interest explicitly by expiration
+  - request frozen at-time quote explicitly by expiration
+  - preserve full-chain scope
+
+Historical dates:
+  unchanged v1.0.2 wildcard-first behavior.
+
+EOD Greeks current-day calls are gated until 17:20 ET because ThetaData
+documents its EOD report generation at 17:15 ET.
+
+Run the one-symbol corrected current-day canary first:
+  .\run_signalforge_options_current_day_canary_v104.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -Date "2026-08-27" `
+      -Symbol "SPY" `
+      -Workers 1

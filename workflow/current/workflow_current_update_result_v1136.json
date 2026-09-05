@@ -1,0 +1,18 @@
+{
+  "active_next_action": "Build forecast-horizon mark-to-market repricing kernel canary.",
+  "active_next_stage_id": "04h_mark_to_market_pricer",
+  "artifact_type": "signalforge_current_workflow_contract_update",
+  "backup_dir": null,
+  "blocker_count": 0,
+  "blockers": [],
+  "decision": "CURRENT_WORKFLOW_CONTRACT_LOCKED",
+  "is_ready": true,
+  "repository_root": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime",
+  "runtime_version": "1.0.136",
+  "warning_count": 2,
+  "warnings": [
+    "creator_script_not_physically_recovered:02_forecast",
+    "creator_script_not_physically_recovered:03_opportunity"
+  ],
+  "workflow_dir": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\workflow\\current"
+}

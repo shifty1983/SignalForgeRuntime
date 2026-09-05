@@ -1,0 +1,1154 @@
+
+from __future__ import annotations
+
+import argparse
+import ast
+import collections
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+VERSION = "1.0.173"
+
+ACCEPTED_DATE = "2026-08-27"
+ACCEPTED_COMPACT = "20260827"
+TARGET_DATE = "2026-07-10"
+TARGET_COMPACT = "20260710"
+
+SOURCE_REL = Path(
+    "tools/workflow/construction/run_exact_current_option_chain_materialization_v1120.py"
+)
+
+V171_SUMMARY_REL = Path(
+    "artifacts/current_run/04_historical_search_request_dependency_recovery_v1171/"
+    "historical_search_request_dependency_summary_v1171.json"
+)
+V171_EVIDENCE_REL = Path(
+    "artifacts/current_run/04_historical_search_request_dependency_recovery_v1171/"
+    "historical_search_request_dependency_evidence_v1171.json"
+)
+V168_EVIDENCE_REL = Path(
+    "artifacts/current_run/04_stage04a_multiprocessing_shadow_parity_v1168/"
+    "stage04a_multiprocessing_shadow_parity_evidence_v1168.json"
+)
+WORKFLOW_STATUS_REL = Path(
+    "workflow/current/signalforge_current_stage_status.json"
+)
+
+OUT_DIR_REL = Path(
+    "artifacts/current_run/04_historical_search_request_bound_chain_canary_v1173"
+)
+
+SHADOW_OUTPUT_LITERAL = (
+    "artifacts/current_run/"
+    "04_historical_search_request_bound_chain_canary_v1173/"
+    "historical_20260710"
+)
+
+TEMP_SHADOW_NAME = (
+    "_run_exact_current_option_chain_materialization_v1120_"
+    "historical_search_request_bound_20260710_v1173.py"
+)
+
+DISK_FLOOR_GIB = 70.0
+DISK_RESERVE_GIB = 5.0
+
+FIELD_ALIASES = {
+    "symbol": ("symbol",),
+    "expiration": ("expiration", "expiration_date", "expiry"),
+    "strike": ("strike", "strike_price"),
+    "right": ("option_type", "right", "put_call"),
+    "delta": ("delta",),
+    "iv": ("implied_volatility", "iv"),
+    "bid": ("bid",),
+    "ask": ("ask",),
+}
+
+DATE_FIELD_ALIASES = {
+    "decision_date",
+    "quote_date",
+    "as_of_date",
+    "as_of",
+    "trade_date",
+    "date",
+}
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8-sig", errors="ignore"))
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def norm(v: Any) -> str:
+    return str(v).strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def source_string_literals(source: str) -> list[dict[str, Any]]:
+    tree = ast.parse(source)
+    rows = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+            continue
+        rows.append({
+            "value": node.value,
+            "line_number": getattr(node, "lineno", None),
+            "col_offset": getattr(node, "col_offset", None),
+            "end_line_number": getattr(node, "end_lineno", None),
+            "end_col_offset": getattr(node, "end_col_offset", None),
+        })
+    return rows
+
+
+def exact_output_literal(source: str) -> dict[str, Any]:
+    matches = [
+        r for r in source_string_literals(source)
+        if r["value"] == "artifacts/current_run/04_current_option_chain"
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"expected exactly one Stage 04a output literal, found {len(matches)}"
+        )
+    return matches[0]
+
+
+def date_literals(source: str) -> list[dict[str, Any]]:
+    return sorted(
+        [
+            r for r in source_string_literals(source)
+            if ACCEPTED_DATE in r["value"] or ACCEPTED_COMPACT in r["value"]
+        ],
+        key=lambda r: (
+            r["line_number"] or 10**9,
+            r["col_offset"] or 0,
+        ),
+    )
+
+
+def search_request_literals(source: str) -> list[dict[str, Any]]:
+    rows = []
+    for rec in source_string_literals(source):
+        value = rec["value"]
+        low = value.lower().replace("\\", "/")
+        if "search_request" not in low:
+            continue
+        if not low.endswith((".jsonl", ".json", ".csv", ".parquet")):
+            continue
+        rows.append(rec)
+    return sorted(
+        rows,
+        key=lambda r: (
+            r["line_number"] or 10**9,
+            r["col_offset"] or 0,
+        ),
+    )
+
+
+def resolve_literal_path(repo: Path, value: str) -> Path:
+    p = Path(value)
+    if p.is_absolute():
+        return p
+    return repo / value
+
+
+def inspect_request_jsonl(path: Path) -> dict[str, Any]:
+    rows = 0
+    dates = collections.Counter()
+    fields = None
+    symbols = set()
+    horizons = set()
+
+    with path.open("r", encoding="utf-8-sig", errors="strict") as f:
+        for line_no, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if not isinstance(obj, dict):
+                raise RuntimeError(f"{path}:{line_no}: expected JSON object")
+            rows += 1
+            if fields is None:
+                fields = list(obj.keys())
+
+            for k, v in obj.items():
+                nk = norm(k)
+                if nk in DATE_FIELD_ALIASES and v is not None:
+                    dates[str(v)[:10]] += 1
+
+            for key in ("symbol", "ticker", "underlying"):
+                if key in obj and obj[key] is not None:
+                    symbols.add(str(obj[key]).upper().strip())
+                    break
+
+            for key in ("horizon", "horizon_days", "forecast_horizon"):
+                if key in obj and obj[key] is not None:
+                    try:
+                        horizons.add(int(float(obj[key])))
+                    except Exception:
+                        pass
+                    break
+
+    return {
+        "row_count": rows,
+        "decision_date_counts": dict(sorted(dates.items())),
+        "fields": fields or [],
+        "symbol_count": len(symbols),
+        "horizons": sorted(horizons),
+    }
+
+
+def choose_current_request_literal(
+    source: str,
+    repo: Path,
+    v171_evidence: dict[str, Any],
+) -> dict[str, Any]:
+    literals = search_request_literals(source)
+
+    current_paths = v171_evidence.get("explicit_current_search_request_paths") or []
+    evidence_values = set()
+    for rec in current_paths:
+        for key in ("raw", "value", "resolved"):
+            if rec.get(key):
+                evidence_values.add(
+                    str(rec[key]).lower().replace("\\", "/")
+                )
+
+    scored = []
+    for rec in literals:
+        value_norm = rec["value"].lower().replace("\\", "/")
+        p = resolve_literal_path(repo, rec["value"])
+
+        score = 0
+        reasons = []
+
+        if p.exists():
+            score += 100
+            reasons.append("literal_path_exists")
+
+        if any(
+            value_norm == ev
+            or ev.endswith(value_norm)
+            or value_norm.endswith(ev)
+            for ev in evidence_values
+        ):
+            score += 200
+            reasons.append("matches_v171_explicit_current_path")
+
+        if "04_construction_search_request" in value_norm:
+            score += 80
+            reasons.append("accepted_current_search_request_stage")
+
+        if "v1125" in value_norm:
+            score += 50
+            reasons.append("accepted_v1125_search_request")
+
+        inspected = None
+        if p.is_file() and p.suffix.lower() == ".jsonl":
+            try:
+                inspected = inspect_request_jsonl(p)
+                if ACCEPTED_DATE in inspected["decision_date_counts"]:
+                    score += 150
+                    reasons.append("current_decision_date_2026_08_27")
+            except Exception as exc:
+                inspected = {"inspection_error": f"{type(exc).__name__}: {exc}"}
+
+        scored.append({
+            **rec,
+            "resolved": str(p),
+            "exists": p.exists(),
+            "score": score,
+            "reasons": reasons,
+            "inspection": inspected,
+        })
+
+    scored.sort(
+        key=lambda x: (
+            -x["score"],
+            x["line_number"] or 10**9,
+        )
+    )
+
+    if not scored:
+        raise RuntimeError("no search-request path literal found in accepted producer")
+
+    top = scored[0]
+    second = scored[1] if len(scored) > 1 else None
+    unique = second is None or top["score"] > second["score"]
+
+    if not unique or top["score"] < 100:
+        raise RuntimeError(
+            "accepted current search-request path literal not uniquely recovered: "
+            + json.dumps(scored[:10], default=str)
+        )
+
+    return {
+        "selected": top,
+        "all_candidates": scored,
+    }
+
+
+def _byte_col_to_char_col(line_text: str, byte_col: int) -> int:
+    """
+    Python AST column offsets are UTF-8 byte offsets. Convert safely back to a
+    Python character index so source slicing remains correct even if a future
+    source line contains non-ASCII text.
+    """
+    raw = line_text.encode("utf-8")
+    prefix = raw[:byte_col]
+    return len(prefix.decode("utf-8"))
+
+
+def _absolute_offset(
+    source_lines: list[str],
+    line_number: int,
+    byte_col: int,
+) -> int:
+    if line_number < 1 or line_number > len(source_lines):
+        raise RuntimeError(
+            f"AST source span line out of range: line={line_number}"
+        )
+
+    line_text = source_lines[line_number - 1]
+    char_col = _byte_col_to_char_col(line_text, byte_col)
+
+    return sum(len(x) for x in source_lines[: line_number - 1]) + char_col
+
+
+def apply_replacements(
+    source: str,
+    replacements: list[dict[str, Any]],
+) -> tuple[str, list[dict[str, Any]]]:
+    """
+    Replace complete AST Constant source spans rather than individual STRING
+    tokens.
+
+    This is required because Python implicitly concatenates adjacent string
+    literals at parse time, e.g.:
+
+        Path(
+            "artifacts/.../"
+            "file.jsonl"
+        )
+
+    AST correctly reports one Constant with the full logical value and a source
+    span covering both quoted tokens. Token-level replacement at the Constant's
+    starting coordinate sees only the first physical token and therefore cannot
+    validate against the folded AST value.
+    """
+    source_lines = source.splitlines(keepends=True)
+
+    normalized = []
+
+    for rec in replacements:
+        required = (
+            "line_number",
+            "col_offset",
+            "end_line_number",
+            "end_col_offset",
+            "expected",
+            "replacement",
+            "reason",
+        )
+        missing = [key for key in required if rec.get(key) is None]
+        if missing:
+            raise RuntimeError(
+                f"replacement missing AST span fields {missing}: {rec}"
+            )
+
+        start = _absolute_offset(
+            source_lines,
+            int(rec["line_number"]),
+            int(rec["col_offset"]),
+        )
+        end = _absolute_offset(
+            source_lines,
+            int(rec["end_line_number"]),
+            int(rec["end_col_offset"]),
+        )
+
+        if end <= start:
+            raise RuntimeError(
+                f"invalid AST source span {start}..{end}: {rec}"
+            )
+
+        actual_source = source[start:end]
+
+        # Evaluate the complete source expression. This works for both one
+        # quoted string and implicitly concatenated adjacent string literals.
+        try:
+            actual_value = ast.literal_eval(actual_source)
+        except Exception as exc:
+            raise RuntimeError(
+                "failed to evaluate complete AST string span "
+                f"{rec['line_number']}:{rec['col_offset']}.."
+                f"{rec['end_line_number']}:{rec['end_col_offset']}: "
+                f"{actual_source!r}: {type(exc).__name__}: {exc}"
+            )
+
+        if actual_value != rec["expected"]:
+            raise RuntimeError(
+                "AST span value mismatch at "
+                f"{rec['line_number']}:{rec['col_offset']}.."
+                f"{rec['end_line_number']}:{rec['end_col_offset']}: "
+                f"expected {rec['expected']!r}, got {actual_value!r}; "
+                f"source={actual_source!r}"
+            )
+
+        normalized.append({
+            **rec,
+            "start_absolute": start,
+            "end_absolute": end,
+            "original_source_expression": actual_source,
+        })
+
+    # No semantic dependencies may overlap.
+    ordered = sorted(
+        normalized,
+        key=lambda x: (x["start_absolute"], x["end_absolute"]),
+    )
+    for left, right in zip(ordered, ordered[1:]):
+        if right["start_absolute"] < left["end_absolute"]:
+            raise RuntimeError(
+                "overlapping AST replacement spans are not allowed: "
+                f"{left['reason']} {left['start_absolute']}..{left['end_absolute']} "
+                f"overlaps {right['reason']} "
+                f"{right['start_absolute']}..{right['end_absolute']}"
+            )
+
+    patched = source
+    applied = []
+
+    # Descending offsets preserve earlier coordinates.
+    for rec in sorted(
+        normalized,
+        key=lambda x: x["start_absolute"],
+        reverse=True,
+    ):
+        start = rec["start_absolute"]
+        end = rec["end_absolute"]
+        replacement_source = repr(rec["replacement"])
+
+        patched = patched[:start] + replacement_source + patched[end:]
+
+        applied.append({
+            "span": {
+                "line_number": rec["line_number"],
+                "col_offset": rec["col_offset"],
+                "end_line_number": rec["end_line_number"],
+                "end_col_offset": rec["end_col_offset"],
+            },
+            "original": rec["expected"],
+            "original_source_expression": rec["original_source_expression"],
+            "replacement": rec["replacement"],
+            "replacement_source_expression": replacement_source,
+            "reason": rec["reason"],
+        })
+
+    applied.reverse()
+
+    # Final syntax proof before the shadow file is ever written/executed.
+    try:
+        ast.parse(patched)
+    except SyntaxError as exc:
+        raise RuntimeError(
+            f"AST-span replacement produced invalid Python: {exc}"
+        ) from exc
+
+    return patched, applied
+
+def build_shadow_source(
+    source: str,
+    historical_request_rel: str,
+    current_request: dict[str, Any],
+) -> tuple[str, dict[str, Any]]:
+    output = exact_output_literal(source)
+    dates = date_literals(source)
+    selected_request = current_request["selected"]
+
+    replacements: list[dict[str, Any]] = []
+
+    def add_span(
+        rec: dict[str, Any],
+        replacement: str,
+        reason: str,
+    ) -> None:
+        replacements.append({
+            "line_number": int(rec["line_number"]),
+            "col_offset": int(rec["col_offset"]),
+            "end_line_number": int(rec["end_line_number"]),
+            "end_col_offset": int(rec["end_col_offset"]),
+            "expected": rec["value"],
+            "replacement": replacement,
+            "reason": reason,
+        })
+
+    add_span(
+        output,
+        SHADOW_OUTPUT_LITERAL,
+        "shadow_output_sink",
+    )
+
+    add_span(
+        selected_request,
+        historical_request_rel,
+        "historical_search_request_path",
+    )
+
+    for rec in dates:
+        replacement = (
+            rec["value"]
+            .replace(ACCEPTED_DATE, TARGET_DATE)
+            .replace(ACCEPTED_COMPACT, TARGET_COMPACT)
+        )
+
+        if replacement == rec["value"]:
+            raise RuntimeError(
+                f"date literal failed to transform: {rec['value']!r}"
+            )
+
+        add_span(
+            rec,
+            replacement,
+            "historical_decision_date",
+        )
+
+    patched, applied = apply_replacements(
+        source,
+        replacements,
+    )
+
+    # Semantic verification from the reparsed shadow source.
+    shadow_literals = source_string_literals(patched)
+    shadow_values = [rec["value"] for rec in shadow_literals]
+
+    if SHADOW_OUTPUT_LITERAL not in shadow_values:
+        raise RuntimeError("shadow output sink not present after AST-span patch")
+
+    if historical_request_rel not in shadow_values:
+        raise RuntimeError(
+            "historical search-request path not present after AST-span patch"
+        )
+
+    if any(
+        ACCEPTED_DATE in value or ACCEPTED_COMPACT in value
+        for value in shadow_values
+    ):
+        # Limit this assertion to producer literals. The historical shadow must
+        # not retain the accepted current-date binding anywhere in its static
+        # string contract.
+        raise RuntimeError(
+            "accepted current-date literal remains after historical parameterization"
+        )
+
+    if not any(
+        TARGET_DATE in value or TARGET_COMPACT in value
+        for value in shadow_values
+    ):
+        raise RuntimeError(
+            "target historical date not present after parameterization"
+        )
+
+    return patched, {
+        "replacement_engine": "complete_ast_constant_source_span",
+        "implicit_string_concatenation_supported": True,
+        "output_literal": output,
+        "current_search_request_selected": selected_request,
+        "current_search_request_candidates": current_request["all_candidates"],
+        "historical_search_request_relative": historical_request_rel,
+        "date_literals": dates,
+        "applied_replacements": applied,
+        "replacement_count": len(applied),
+    }
+
+def finite(v: Any) -> float | None:
+    if v is None or isinstance(v, bool):
+        return None
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def resolve_field(fields: list[str], aliases: tuple[str, ...]) -> str | None:
+    lookup = {norm(x): x for x in fields}
+    for alias in aliases:
+        if norm(alias) in lookup:
+            return lookup[norm(alias)]
+    return None
+
+
+def normalize_right(v: Any) -> str | None:
+    s = str(v).strip().lower()
+    if s in {"c", "call", "calls"}:
+        return "call"
+    if s in {"p", "put", "puts"}:
+        return "put"
+    return None
+
+
+def normalize_date(v: Any) -> str | None:
+    if v is None:
+        return None
+    s = str(v).strip()
+    for candidate in (s[:10], s):
+        try:
+            return datetime.fromisoformat(
+                candidate.replace("Z", "+00:00")
+            ).date().isoformat()
+        except Exception:
+            pass
+    return None
+
+
+def inspect_chain(path: Path) -> dict[str, Any]:
+    rows = 0
+    fields = None
+    mapping = None
+    date_fields = []
+    date_values = collections.Counter()
+    symbols = set()
+    contract_keys = collections.Counter()
+
+    finite_delta = 0
+    finite_iv = 0
+    atm_call = 0
+    atm_put = 0
+    wing_call = 0
+    wing_put = 0
+
+    with path.open("r", encoding="utf-8-sig", errors="strict") as f:
+        for line_no, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if not isinstance(obj, dict):
+                raise RuntimeError(f"{path}:{line_no}: expected JSON object")
+
+            if fields is None:
+                fields = list(obj.keys())
+                mapping = {
+                    semantic: resolve_field(fields, aliases)
+                    for semantic, aliases in FIELD_ALIASES.items()
+                }
+                date_fields = [
+                    field for field in fields
+                    if norm(field) in DATE_FIELD_ALIASES
+                ]
+
+            rows += 1
+
+            sf = mapping.get("symbol")
+            ef = mapping.get("expiration")
+            kf = mapping.get("strike")
+            rf = mapping.get("right")
+            df = mapping.get("delta")
+            ivf = mapping.get("iv")
+
+            symbol = (
+                str(obj.get(sf)).upper().strip()
+                if sf and obj.get(sf) is not None
+                else None
+            )
+            if symbol:
+                symbols.add(symbol)
+
+            right = normalize_right(obj.get(rf)) if rf else None
+            delta = finite(obj.get(df)) if df else None
+            iv = finite(obj.get(ivf)) if ivf else None
+
+            if delta is not None:
+                finite_delta += 1
+            if iv is not None:
+                finite_iv += 1
+
+            if right == "call" and delta is not None:
+                if abs(delta - 0.50) <= 0.15:
+                    atm_call += 1
+                if abs(delta - 0.25) <= 0.10:
+                    wing_call += 1
+
+            if right == "put" and delta is not None:
+                if abs(delta + 0.50) <= 0.15:
+                    atm_put += 1
+                if abs(delta + 0.25) <= 0.10:
+                    wing_put += 1
+
+            if (
+                symbol
+                and ef and obj.get(ef) is not None
+                and kf and finite(obj.get(kf)) is not None
+                and right
+            ):
+                contract_keys[
+                    (
+                        symbol,
+                        str(obj.get(ef)),
+                        right,
+                        float(obj.get(kf)),
+                    )
+                ] += 1
+
+            for field in date_fields:
+                d = normalize_date(obj.get(field))
+                if d:
+                    date_values[(field, d)] += 1
+
+    missing = [
+        semantic for semantic in (
+            "symbol", "expiration", "strike", "right", "delta", "iv"
+        )
+        if not mapping or not mapping.get(semantic)
+    ]
+
+    duplicate_rows = int(
+        sum(v - 1 for v in contract_keys.values() if v > 1)
+    )
+
+    non_target_dates = [
+        {
+            "field": field,
+            "date": date,
+            "count": count,
+        }
+        for (field, date), count in date_values.items()
+        if date != TARGET_DATE
+    ]
+
+    target_date_counts = {
+        field: int(date_values.get((field, TARGET_DATE), 0))
+        for field in date_fields
+    }
+
+    surface_ready = (
+        rows > 0
+        and not missing
+        and finite_delta > 0
+        and finite_iv > 0
+        and atm_call > 0
+        and atm_put > 0
+        and wing_call > 0
+        and wing_put > 0
+    )
+
+    return {
+        "row_count": rows,
+        "symbol_count": len(symbols),
+        "field_mapping": mapping,
+        "date_fields": date_fields,
+        "target_date_counts": target_date_counts,
+        "non_target_dates": non_target_dates[:100],
+        "contract_key_count": len(contract_keys),
+        "duplicate_contract_key_rows": duplicate_rows,
+        "finite_delta_rows": finite_delta,
+        "finite_iv_rows": finite_iv,
+        "atm_call_capable_rows": atm_call,
+        "atm_put_capable_rows": atm_put,
+        "wing_call_capable_rows": wing_call,
+        "wing_put_capable_rows": wing_put,
+        "missing_required_surface_fields": missing,
+        "surface_ready": surface_ready,
+    }
+
+
+def find_chain_jsonl(root: Path) -> list[Path]:
+    if not root.exists():
+        return []
+    return sorted([
+        p for p in root.rglob("*.jsonl")
+        if p.is_file() and "current_option_chain" in p.name.lower()
+    ])
+
+
+def cleanup_temp(path: Path) -> dict[str, Any]:
+    existed = path.exists()
+    removed = False
+    try:
+        if existed:
+            path.unlink()
+            removed = True
+    finally:
+        after = path.exists()
+    return {
+        "path": str(path),
+        "existed_before_cleanup": existed,
+        "removed": removed,
+        "exists_after_cleanup": after,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    args = ap.parse_args()
+    repo = Path(args.repo).resolve()
+
+    required = {
+        "source": repo / SOURCE_REL,
+        "v171_summary": repo / V171_SUMMARY_REL,
+        "v171_evidence": repo / V171_EVIDENCE_REL,
+        "v168_evidence": repo / V168_EVIDENCE_REL,
+        "workflow": repo / WORKFLOW_STATUS_REL,
+    }
+
+    for label, path in required.items():
+        if not path.is_file():
+            raise RuntimeError(f"missing {label}: {path}")
+
+    v171 = read_json(required["v171_summary"])
+    if v171.get("decision") != "EXACT_20260710_SEARCH_REQUEST_ARTIFACT_RECOVERED":
+        raise RuntimeError("v1.0.171 did not recover exact July 10 search request")
+    if not v171.get("selected_unique"):
+        raise RuntimeError("v1.0.171 selected July 10 request is not unique")
+
+    selected = v171.get("selected_candidate") or {}
+    historical_rel = selected.get("relative")
+    if not historical_rel:
+        raise RuntimeError("v1.0.171 selected candidate has no relative path")
+
+    historical_request = repo / historical_rel
+    if not historical_request.is_file():
+        raise RuntimeError(
+            f"selected July 10 search request is missing: {historical_request}"
+        )
+
+    request_inspection = inspect_request_jsonl(historical_request)
+
+    if TARGET_DATE not in request_inspection["decision_date_counts"]:
+        raise RuntimeError(
+            "selected historical search request does not physically contain target decision date"
+        )
+
+    workflow = read_json(required["workflow"])
+    if workflow.get("active_next_stage_id") != "04j_structure_valuation":
+        raise RuntimeError("workflow/current active stage is not 04j")
+
+    free_gib = shutil.disk_usage(repo).free / (1024**3)
+    if free_gib - DISK_RESERVE_GIB < DISK_FLOOR_GIB:
+        raise RuntimeError("disk safety floor failed")
+
+    v168 = read_json(required["v168_evidence"])
+    invocation_args = v168.get("invocation_args") or []
+    if "--repo" not in invocation_args or "--workers" not in invocation_args:
+        raise RuntimeError("v1.0.168 accepted invocation contract missing")
+
+    v171_evidence = read_json(required["v171_evidence"])
+
+    source_path = required["source"]
+    source = source_path.read_text(encoding="utf-8", errors="strict")
+
+    current_request = choose_current_request_literal(
+        source,
+        repo,
+        v171_evidence,
+    )
+
+    patched, patch_evidence = build_shadow_source(
+        source,
+        historical_rel,
+        current_request,
+    )
+
+    out_dir = repo / OUT_DIR_REL
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    source_evidence_path = out_dir / (
+        "accepted_stage04a_historical_request_bound_shadow_v1173.py.txt"
+    )
+    source_evidence_path.write_text(patched, encoding="utf-8")
+
+    temp_shadow = source_path.parent / TEMP_SHADOW_NAME
+    if temp_shadow.exists():
+        raise RuntimeError(
+            f"temporary shadow script already exists; refusing overwrite: {temp_shadow}"
+        )
+
+    run_root = repo / SHADOW_OUTPUT_LITERAL
+    if run_root.exists():
+        shutil.rmtree(run_root)
+
+    source_sha_before = sha256_file(source_path)
+
+    print("--- historical search-request-bound chain canary v1.0.173 ---")
+    print(f"target date:                  {TARGET_DATE}")
+    print(f"historical request:           {historical_rel}")
+    print(f"request rows:                 {request_inspection['row_count']}")
+    print(f"request symbols:              {request_inspection['symbol_count']}")
+    print(f"request dates:                {request_inspection['decision_date_counts']}")
+    print(f"request horizons:             {request_inspection['horizons']}")
+    print("date mismatch bypass:         NO")
+    print("search request synthesized:   NO")
+    print("accepted producer mutation:   NONE")
+    print("full history materialization: NO")
+    print("Forecast mutation:            NO")
+    print("Opportunity mutation:         NO")
+    print("Construction mutation:        NO")
+    print("Strategy Family Eligibility: NOT USED")
+    print()
+
+    print("--- current request binding recovered from accepted producer ---")
+    sel = current_request["selected"]
+    print(f"line:                         {sel['line_number']}")
+    print(f"literal:                      {sel['value']}")
+    print(f"resolved:                     {sel['resolved']}")
+    print(f"score:                        {sel['score']}")
+    print(f"reasons:                      {sel['reasons']}")
+    print()
+
+    print("--- shadow replacements ---")
+    for rec in patch_evidence["applied_replacements"]:
+        print(
+            f"{rec['reason']}: {rec['original']!r} -> {rec['replacement']!r}"
+        )
+    print()
+
+    proc = None
+    outputs = []
+    inspection = None
+    cleanup = None
+    blockers = []
+    warnings = []
+
+    try:
+        temp_shadow.write_text(patched, encoding="utf-8")
+
+        proc = subprocess.run(
+            [sys.executable, str(temp_shadow), *invocation_args],
+            cwd=str(repo),
+            text=True,
+            capture_output=True,
+            env=os.environ.copy(),
+        )
+
+        outputs = find_chain_jsonl(run_root)
+
+        print("--- historical shadow execution ---")
+        print(f"return code:                  {proc.returncode}")
+        print(f"output candidates:            {len(outputs)}")
+        print(f"run root:                     {run_root}")
+        print("--- stdout tail ---")
+        print(proc.stdout[-50000:])
+        print("--- stderr tail ---")
+        print(proc.stderr[-50000:])
+        print()
+
+        if proc.returncode != 0:
+            blockers.append(f"historical_shadow_execution_failed:{proc.returncode}")
+
+        if len(outputs) != 1:
+            blockers.append(
+                f"expected_one_historical_current_chain_jsonl_found_{len(outputs)}"
+            )
+
+        if not blockers and len(outputs) == 1:
+            inspection = inspect_chain(outputs[0])
+
+            print("--- historical chain compact ---")
+            print(f"rows:                         {inspection['row_count']}")
+            print(f"symbols:                      {inspection['symbol_count']}")
+            print(f"contract keys:                {inspection['contract_key_count']}")
+            print(f"duplicate key rows:           {inspection['duplicate_contract_key_rows']}")
+            print(f"finite delta rows:            {inspection['finite_delta_rows']}")
+            print(f"finite IV rows:               {inspection['finite_iv_rows']}")
+            print(f"ATM call-capable rows:        {inspection['atm_call_capable_rows']}")
+            print(f"ATM put-capable rows:         {inspection['atm_put_capable_rows']}")
+            print(f"25d call-capable rows:        {inspection['wing_call_capable_rows']}")
+            print(f"25d put-capable rows:         {inspection['wing_put_capable_rows']}")
+            print(f"surface-ready:                {inspection['surface_ready']}")
+            print(f"date fields:                  {inspection['date_fields']}")
+            print(f"target-date counts:           {inspection['target_date_counts']}")
+            print(f"field mapping:                {json.dumps(inspection['field_mapping'], sort_keys=True)}")
+            print()
+
+            if inspection["duplicate_contract_key_rows"] != 0:
+                blockers.append(
+                    f"duplicate_contract_key_rows:{inspection['duplicate_contract_key_rows']}"
+                )
+
+            if inspection["missing_required_surface_fields"]:
+                blockers.append(
+                    "missing_surface_fields:"
+                    + ",".join(inspection["missing_required_surface_fields"])
+                )
+
+            if not inspection["surface_ready"]:
+                blockers.append("historical_chain_not_surface_ready")
+
+            if inspection["date_fields"]:
+                if inspection["non_target_dates"]:
+                    blockers.append("historical_chain_contains_non_target_date_values")
+                if sum(inspection["target_date_counts"].values()) == 0:
+                    blockers.append("historical_chain_date_fields_do_not_show_target_date")
+            else:
+                warnings.append(
+                    "historical chain emits no explicit date field; "
+                    "date provenance rests on producer + request binding"
+                )
+
+    finally:
+        cleanup = cleanup_temp(temp_shadow)
+
+    if cleanup["exists_after_cleanup"]:
+        blockers.append("temporary_shadow_cleanup_failed")
+
+    source_sha_after = sha256_file(source_path)
+    source_unchanged = source_sha_before == source_sha_after
+
+    if not source_unchanged:
+        blockers.append("accepted_stage04a_source_mutated")
+
+    if not blockers:
+        decision = "HISTORICAL_SEARCH_REQUEST_BOUND_SURFACE_ADAPTER_CANARY_PROVEN"
+        next_gate = "BUILD_HISTORICAL_PHYSICAL_SURFACE_PANEL"
+        ready = True
+    else:
+        decision = "HISTORICAL_SEARCH_REQUEST_BOUND_SURFACE_ADAPTER_CANARY_BLOCKED"
+        next_gate = "REPAIR_ONLY_EXACT_V1173_HISTORICAL_FAILURE"
+        ready = False
+
+    evidence = {
+        "artifact_type": "signalforge_historical_search_request_bound_chain_canary_evidence",
+        "runtime_version": VERSION,
+        "target_date": TARGET_DATE,
+        "historical_search_request": str(historical_request),
+        "historical_search_request_inspection": request_inspection,
+        "current_search_request_binding": current_request,
+        "patch_evidence": patch_evidence,
+        "invocation_args": invocation_args,
+        "shadow_source_evidence": str(source_evidence_path),
+        "temporary_shadow": str(temp_shadow),
+        "temporary_shadow_cleanup": cleanup,
+        "run_root": str(run_root),
+        "returncode": proc.returncode if proc else None,
+        "stdout": proc.stdout[-50000:] if proc else None,
+        "stderr": proc.stderr[-50000:] if proc else None,
+        "output_candidates": [str(p) for p in outputs],
+        "historical_chain_inspection": inspection,
+        "accepted_source_unchanged": source_unchanged,
+    }
+
+    evidence_path = out_dir / "historical_search_request_bound_chain_canary_evidence_v1173.json"
+    evidence_path.write_text(
+        json.dumps(evidence, indent=2, sort_keys=True, default=str) + "\n",
+        encoding="utf-8",
+    )
+
+    contract = {
+        "artifact_type": "signalforge_historical_search_request_bound_chain_canary_contract",
+        "runtime_version": VERSION,
+        "target_date": TARGET_DATE,
+        "historical_search_request": historical_rel,
+        "historical_search_request_synthesized": False,
+        "search_request_date_mismatch_bypass_allowed": False,
+        "accepted_invocation_reused": True,
+        "real_script_multiprocessing_execution_used": True,
+        "exact_dependency_parameterization": [
+            "decision_date_literals",
+            "search_request_path",
+            "output_sink",
+        ],
+        "accepted_source_edit_allowed": False,
+        "full_history_materialized": False,
+        "forecast_mutated": False,
+        "opportunity_mutated": False,
+        "construction_mutated": False,
+        "valuation_rerun": False,
+        "candidate_retention_run": False,
+        "execution_adjustment_applied": False,
+        "historical_expectancy_live_filter_applied": False,
+        "strategy_family_eligibility_used": False,
+        "workflow_current_mutated": False,
+        "decision": decision,
+        "next_gate": next_gate,
+    }
+
+    contract_path = out_dir / "historical_search_request_bound_chain_canary_contract_v1173.json"
+    contract_path.write_text(
+        json.dumps(contract, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    summary = {
+        "artifact_type": "signalforge_historical_search_request_bound_chain_canary_summary",
+        "runtime_version": VERSION,
+        "is_ready": ready,
+        "decision": decision,
+        "target_date": TARGET_DATE,
+        "historical_search_request": historical_rel,
+        "historical_request_rows": request_inspection["row_count"],
+        "historical_request_symbols": request_inspection["symbol_count"],
+        "shadow_returncode": proc.returncode if proc else None,
+        "historical_chain": str(outputs[0]) if len(outputs) == 1 else None,
+        "historical_rows": inspection.get("row_count") if inspection else None,
+        "historical_symbols": inspection.get("symbol_count") if inspection else None,
+        "duplicate_contract_key_rows": (
+            inspection.get("duplicate_contract_key_rows") if inspection else None
+        ),
+        "finite_delta_rows": inspection.get("finite_delta_rows") if inspection else None,
+        "finite_iv_rows": inspection.get("finite_iv_rows") if inspection else None,
+        "surface_ready": inspection.get("surface_ready") if inspection else False,
+        "target_date_counts": inspection.get("target_date_counts") if inspection else None,
+        "temporary_shadow_removed": (
+            cleanup is not None and not cleanup["exists_after_cleanup"]
+        ),
+        "accepted_source_unchanged": source_unchanged,
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "blocker_count": len(blockers),
+        "blockers": blockers,
+        "next_gate": next_gate,
+        "evidence": str(evidence_path),
+        "contract": str(contract_path),
+    }
+
+    summary_path = out_dir / "historical_search_request_bound_chain_canary_summary_v1173.json"
+    summary_path.write_text(
+        json.dumps(summary, indent=2, sort_keys=True, default=str) + "\n",
+        encoding="utf-8",
+    )
+
+    print("--- compact result ---")
+    print(f"is_ready:                     {ready}")
+    print(f"decision:                     {decision}")
+    print(f"target_date:                  {TARGET_DATE}")
+    print(f"historical_request:           {historical_rel}")
+    print(f"historical_request_rows:      {request_inspection['row_count']}")
+    print(f"historical_request_symbols:   {request_inspection['symbol_count']}")
+    print(f"shadow_returncode:            {summary['shadow_returncode']}")
+    print(f"historical_rows:              {summary['historical_rows']}")
+    print(f"historical_symbols:           {summary['historical_symbols']}")
+    print(f"duplicate_contract_keys:      {summary['duplicate_contract_key_rows']}")
+    print(f"finite_delta_rows:            {summary['finite_delta_rows']}")
+    print(f"finite_iv_rows:               {summary['finite_iv_rows']}")
+    print(f"surface_ready:                {summary['surface_ready']}")
+    print(f"target_date_counts:           {summary['target_date_counts']}")
+    print(f"temp_shadow_removed:          {summary['temporary_shadow_removed']}")
+    print(f"accepted_source_unchanged:    {source_unchanged}")
+    print(f"warning_count:                {len(warnings)}")
+    for w in warnings:
+        print(f"  WARNING: {w}")
+    print(f"blocker_count:                {len(blockers)}")
+    for b in blockers:
+        print(f"  BLOCKER: {b}")
+    print(f"next_gate:                     {next_gate}")
+    print(f"evidence:                      {evidence_path}")
+    print(f"contract:                      {contract_path}")
+    print(f"summary:                       {summary_path}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

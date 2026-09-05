@@ -1,0 +1,29 @@
+SignalForge Return to Workflow + Data Closure v1.0.31
+
+This package corrects the drift introduced after the data-acquisition handoff.
+
+It does three bounded things only:
+
+1. Removes the known v1.0.21-v1.0.30 source-to-State reverse-engineering
+   scaffolding from current_run and the matching helper runners/scripts.
+
+2. Does NOT rerun acquisition or validation. Instead it binds the already-green
+   persisted decisions:
+     DATA_ACQUISITION_READY
+     OPTION_DATASET_INCREMENTAL_READY_FOR_STATE
+   A closure lock is written only if both exist in current accepted evidence.
+
+3. Finds exact existing workflow references to the two standard source
+   materialization outputs:
+     signalforge_fred_regime_pipeline.json
+     signalforge_qc_replay_market_price_behavior_input.json
+   This is an exact literal map, not a new semantic audit.
+
+If green it writes:
+  workflow/current/data_acquisition_validation_closure_v100.json
+  workflow/current/data_acquisition_validation_closure_v100.md
+
+and returns the pipeline to:
+  RUN_EXISTING_SOURCE_MATERIALIZATION_WORKFLOW
+
+No canonical data is changed.

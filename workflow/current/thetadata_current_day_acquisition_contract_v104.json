@@ -1,0 +1,18 @@
+{
+  "artifact_type": "signalforge_thetadata_current_day_acquisition_contract",
+  "current_day_policy": {
+    "active_expiration_filter": "expiration >= requested_date",
+    "at_time_quote": "explicit expiration decomposition at frozen checkpoint",
+    "expiration_source": "ThetaData v3 /option/list/expirations",
+    "greeks_availability_gate_et": "17:20:00",
+    "greeks_eod": "explicit expiration decomposition",
+    "open_interest": "explicit expiration decomposition",
+    "provider_semantics": "full active chain; strike=*; right=both"
+  },
+  "historical_policy": "delegate unchanged to permanent v1.0.2 wildcard-first acquisition",
+  "provider_constraint": "ThetaData rejects current-day wildcard historical requests without explicit expiration",
+  "raw_persistence": "unchanged v1.0.2 pending-finalization / rollback-safe commit",
+  "semantic_change": "transport shape only; dataset scope unchanged",
+  "trigger": "requested option date equals current America/New_York date",
+  "version": "1.0.4"
+}

@@ -1,0 +1,21 @@
+SignalForge Options 2026Q3 Normalized Authority Promotion v1.0.20
+
+v1.0.19 proved that v1.0.18's receipt blocker was not a schema mismatch.
+
+Certified Q2 vs regenerated Q2 receipt:
+- same top-level keys;
+- only elapsed_seconds and rows_per_second differ as expected runtime telemetry;
+- year and quarter are semantically equal but the certified contract stores them
+  as strings.
+
+v1.0.20 therefore repairs the promotion gate and receipt generation:
+- year -> string
+- quarter -> string
+- elapsed_seconds and rows_per_second remain run-specific telemetry
+- every other certified Q2 receipt field must match exactly before promotion
+
+The existing v1.0.17 Q3 candidate is reused. No normalization is rerun.
+
+Promotion remains rollback-safe:
+prepare all .next -> validate -> .previous swap -> post-promotion SHA/receipt
+certification -> readiness lock -> workflow/current update -> delete .previous.

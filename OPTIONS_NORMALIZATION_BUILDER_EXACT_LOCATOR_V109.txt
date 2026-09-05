@@ -1,0 +1,21 @@
+SignalForge Options normalization builder exact locator v1.0.9
+
+v1.0.8 was contaminated by its own semantic-marker text and therefore produced
+false strong candidates.
+
+v1.0.9 removes scoring entirely.
+
+It searches bounded code/package surfaces by filename/path only and excludes
+all v1.0.6-v1.0.8 diagnostic scripts/packages. It never reads canonical option
+data and never mutates an authority.
+
+The preferred evidence is a filename/path containing BOTH:
+  v1576 / v1.5.76
+  normalization / normalized
+
+If none exists, every remaining v1576-named file/ZIP entry is printed without
+guessing.
+
+If no real v1576 filename evidence remains after these exclusions, source
+recovery stops. The next step is a bounded incremental normalizer reconstruction
+proved against a tiny certified historical parity canary.

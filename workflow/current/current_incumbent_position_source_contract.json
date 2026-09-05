@@ -1,0 +1,27 @@
+{
+  "artifact_type": "signalforge_current_incumbent_position_source_contract",
+  "authoritative_writer_requirement": "PAPER_BROKER_ACCOUNT_ADAPTER_OR_EXPLICIT_CURRENT_ACCOUNT_SNAPSHOT_WRITER",
+  "canonical_snapshot_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\runtime\\current_positions\\signalforge_current_incumbent_positions_v100.json",
+  "empty_positions_list_means_zero_incumbents": true,
+  "environment_scope": [
+    "PAPER",
+    "SIMULATED"
+  ],
+  "forward_action_baseline": "CURRENT_EXECUTABLE_LIQUIDATION_VALUE",
+  "historical_entry_basis_forward_selector_authority": false,
+  "live_account_authority": false,
+  "manual_empty_snapshot_may_be_assumed": false,
+  "missing_snapshot_means_zero_incumbents": false,
+  "next_gate": "MATERIALIZE_CURRENT_INCUMBENT_POSITION_SNAPSHOT",
+  "schema_version": "1.0.445mftfiddaeccbambpz",
+  "snapshot_schema_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\workflow\\current\\current_incumbent_position_snapshot_schema.json",
+  "snapshot_validator_module": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\portfolio_construction\\current_incumbent_position_source_v100.py",
+  "snapshot_validator_module_sha256": "b436492d2cb948d293bef14354325ce958db047c0cdb6c361856f32d433d9013",
+  "staleness_policy": {
+    "decision_run_must_record_snapshot_id": true,
+    "decision_run_must_record_snapshot_sha256": true,
+    "snapshot_as_of_timestamp_required": true,
+    "stale_snapshot_may_not_be_silently_reused": true
+  },
+  "status": "BOUND_AWAITING_RUNTIME_SNAPSHOT"
+}

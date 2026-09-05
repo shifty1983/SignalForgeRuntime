@@ -1,0 +1,208 @@
+{
+  "active_next_action": "Build forecast-horizon mark-to-market repricing kernel canary.",
+  "active_next_stage_id": "04h_mark_to_market_pricer",
+  "artifact_type": "signalforge_current_workflow_stage_status",
+  "completed_evidence_missing_count": 0,
+  "completed_evidence_missing_stage_ids": [],
+  "current_data_date": "2026-08-27",
+  "decision_date": "2026-08-28",
+  "runtime_version": "1.0.136",
+  "stage_count": 17,
+  "stages": [
+    {
+      "accepted_evidence_present": true,
+      "name": "State Estimation",
+      "notes": [
+        "Current workflow is anchored to the refreshed 2026-08-27 dataset.",
+        "The exact current State producer should be taken from physical provenance in current_run/01_state; v1.5.11 is retained as a known constructor lineage reference, not blindly asserted as the refreshed-run wrapper."
+      ],
+      "runtime_role": "Describe the current macro, asset, volatility, surface, event, and liquidity state.",
+      "stage_id": "01_state",
+      "status": "COMPLETE_PRESERVED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Forecast",
+      "notes": [
+        "Frozen calibrated Forecast v1.4.8 is the quantitative authority.",
+        "965 rows: 193 symbols x horizons 5,10,20,40,60."
+      ],
+      "runtime_role": "Produce calibrated quantitative descriptors of likely future market states.",
+      "stage_id": "02_forecast",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Opportunity Characterization",
+      "notes": [
+        "Opportunity v1.5.19 is characterization/context.",
+        "Forecast remains authoritative for numeric forecast values.",
+        "Strategy Family Eligibility is not part of the current live path."
+      ],
+      "runtime_role": "Characterize the economic opportunity without duplicating Forecast or selecting strategy families.",
+      "stage_id": "03_opportunity",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Current Option Authority / Chain Materialization",
+      "notes": [
+        "168,416 current contracts for 2026-08-27.",
+        "Physical normalized ThetaData authority; stale v21 compatibility snapshot is prohibited."
+      ],
+      "runtime_role": "Provide the physical current option contracts used by Construction/Search.",
+      "stage_id": "04a_current_option_chain",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Structure Search Request",
+      "notes": [
+        "965 complete requests.",
+        "No strategy/family keys.",
+        "v1.0.115 Opportunity-only request is superseded and prohibited."
+      ],
+      "runtime_role": "Join Opportunity characterization with calibrated Forecast into the Construction/Search request contract.",
+      "stage_id": "04b_structure_search_request",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Forecast-Conditioned Adaptive Search Envelope",
+      "notes": [
+        "Accepted base envelope: nearest 1 actual expiry in DTE 7..90, +/-1x expected move, one nearest strike/right fallback.",
+        "Median 8 contracts/request, p95 42, max 160, zero uncovered requests.",
+        "Cross-expiry structures require a second actual expiry as a geometry requirement, not a family-eligibility gate."
+      ],
+      "runtime_role": "Bound the physical contract pool using actual listed expirations and forecast-conditioned strike corridors.",
+      "stage_id": "04c_adaptive_search_envelope",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Registry-Reconciled Bounded Construction Topology",
+      "notes": [
+        "20 concrete live registry families are the grammar authority.",
+        "Aliases are provenance only and are not independent families.",
+        "Full Cartesian enumeration is prohibited."
+      ],
+      "runtime_role": "Represent all concrete Construction grammars inside bounded forecast-conditioned pools without Cartesian enumeration.",
+      "stage_id": "04d_registry_bounded_topology",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Validator-Bound Bounded Candidate Generation",
+      "notes": [
+        "20/20 live registry families reconciled.",
+        "Actual streaming Construction v1.5.46 engine path is proven on canary structures.",
+        "Full current candidate materialization has NOT yet been run."
+      ],
+      "runtime_role": "Prove bounded pools generate valid structures through the actual v1.5.46 Construction engine and frozen validators/generators.",
+      "stage_id": "04e_validator_bound_construction",
+      "status": "COMPLETE_ACCEPTED_CANARY"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Producer-Native Forecast Semantic Contract",
+      "notes": [
+        "965/965 rows satisfy field-local producer-native rules.",
+        "The v1.0.132 three-field moment/Jensen gate is retired.",
+        "Forecast fields are calibrated descriptors; a joint scenario model is a separate downstream capability."
+      ],
+      "runtime_role": "Define the forecast descriptor contract used by downstream scenario/valuation logic without inventing cross-field identities.",
+      "stage_id": "04f_forecast_semantic_contract",
+      "status": "COMPLETE_ACCEPTED"
+    },
+    {
+      "accepted_evidence_present": true,
+      "name": "Horizon Repricing Capability Check",
+      "notes": [
+        "Decision: NO_USABLE_CORE_HORIZON_REPRICER_PROVEN.",
+        "Path settlement is required for some cross-expiry structures.",
+        "This diagnostic does not add a top-level pipeline stage; it identifies a missing internal Construction/Search valuation capability."
+      ],
+      "runtime_role": "Determine whether an existing callable core option repricer can support forecast-horizon mark-to-market valuation.",
+      "stage_id": "04g_horizon_repricing_capability",
+      "status": "COMPLETE_ACCEPTED_DIAGNOSTIC"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Forecast-Horizon Mark-to-Market Repricing Kernel",
+      "notes": [
+        "Implementation next because v1.0.135 proved no usable current core repricer.",
+        "This is an internal capability of Construction/Search valuation, not a new top-level decision stage."
+      ],
+      "runtime_role": "Reprice option legs that remain alive at a scenario evaluation time.",
+      "stage_id": "04h_mark_to_market_pricer",
+      "status": "ACTIVE_NEXT"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Forecast-Conditioned Scenario Model",
+      "notes": [
+        "Must be explicit; do not reconstruct a joint distribution from the retired v1.0.132 three-field moment model.",
+        "Must support multi-time paths where a near leg expires before the main forecast horizon."
+      ],
+      "runtime_role": "Convert calibrated Forecast descriptors into explicit future-state scenarios and probabilities across required evaluation times.",
+      "stage_id": "04i_forecast_scenario_model",
+      "status": "PENDING_REQUIRED"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Forecast-Conditioned Structure Valuation",
+      "notes": [
+        "Primary live replacement for historical expectancy-based structure ranking.",
+        "Candidate metrics should include expected P&L, median P&L, P(profit), downside/tail risk, upside capture, and capital-aware return metrics."
+      ],
+      "runtime_role": "Apply scenarios, path settlement, and mark-to-market repricing to every valid candidate structure.",
+      "stage_id": "04j_structure_valuation",
+      "status": "PENDING_REQUIRED"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Theoretical Candidate Retention / Pareto Set",
+      "notes": [
+        "No Strategy Family Eligibility.",
+        "No historical expectancy eligibility filter.",
+        "Theoretical value remains separate from execution feasibility."
+      ],
+      "runtime_role": "Retain economically relevant candidates before Execution without using liquidity as a theoretical Construction gate.",
+      "stage_id": "04k_candidate_retention",
+      "status": "PENDING_REQUIRED"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Execution / Fill Model",
+      "notes": [
+        "Required after theoretical valuation/retention.",
+        "Model fill probability, expected slippage, execution cost, capacity, time-to-fill, partial-fill/legging risk, and execution confidence.",
+        "Execution-adjusted value concept: P(fill) x theoretical value - expected execution costs, with risk/capacity adjustments as appropriate."
+      ],
+      "runtime_role": "Estimate whether theoretical candidates can actually be traded and at what realized economics.",
+      "stage_id": "05_execution_fill",
+      "status": "PENDING_REQUIRED_NOT_ABANDONED"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Portfolio Allocation",
+      "notes": [
+        "Consider correlation, beta, vega, theta, sector/regime concentration, tail overlap, capital, and diversification.",
+        "A lower standalone rank may be a better portfolio addition."
+      ],
+      "runtime_role": "Choose the best portfolio combination after structure value and execution feasibility are known.",
+      "stage_id": "06_portfolio_allocation",
+      "status": "PENDING_REQUIRED"
+    },
+    {
+      "accepted_evidence_present": null,
+      "name": "Order / Paper Runtime Handoff",
+      "notes": [
+        "Outside the six core decision problems but retained in the intended end-to-end workflow."
+      ],
+      "runtime_role": "Translate allocated executable candidates into the downstream paper/live order interface.",
+      "stage_id": "07_order_handoff",
+      "status": "PENDING_DOWNSTREAM"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+SignalForge Options Incremental Normalization Exact Binding v1.0.10
+
+The v1.0.9 output resolves the roles deterministically:
+
+BASE HISTORICAL BUILDER
+  tools/workflow/options/build_thetadata_full_normalized_authority_v1576b.py
+
+NORMALIZATION HELPERS
+  tools/workflow/options/thetadata_normalization_v1576b_common.py
+  tools/workflow/options/thetadata_normalization_v1576_common.py
+
+NOT THE BUILDER
+  run_thetadata_normalization_semantic_canary_v1576a.py
+    -> semantic canary only
+  reconcile_thetadata_conflicting_duplicates_v1576c.py
+    -> post-build conflict reconciliation
+
+FROZEN POST-BUILD RESOLUTION / CERTIFICATION
+  resolve_thetadata_oi_timestamp_conflicts_v1576d.py
+  certify_thetadata_raw_to_normalized_parity_v1577a.py
+
+v1.0.10 locks exact paths + SHA256 + relevant function inventory.
+No authority is mutated.
+
+Run:
+  .\run_signalforge_options_incremental_normalization_exact_binding_v1010.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime"
+
+Target:
+  INCREMENTAL_NORMALIZATION_EXACT_BINDING_READY
+  next gate: BUILD_INCREMENTAL_NORMALIZED_AUTHORITY_ADAPTER

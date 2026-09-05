@@ -1,0 +1,30 @@
+SignalForge Options Bounded 2026Q3 Normalization Staging v1.0.17
+
+This is the actual bounded normalization build, not another historical canary.
+
+Input:
+  RAW 2026Q3 ledgers from the permanent ThetaData authority.
+
+Expected scope:
+  193 symbols x 3 streams = 579 quarterly ledgers.
+
+Engine:
+  exact frozen v1.5.76b process_ledger implementation already proven by
+  physical parity on SPY 2026Q2.
+
+Output:
+  artifacts/current_run/00_sources/options/
+    incremental_normalization_q3_v1017/staging_authority/
+
+The staged authority is intentionally reusable. If the build is green, the
+next package promotes these exact files; it does NOT normalize them again.
+
+Promotion is blocked if:
+- any worker fails;
+- any of the 579 expected ledger/category files are absent;
+- malformed rows are produced;
+- conflict rows are produced that require the frozen v1.5.76c/v1.5.76d
+  post-build resolution;
+- disk falls below the hard floor.
+
+No canonical RAW or normalized authority is modified by v1.0.17.

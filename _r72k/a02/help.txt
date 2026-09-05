@@ -1,0 +1,12 @@
+usage: r1.py [-h] --repo-root REPO_ROOT --r0-summary R0_SUMMARY
+             --r0-contract R0_CONTRACT --market-data MARKET_DATA
+             --output-dir OUTPUT_DIR
+
+options:
+  -h, --help            show this help message and exit
+  --repo-root REPO_ROOT
+  --r0-summary R0_SUMMARY
+  --r0-contract R0_CONTRACT
+  --market-data MARKET_DATA
+  --output-dir OUTPUT_DIR
+

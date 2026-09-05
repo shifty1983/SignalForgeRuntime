@@ -1,0 +1,103 @@
+SignalForge 00D Incremental Compatibility Materialization v1.0.38
+
+PURPOSE
+-------
+Bridge the accepted permanent acquisition authorities into the standard
+current-run source contracts already consumed by the existing State workflow.
+
+This is the single missing boundary exposed after the data repair.
+
+INPUTS
+------
+Historical compatibility parents through 2026-08-24:
+
+FRED:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_support/
+  fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json
+
+Market:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  market_price/signalforge_qc_replay_market_price_behavior_input.json
+
+Accepted incremental authorities through 2026-08-27:
+
+FRED:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  fred_data/fred_point_in_time_authority_v100
+
+Market:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  market_price/market_price_incremental_authority_v100
+
+OUTPUTS
+-------
+FRED:
+  artifacts/current_run/00_sources/fred/
+  signalforge_fred_regime_pipeline.json
+
+Market:
+  artifacts/current_run/00_sources/market_price/
+  signalforge_qc_replay_market_price_behavior_input.json
+
+FRED MATERIALIZATION
+--------------------
+- reconstructs the macro-row history from the accepted historical pipeline's
+  source_series_values;
+- reads the exact 2026-08-25, 26, 27 PIT snapshots;
+- overlays latest numeric observations available by each decision date;
+- carries the prior accepted value only when a PIT series legitimately contains
+  zero numeric observations;
+- invokes the existing core:
+    build_signalforge_fred_regime_pipeline(
+        {"macro_rows": ...},
+        periods=3,
+        inflation_yoy_periods=12,
+    )
+- requires exact parity for every accepted historical regime row through
+  2026-08-24;
+- only post-2026-08-24 rows may be added.
+
+MARKET MATERIALIZATION
+----------------------
+- reads the accepted historical parent through the existing
+  _extract_price_rows parser;
+- reads 579 incremental rows = 193 symbols x 3 sessions from the certified
+  2026Q3 authority shards;
+- merges by exact (symbol,date);
+- discovers a flat-list output container accepted by the existing
+  _extract_price_rows parser;
+- requires physical round-trip parser parity and terminal date 2026-08-27.
+
+TRACKING
+--------
+On success updates the three authoritative workflow surfaces:
+
+  workflow/current/workflow_contract.json
+  workflow/current/workflow_ledger.md
+  artifacts/current_run/workflow_manifest.json
+
+It also removes the two parallel tracker pairs introduced during the drift:
+
+  historical_canonical_rebuild_tracker_v100.*
+  source_materialization_reconciliation_v100.*
+
+NOT RUN
+-------
+- no provider acquisition
+- no options normalization
+- no State engine
+- no Forecast
+- no Opportunity
+- no Construction
+- no canonical mutation
+
+SUCCESS DECISION
+----------------
+INCREMENTAL_STATE_COMPATIBILITY_SOURCES_READY
+
+NEXT
+----
+01A FRED Weekly refresh through 2026-08-27
++
+01B1 Market Asset Behavior refresh through 2026-08-27
+then 01B2 -> 01B3 -> 01C -> 01D

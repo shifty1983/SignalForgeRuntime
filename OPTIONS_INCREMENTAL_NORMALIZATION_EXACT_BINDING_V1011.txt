@@ -1,0 +1,24 @@
+SignalForge Options Incremental Normalization Exact Binding v1.0.11
+
+v1.0.10's only blocker was artificial: it required the historical builder
+source file itself to contain the literal normalized-authority directory name.
+The installed builder can assemble/import that authority path without repeating
+the literal in the file.
+
+v1.0.11 uses the stronger evidence already established by v1.0.10:
+- exact installed path
+- exact SHA256
+- expected top-level function identity
+
+No content-marker scoring is used.
+No authority is modified.
+
+Run:
+  .\run_signalforge_options_incremental_normalization_exact_binding_v1011.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime"
+
+Target:
+  locked bindings: 5 / 5
+  blocker count:   0
+  decision:        INCREMENTAL_NORMALIZATION_EXACT_BINDING_READY
+  next gate:       BUILD_INCREMENTAL_NORMALIZED_AUTHORITY_ADAPTER

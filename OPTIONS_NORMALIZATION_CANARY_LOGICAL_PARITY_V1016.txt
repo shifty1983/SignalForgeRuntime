@@ -1,0 +1,22 @@
+SignalForge Options Normalization Canary Logical Parity v1.0.16
+
+v1.0.15 did not actually compare content. The v1.0.14 wrapper tried to resolve
+certified outputs by basename, but names such as q=2.ndjson.zst are repeated
+across many symbols/categories. It therefore recorded `certified: None`.
+
+v1.0.16 fixes pairing deterministically:
+
+  certified_path =
+      normalized_authority_root / staged_path.relative_to(canary_staging_root)
+
+The process_ledger staging category layout mirrors the normalized authority:
+  normalized/
+  malformed/
+  excluded_expired/
+  conflicts/
+
+Only if that exact path is absent is one conservative full-relative-tail lookup
+used. Basename-only matching is disabled.
+
+This package reuses the four existing v1.0.14 staged files. It does NOT rerun
+normalization and does NOT mutate RAW or normalized authority.

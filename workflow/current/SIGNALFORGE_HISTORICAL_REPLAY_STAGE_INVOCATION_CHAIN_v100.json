@@ -1,0 +1,31 @@
+{
+  "artifact_type": "signalforge_historical_replay_stage_invocation_chain",
+  "version": "1.0.0",
+  "canary_date": "2026-07-10",
+  "historical_stage_count": 11,
+  "resolved_historical_stage_count": 11,
+  "unresolved_historical_stage_count": 0,
+  "prior_binding_source": "artifacts/current_run/72_single_date_historical_invocation_final_closure_v1445mftfiddaeccbambuj/single_date_historical_invocation_final_evidence_v1445mftfiddaeccbambuj.json",
+  "prior_resolved_historical_stage_count": 9,
+  "preserved_prior_stage_binding_count": 9,
+  "stages": [
+    {"stage_index":1,"stage":"STATE","invocation_callable":"run_state_stage","invocation_module":"signalforge.engines.forecasting.state_stage_v100","invocation_path":"src/signalforge/engines/forecasting/state_stage_v100.py","invocation_sha256":"bca98b17990b5bec17c307ebc4c7deb3c3b1890341365c586f2351b2f26288f8","resolved":true,"preserved":true},
+    {"stage_index":2,"stage":"FORECAST","invocation_callable":"run_forecast_stage","invocation_module":"signalforge.engines.forecasting.forecast_stage_v100","invocation_path":"src/signalforge/engines/forecasting/forecast_stage_v100.py","invocation_sha256":"f25496a8efcecfc8fa727fd559a498ef4815767f5eca77b440f3fe6398413773","resolved":true,"preserved":true},
+    {"stage_index":3,"stage":"OPPORTUNITY","invocation_callable":"materialize_single_date_opportunity","invocation_module":"signalforge.runtime.historical_replay.single_date_opportunity_adapter_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_opportunity_adapter_v100.py","invocation_sha256":"d72847d1f8a90181279d47a02cf1cf40e40674880a443bdf7e266b83feb6883a","resolved":true,"preserved":true},
+    {"stage_index":4,"stage":"CONSTRUCTION","invocation_callable":"run_single_date_construction","invocation_module":"signalforge.runtime.historical_replay.single_date_construction_adapter_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_construction_adapter_v100.py","invocation_sha256":"51a98659548d419dbb86892c6f7ded1c543bb68461d430aa532d15979d4cabd3","resolved":true,"preserved":true},
+    {"stage_index":5,"stage":"VALUATION","invocation_callable":"run_valuation_stage","invocation_module":"signalforge.engines.valuation.valuation_stage_v100","invocation_path":"src/signalforge/engines/valuation/valuation_stage_v100.py","invocation_sha256":"42e8e38fec501724b33c68b7053c2f9dc9ec3082c78c6ebc81abb73a0bd0c0ce","resolved":true,"preserved":true},
+    {"stage_index":6,"stage":"PARETO_RETENTION","invocation_callable":"transform","invocation_module":"signalforge.runtime.historical_replay.single_date_pareto_retention_adapter_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_pareto_retention_adapter_v100.py","invocation_sha256":"5b9cf203019bb864e7a517c141ab293bdfc19d257f9388cc3d9a56b67ba24d32","resolved":true,"preserved":true},
+    {"stage_index":7,"stage":"HISTORICAL_EXPECTANCY_EVIDENCE","invocation_callable":"run_single_date_historical_expectancy","invocation_module":"signalforge.runtime.historical_replay.single_date_historical_expectancy_stage_wrapper_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_historical_expectancy_stage_wrapper_v100.py","production_owner_path":"src/signalforge/engines/expectancy/direct_stats_kernel_v1538.py","production_owner_sha256":"37cd0e3c85ef03cb1911cede0322c033a65b929f732682e4d6fd2f733cba5f8c","adapter_delegate":"build_annotations","chronology_rule":"outcome availability date <= decision date; future_complete_excluded must be zero","supporting_evidence_only":true,"filter_applied":false,"ranking_applied":false,"resolved":true},
+    {"stage_index":8,"stage":"EXECUTION_FILL","invocation_callable":"run_single_date_execution_fill","invocation_module":"signalforge.runtime.historical_replay.single_date_execution_fill_adapter_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_execution_fill_adapter_v100.py","invocation_sha256":"50e90acbfe936e5b9eaeaea6f9e78efdbd2fdec0d4508c8c7641d0de01d03bd5","resolved":true,"preserved":true},
+    {"stage_index":9,"stage":"INCUMBENT_ACTION_GENERATION","invocation_callable":"bind_initial_seed","invocation_module":"signalforge.runtime.historical_replay.single_date_historical_seed_binding_v100","invocation_path":"src/signalforge/runtime/historical_replay/single_date_historical_seed_binding_v100.py","seed_state_path":"artifacts/current_run/40_historical_replay_initial_account_seed_v1445mftfiddaeccbambsu/historical_replay_initial_seed_state_v1445mftfiddaeccbambsu.json","seed_state_mode":"SYNTHETIC_REPLAY_SEED_INITIALIZATION","initial_incumbent_count":0,"later_dates":"carry_forward_prior_replay_portfolio_state","resolved":true},
+    {"stage_index":10,"stage":"PORTFOLIO_REOPTIMIZATION","invocation_callable":"solve","invocation_module":"signalforge.engines.portfolio_construction.portfolio_reoptimization_v100","invocation_path":"src/signalforge/engines/portfolio_construction/portfolio_reoptimization_v100.py","invocation_sha256":"72246614d9bbf24f247c7bb94a21db1568999e21e3f96b20aa8662518af1e809","resolved":true,"preserved":true},
+    {"stage_index":11,"stage":"ORDER_HANDOFF","invocation_callable":"entry_position_intent","invocation_module":"signalforge.engines.order_handoff.entry_transition_exit_order_contract_v100","invocation_path":"src/signalforge/engines/order_handoff/entry_transition_exit_order_contract_v100.py","invocation_sha256":"a4325518bb83a6c290579e665f61976df98c2ac262350f13aac28122029879a6","resolved":true,"preserved":true}
+  ],
+  "production_canonical_chain_mutated": false,
+  "production_engines_executed": false,
+  "historical_replay_executed": false,
+  "current_alpaca_used": false,
+  "network_requests": 0,
+  "portfolio_reoptimization_executed": false,
+  "historical_order_emission_executed": false
+}

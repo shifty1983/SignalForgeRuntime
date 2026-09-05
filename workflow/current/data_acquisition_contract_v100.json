@@ -1,0 +1,87 @@
+{
+  "artifact_type": "signalforge_permanent_data_acquisition_contract",
+  "date_semantics": {
+    "catch_up": "bounded_date_range",
+    "decision_information_rule": "only information available by end of session T may influence decision T",
+    "historical_repair": "bounded_date_range_with_explicit_source_or_symbols",
+    "interface": "inclusive_start_date_end_date",
+    "normal_daily_use": "single_completed_session"
+  },
+  "decision_boundary": "DATA_ACQUISITION_READY",
+  "repository_mutation_policy": {
+    "canonical_source_authorities": "append_or_bounded_repair_only",
+    "downstream_state_forecast_opportunity_construction": "out_of_scope",
+    "historical_bootstrap_artifacts": "reference_only"
+  },
+  "sources": {
+    "fred": {
+      "binding": null,
+      "canonical_authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_support/fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json",
+      "required": true,
+      "semantic_requirements": [
+        "preserve release/availability chronology",
+        "no future-release leakage",
+        "append/update requested dates only",
+        "date-scoped certification"
+      ]
+    },
+    "market_price": {
+      "binding": null,
+      "canonical_authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/market_price/signalforge_qc_replay_market_price_behavior_input.json",
+      "excluded_symbols": [
+        "GLDM"
+      ],
+      "required": true,
+      "research_universe_symbol_count": 193,
+      "semantic_requirements": [
+        "completed daily bars only",
+        "calendar validation",
+        "OHLC validity",
+        "duplicate symbol/date rejection",
+        "date-scoped certification"
+      ]
+    },
+    "options": {
+      "binding": null,
+      "chain_scope": {
+        "expiration": "*",
+        "right": "both",
+        "strike": "*"
+      },
+      "early_close_policy": "adjust checkpoint to completed early-close session",
+      "excluded_symbols": [
+        "GLDM"
+      ],
+      "normalized_authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_normalized/options_data/thetadata_option_normalized_authority_v1576",
+      "quote_checkpoint": "15:45:00 America/New_York",
+      "raw_authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/options_data/thetadata_option_observation_authority_v1571",
+      "required": true,
+      "research_universe_symbol_count": 193,
+      "semantic_requirements": [
+        "full chain; no strategy/moneyness/delta/DTE/liquidity prefilter",
+        "wildcard quote first",
+        "persistent INTERNAL quote fallback via expiration decomposition",
+        "append immutable RAW authority",
+        "atomic final ledger commit before best-effort temp cleanup",
+        "date-scoped RAW certification",
+        "provider_no_data explicit terminal state",
+        "normalization remains a downstream gate"
+      ],
+      "streams": [
+        "at_time_quote",
+        "greeks_eod",
+        "open_interest"
+      ]
+    }
+  },
+  "top_level_manifest": {
+    "relative_path": "artifacts/current_run/00_sources/data_acquisition/signalforge_data_acquisition_manifest.json",
+    "required_source_states": {
+      "fred": "complete",
+      "market_price": "complete",
+      "options": "complete"
+    },
+    "success_decision": "DATA_ACQUISITION_READY"
+  },
+  "version": "1.0.0"
+}

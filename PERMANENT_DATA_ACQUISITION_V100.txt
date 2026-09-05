@@ -1,0 +1,31 @@
+SignalForge Permanent Data Acquisition Foundation v1.0.0
+
+Purpose
+-------
+Freeze the permanent acquisition interface before binding local provider
+implementations. This package DOES NOT invent new FRED or Market Price provider
+logic and DOES NOT run provider calls during binding.
+
+Installed permanent interface
+-----------------------------
+run_signalforge_data_acquisition.ps1
+workflow/current/data_acquisition_contract_v100.json
+tools/workflow/acquisition/*
+
+Required one-time binding step
+------------------------------
+Run:
+  .\bind_signalforge_data_acquisition_v100.ps1
+
+It searches only repository source/tool runners, excludes artifacts/data/.venv,
+and writes a bounded candidate inventory under:
+  artifacts/current_run/00_sources/data_acquisition/binding_inventory_v100
+
+After the three existing provider entry points are selected, freeze:
+  workflow/current/data_acquisition_bindings_v100.json
+
+Then normal operation is:
+  .\run_signalforge_data_acquisition.ps1 -StartDate YYYY-MM-DD -EndDate YYYY-MM-DD
+
+Acquisition ends at DATA_ACQUISITION_READY. It never runs State, Forecast,
+Opportunity, or Construction.

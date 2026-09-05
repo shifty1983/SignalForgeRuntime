@@ -1,0 +1,35 @@
+{
+  "aggregates": [
+    "per-stream request count",
+    "per-stream rows",
+    "per-stream request-seconds",
+    "p50/p90/max request seconds",
+    "weighted rows/sec",
+    "quote fallback rate",
+    "simple concurrency-adjusted 193-symbol one-session projection"
+  ],
+  "artifact_type": "signalforge_acquisition_throughput_telemetry_contract",
+  "canary": {
+    "cohorts": "large / medium / small chains",
+    "default_sample_count": 10,
+    "provider_semantics": "unchanged from v1.0.2",
+    "selection": "10 symbols sampled from certified historical at_time_quote row-count distribution"
+  },
+  "options_request_metrics": [
+    "stream",
+    "symbol",
+    "quote_date",
+    "status",
+    "row_count",
+    "elapsed_seconds",
+    "rows_per_second",
+    "attempts",
+    "fallback_used",
+    "fallback_expiration_count",
+    "fallback_elapsed_seconds",
+    "estimated_wildcard_elapsed_seconds"
+  ],
+  "purpose": "measure permanent acquisition throughput before full 193-symbol catch-up",
+  "semantic_change": "none",
+  "version": "1.0.3"
+}

@@ -1,0 +1,1898 @@
+{
+  "historical_physical_contract_multiplier_authority_reconciliation_v1445mftfiddaeccbambra": {
+    "status": "BLOCKED_EXTERNAL_AUTHORITY_REQUIRED",
+    "decision": "HISTORICAL_PHYSICAL_CONTRACT_MULTIPLIER_AUTHORITY_ACQUISITION_BLOCKED",
+    "decision_date": "2026-07-10",
+    "required_contract_count": 1757,
+    "resolved_contract_count": 0,
+    "unresolved_contract_count": 1757,
+    "acquisition_contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_bind_historical_physical_contract_multiplier_authority_v1445mftfiddaeccbambra\\external_multiplier_acquisition_contract_v1445mftfiddaeccbambra.json",
+    "acquisition_contract_sha256": "af22192a03a6e9f76269c0a2af02197a04de38aceb799e96b77562cd46ad614f",
+    "result": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_bind_historical_physical_contract_multiplier_authority_v1445mftfiddaeccbambra\\result_v1445mftfiddaeccbambra.json",
+    "result_sha256": "1634fb6d1bb9a6832fdefcbd1b5868e16c629b16f27f71bab203dfac806b6d04",
+    "browser_acquisition_manifest": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_123_symbol_acquisition_manifest_v1445mftfidbambs2.json",
+    "browser_acquisition_manifest_sha256": "294d3fe9ec6fa3f6b8ea07c82836575225d5a8ac7b0ea2df7d1620ed5ed0440b",
+    "browser_acquisition_result": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\result_v1445mftfidbambs2.json",
+    "browser_acquisition_result_sha256": "e60c8243069c2c4df9ddf61a74e1559582be97e0b73327c63badd1afb7d15b61",
+    "browser_batch_manifest": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_13_batch_acquisition_manifest_v1445mftfidbambs3.json",
+    "browser_batch_manifest_sha256": "100d7c4e551e84fea5497cabb40b7fe46070a8d3013430aed5274638695a844f",
+    "browser_batch_contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\batch_contract_v1445mftfidbambs3.json",
+    "browser_batch_contract_sha256": "c73a0a6d08131276925ff4dab3f1d9195800d37e708c424d84db44f486ed1db4",
+    "browser_batch_result": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\batch_result_v1445mftfidbambs3.json",
+    "browser_batch_result_sha256": "826802b3cf19569754820d80709649a9bf37f0baf16d43b00e7b04f3578eee45",
+    "browser_batch_count": 13,
+    "browser_batch_unique_symbol_count": 123,
+    "manual_authority": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_manual_authority.jsonl",
+    "manual_authority_sha256": "706b98d79bf3434b5f6c69b195e36e571254d02256ba55d88719241f0c4dbd27",
+    "manual_authority_row_count": 1757,
+    "manual_authority_import_result": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_manual_authority_import_result.json",
+    "manual_authority_import_result_sha256": "325f79f8aa427d6498f1ddee63b6ecbf7429789e6bd8c047fc0ffcabf7d3c419",
+    "memo_export_provenance": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_memo_export_provenance_v1445mftfidbambs4.json",
+    "memo_export_provenance_sha256": "a369a05315a98f35e123e7e68ca5f02ebe0feab47e20f7fa6e0cc023f2a8cc4b",
+    "memo_rows_read_count": 194,
+    "memo_unique_row_count": 186,
+    "memo_duplicate_row_count": 2,
+    "future_posted_memo_excluded_count": 6,
+    "future_effective_memo_excluded_count": 4,
+    "ambiguous_adjusted_series_count": 105,
+    "manual_acquisition_required": true,
+    "detail_acquisition_manifest": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_standard_and_memo_detail_acquisition_manifest_v1445mftfidbambs5.json",
+    "detail_acquisition_manifest_sha256": "bac5e40f44c9a575e09429bc18383f219d2ae90c8a6f25ba0663b19d137435d9",
+    "standard_spec_import_contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_standard_spec_import_contract_v1445mftfidbambs5.json",
+    "standard_spec_import_contract_sha256": "856cc83c0ead11a18543cc4aaba58fc513f5b4d3a0a583fa8f80cc6d6aa4651d",
+    "detail_acquisition_helper": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\tools\\workflow\\historical_replay\\open_occ_multiplier_detail_acquisition.ps1",
+    "detail_acquisition_helper_sha256": "32039b1bd32ff4593b9baa55f7ff27f30d5a8b4a6e0e8909cbbc28c702fdd782",
+    "detail_import_directory": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\manual_occ_detail_exports",
+    "candidate_standard_contract_count": 1652,
+    "distinct_relevant_memo_count": 82,
+    "irrelevant_in_boundary_memo_row_count": 104,
+    "source_inventory_sha256": "6b8cfc9976df38d2d593e7c2a87e1e4dd5d9405f8333c70695f2b28cf331dc0b",
+    "accepted_chain_sha256": "f577e4ea253eb4a487b97831f09c9315a088eb77985fd663c47041c5d85d9af5",
+    "accepted_chain_row_count": 157920,
+    "identity_mapping_sha256": "bc3150a6f27aaa108075cc02520c623bf1b7ff6a43a0b3817592618a6f1ce8e4",
+    "identity_mapping_row_count": 1757,
+    "unique_underlying_search_symbol_count": 123,
+    "chain_rebind_registration": "ACCEPTED_AUTHORITY_REBOUND",
+    "current_alpaca_authority_used": false,
+    "assumptions_or_defaults_applied": false,
+    "portfolio_reoptimization_executed": false,
+    "order_handoff_executed": false,
+    "historical_valuation_governance_final": false,
+    "occ_memo_linkage_reconciliation": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_memo_linkage_reconciliation_v1445mftfidbambs6.json",
+    "occ_memo_linkage_reconciliation_sha256": "03953e7d5835df09cc60ecaf27e9538a9b3875ecc35bb18252ea9392f7469443",
+    "prior_edge_content_authority_status": "SUPERSEDED_DIAGNOSTIC_ONLY_CLOUDFLARE_CHALLENGE_NO_OCC_DOCUMENT_TARGET",
+    "prior_edge_content_artifacts_preserved": true,
+    "prior_edge_content_authority_interpretation_superseded": true,
+    "occ_contract_authority_topology_matrix": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_contract_authority_topology_matrix_v100.jsonl",
+    "occ_contract_authority_topology_matrix_sha256": "76615d6bb62b9f41b06f74d286a1d909590073a93e0632754beeb97c7277b835",
+    "occ_final_manual_detail_requirement": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_final_manual_detail_requirement_v100.json",
+    "occ_final_manual_detail_requirement_sha256": "9b32bb3b9531a410d664b4c30f267400a4f63fc39978dfdcc6905969be7b61ae",
+    "final_normative_spec_page_count": 2,
+    "final_memo_detail_page_count": 13,
+    "final_total_manual_page_count": 15,
+    "residual_spy_contract_count": 17,
+    "final_manual_evidence_requirement": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\occ_final_manual_detail_requirement_v100.json",
+    "final_manual_evidence_directory": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_acquire_occ_multiplier_authority_v1445mftfidbambs2\\manual_occ_final_evidence_v100",
+    "final_manual_evidence_helper": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\tools\\workflow\\historical_replay\\open_occ_final_manual_evidence_helper.ps1",
+    "final_manual_evidence_helper_sha256": "a14f00eed1ea869e1e344260ddf1748b688bc6293e4aa5c48434ec7ae5b354c2",
+    "final_manual_page_count": 15,
+    "next_gate": "ACQUIRE_OCC_MULTIPLIER_AUTHORITY_BY_UNDERLYING_AND_SERIES_IDENTITY"
+  },
+  "historical_replay_account_capital_authority_reconciliation": {
+    "status": "RECONCILED_SELECTED_AUTHORITY_SUPERSEDES_STALE_UNRESOLVED_RECORD",
+    "selected_authority_sha256": "6e39b5af472ed319ad53eea7ed666fb9b3bc8c5fa6ef62f321efbd4dbb7e6b2f",
+    "selected_initial_replay_equity_dollars": 100000.0,
+    "stale_unresolved_contract_sha256": "8840df2e1bfdd5c5b805cf535f4ce1c42e9d3050091cd371f0b14a6b0057d26a",
+    "selected_authority_changed": false,
+    "capital_inferred_or_tuned": false,
+    "current_alpaca_state_used": false
+  },
+  "architecture_state": "LOCKED_CURRENT_INTENT",
+  "artifact_type": "signalforge_current_intended_workflow_contract",
+  "bounded_candidate_generator_core_closure_v1435": {
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "generator_core_downstream_advance_authorized": true,
+      "live_candidate_generation_authorized": false,
+      "next_gate": "BIND_BOUNDED_CANDIDATE_GENERATOR_TO_FROZEN_V1546_VALIDATORS"
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "core_capabilities": {
+      "atm_move_delta_strike_pool": true,
+      "candidate_grammar_validation": true,
+      "contract_normalization": true,
+      "five_horizon_forecast_bundle": true,
+      "forecast_conditioned_expiry_pool": true,
+      "lazy_operator_iterators": true,
+      "operator_count": 16,
+      "operator_implementation_count": 16,
+      "ordered_multi_time_expiry_pairs": true,
+      "round_robin_operator_coverage": true
+    },
+    "decision": "FORECAST_CONDITIONED_BOUNDED_CANDIDATE_GENERATOR_CORE_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "core_bounded_candidate_generator": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\bounded_candidate_generator.py",
+        "sha256": "3a74b580c610036b066130dd97613a74769512f2061e43e46d618625bf5b4f0c"
+      },
+      "v1433_topology_registry_closure": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_native_topology_registry_workflow_closure_v1433\\construction_native_topology_registry_workflow_closure_result_v1433.json",
+        "sha256": "f8b56a3d9e092cd97fafe8b7e0a3b3ac38fdca8b35be3005465e1de89e39f72b"
+      },
+      "v1434_generator_manifest": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_forecast_conditioned_bounded_candidate_generator_core_v1434\\forecast_conditioned_bounded_candidate_generator_core_v1434.json",
+        "sha256": "dd9572c9267c2c75cc94b3b62d44977d3295cfa6604703191de1bc026ad6915a"
+      },
+      "v1434_generator_result": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_forecast_conditioned_bounded_candidate_generator_core_v1434\\forecast_conditioned_bounded_candidate_generator_core_result_v1434.json",
+        "sha256": "fd79cfecc46b6e190cee3490c48555694539cc1071a445e315d3feebfe285fc2"
+      }
+    },
+    "governance": {
+      "final_economic_ranking_performed": false,
+      "forecast_role": "QUANTITATIVE_SEARCH_AUTHORITY",
+      "full_cartesian_materialization": false,
+      "generate_then_truncate": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "historical_expectancy_search_input": false,
+      "lazy_generation": true,
+      "old_stage04_strategy_mapping_used": false,
+      "opportunity_adapter_pending": true,
+      "strategy_family_eligibility_authority": false
+    },
+    "hard_limits": {
+      "max_candidates_global": 98816,
+      "max_candidates_per_operator_per_request": 64,
+      "max_candidates_per_request": 512,
+      "max_expiry_anchors_per_horizon": 2,
+      "max_ordered_expiry_pairs_per_request": 10,
+      "max_partner_strikes_per_anchor": 4,
+      "max_strikes_per_right_per_expiry": 24,
+      "max_unique_expiries_per_request": 10
+    },
+    "prospective_core_authority": {
+      "generator_version": "1.0.434",
+      "module": "signalforge.engines.construction.bounded_candidate_generator",
+      "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\bounded_candidate_generator.py",
+      "self_validation_blocker_count": 0,
+      "sha256": "3a74b580c610036b066130dd97613a74769512f2061e43e46d618625bf5b4f0c"
+    },
+    "remaining_work": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_candidate_valuation_started": false,
+      "frozen_v1546_validator_binding": false,
+      "live_193_request_generation_executed": false,
+      "live_candidate_generation_authorized": false,
+      "live_single_request_canary_executed": false
+    },
+    "runtime_version": "1.0.435",
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true,
+      "single_overall_construction_stage_exists": false
+    },
+    "status": "COMPLETE_ACCEPTED",
+    "synthetic_acceptance": {
+      "candidate_count": 512,
+      "duplicate_candidate_key_count": 0,
+      "grammar_violation_count": 0,
+      "live_current_universe_used": false,
+      "max_strike_pool_size": 21,
+      "operator_candidate_counts": {
+        "bear_call_credit_spread": 32,
+        "bear_put_debit_spread": 32,
+        "bull_call_debit_spread": 32,
+        "bull_put_credit_spread": 32,
+        "call_calendar": 32,
+        "call_diagonal": 32,
+        "iron_butterfly": 32,
+        "iron_condor": 32,
+        "long_call": 32,
+        "long_call_butterfly": 32,
+        "long_put": 32,
+        "long_put_butterfly": 32,
+        "long_straddle": 32,
+        "long_strangle": 32,
+        "put_calendar": 32,
+        "put_diagonal": 32
+      },
+      "operator_coverage_count": 16,
+      "ordered_expiry_pair_count": 7,
+      "raw_contract_count": 210,
+      "round_robin_first_round_coverage_proven": true,
+      "selected_expiry_dtes": [
+        4,
+        8,
+        22,
+        50,
+        70
+      ],
+      "status": "COMPLETE_ACCEPTED"
+    }
+  },
+  "construction_native_topology_operator_registry_closure_v1433": {
+    "advance_control": {
+      "candidate_generation_authorized": false,
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "next_gate": "BUILD_FORECAST_CONDITIONED_BOUNDED_CANDIDATE_GENERATOR_CORE",
+      "structure_enumeration_authorized": false,
+      "topology_registry_downstream_advance_authorized": true
+    },
+    "budget_binding": {
+      "aggregate_operator_ceiling_before_request_cap": 1024,
+      "max_candidates_global": 98816,
+      "max_candidates_per_operator_per_request": 64,
+      "max_candidates_per_request": 512,
+      "operator_ceiling_is_reservation": false,
+      "operator_count_hard_cap": null,
+      "scheduler": "ROUND_ROBIN_COVERAGE_FIRST_THEN_FORECAST_CONDITIONED_PRIORITY"
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "CONSTRUCTION_NATIVE_TOPOLOGY_OPERATOR_REGISTRY_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "core_topology_registry": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\search_topology_registry.py",
+        "sha256": "e9adb3c7b3cb0ee00f6a2fe9c2bc3a5b153791608f1725929df5081aa7c375f8"
+      },
+      "v1427_hard_cap_policy_closure": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_search_hard_cap_policy_workflow_closure_v1427\\construction_search_hard_cap_policy_workflow_closure_result_v1427.json",
+        "sha256": "365631f6ea22251b59a5b170c51f2f6243aa9ace9e7f256814a9f01973402b7f"
+      },
+      "v1432_topology_registry": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_native_topology_operator_registry_v1432\\construction_native_topology_operator_registry_v1432.json",
+        "sha256": "35ec13c7550cf0b4bfad011698c69d0fb56bc66671a387ea0a64b3f0a9a664b7"
+      },
+      "v1432_topology_registry_result": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_native_topology_operator_registry_v1432\\construction_native_topology_operator_registry_result_v1432.json",
+        "sha256": "f544b419de8ef73d2ea8f731b6479e8dfc60a30cecb7249d9190877cd34b4828"
+      }
+    },
+    "governance": {
+      "construction_native_operator_authority": true,
+      "full_cartesian_structure_materialization": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "historical_expectancy_scheduler_input": false,
+      "lazy_or_streaming_generation_required": true,
+      "old_stage04_strategy_mapping_used": false,
+      "strategy_family_eligibility_authority": false,
+      "strategy_family_selection_authority": false
+    },
+    "operator_registry": {
+      "bounded_operator_count": 16,
+      "excluded_source_families": [
+        "short_call",
+        "short_put",
+        "short_straddle",
+        "short_strangle"
+      ],
+      "excluded_unbounded_family_count": 4,
+      "multi_time_expiry_relation": "FRONT_DTE_LT_BACK_DTE",
+      "multi_time_operator_count": 4,
+      "multi_time_operator_ids": [
+        "call_calendar",
+        "put_calendar",
+        "call_diagonal",
+        "put_diagonal"
+      ],
+      "operator_ids": [
+        "bear_call_credit_spread",
+        "bear_put_debit_spread",
+        "bull_call_debit_spread",
+        "bull_put_credit_spread",
+        "call_calendar",
+        "long_call",
+        "long_put",
+        "long_straddle",
+        "long_strangle",
+        "put_calendar",
+        "call_diagonal",
+        "iron_butterfly",
+        "iron_condor",
+        "long_call_butterfly",
+        "long_put_butterfly",
+        "put_diagonal"
+      ],
+      "runtime_source_family_count": 20,
+      "same_time_operator_count": 12,
+      "unknown_source_family_count": 0
+    },
+    "prospective_core_authority": {
+      "module": "signalforge.engines.construction.search_topology_registry",
+      "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\search_topology_registry.py",
+      "registry_version": "1.0.432",
+      "self_validation_blocker_count": 0,
+      "sha256": "e9adb3c7b3cb0ee00f6a2fe9c2bc3a5b153791608f1725929df5081aa7c375f8"
+    },
+    "remaining_work": {
+      "bounded_candidate_generator_core_built": false,
+      "candidate_generation_started": false,
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_candidate_valuation_started": false,
+      "structure_enumeration_started": false
+    },
+    "runtime_version": "1.0.433",
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true,
+      "single_overall_construction_stage_exists": false
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "construction_search_hard_cap_policy_closure_v1427": {
+    "advance_control": {
+      "cap_policy_downstream_advance_authorized": true,
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "next_gate": "DEFINE_CONSTRUCTION_NATIVE_TOPOLOGY_OPERATOR_REGISTRY_AND_BUDGET_BINDING"
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "CONSTRUCTION_SEARCH_HARD_CAP_POLICY_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "v1425_foundation_closure": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_search_rebuild_foundation_closure_v1425\\construction_search_rebuild_foundation_closure_result_v1425.json",
+        "sha256": "fb31ace74e91eda1669dec7d9334b5e9ed896171962387cbbd960745340fba1f"
+      },
+      "v1426_cap_policy": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_prespecified_hard_search_cap_policy_v1426\\prespecified_forecast_conditioned_hard_search_cap_policy_v1426.json",
+        "sha256": "6b75ae1bcdc39cf661f4aa3c34852431cfe4670e3bb006c4f3e63f02e3364491"
+      },
+      "v1426_cap_policy_result": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_prespecified_hard_search_cap_policy_v1426\\prespecified_hard_search_cap_policy_result_v1426.json",
+        "sha256": "e95cba48df1663e85b646d9ede58007884638d505baaac8e834823799c6508d2"
+      }
+    },
+    "governance": {
+      "candidate_generation_authorized": false,
+      "full_cartesian_structure_materialization": false,
+      "generate_then_truncate_authorized": false,
+      "historical_expectancy_used_for_search_priority": false,
+      "old_104940_contract_population_authorized": false,
+      "old_stage04_symbol_restriction_authorized": false,
+      "old_stage05_cartesian_workflow_authorized": false,
+      "search_priority_is_final_live_ranking": false,
+      "strategy_family_eligibility_authority": false,
+      "strategy_family_selection_authority": false,
+      "structure_enumeration_authorized": false
+    },
+    "remaining_work": {
+      "candidate_generation_started": false,
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_candidate_valuation_started": false,
+      "operator_count_hard_cap": null,
+      "topology_operator_registry_bound": false
+    },
+    "runtime_version": "1.0.427",
+    "scope": {
+      "anti_explosion_guards": {
+        "all_expiry_pairs_forbidden": true,
+        "all_strike_pairs_forbidden": true,
+        "full_cartesian_materialization_forbidden": true,
+        "generate_then_truncate_forbidden": true,
+        "lazy_or_streaming_generation_required": true,
+        "stop_when_budget_exhausted": true
+      },
+      "hard_caps": {
+        "max_candidates_global": 98816,
+        "max_candidates_per_operator_per_request": 64,
+        "max_candidates_per_request": 512,
+        "max_expiry_anchors_per_horizon": 2,
+        "max_leg_references_per_request": 480,
+        "max_ordered_expiry_pairs_per_request": 10,
+        "max_partner_strikes_per_anchor": 4,
+        "max_strikes_per_right_per_expiry": 24,
+        "max_unique_expiries_per_request": 10
+      },
+      "hard_search_cap_policy": {
+        "policy_authority": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_prespecified_hard_search_cap_policy_v1426\\prespecified_forecast_conditioned_hard_search_cap_policy_v1426.json",
+        "policy_sha256": "6b75ae1bcdc39cf661f4aa3c34852431cfe4670e3bb006c4f3e63f02e3364491",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      "search_priority_policy": {
+        "final_live_ranking": false,
+        "forecast_conditioned": true,
+        "historical_expectancy_used": false,
+        "opportunity_context_may_break_equal_search_priority": true,
+        "opportunity_context_may_gate_strategy_family": false,
+        "ordered_keys": [
+          "coverage_of_distinct_topology_operator",
+          "coverage_of_distinct_forecast_horizon_or_horizon_pair",
+          "coverage_of_call_and_put_right_when_operator_semantics_allow",
+          "expiry_distance_to_forecast_anchor",
+          "strike_distance_to_forecast_move_delta_atm_anchor_set",
+          "stable_canonical_contract_or_structure_key"
+        ],
+        "role": "SEARCH_COVERAGE_PRIORITY_ONLY_NOT_ECONOMIC_RANKING"
+      }
+    },
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true,
+      "single_overall_construction_stage_exists": false
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "construction_search_internal_runtime": [
+    "bounded physical contract search",
+    "valid structure generation through live Construction registry/validators",
+    "explicit forecast-conditioned scenario model",
+    "multi-time settlement where required",
+    "mark-to-market option/structure repricing",
+    "candidate payoff-distribution metrics",
+    "theoretical Pareto/candidate retention"
+  ],
+  "construction_search_rebuild_foundation_closure_v1425": {
+    "accepted_foundation": {
+      "forecast_conditioned_dimensions": {
+        "forecast_conditioning": "BOUND",
+        "opportunity_context": "BOUND",
+        "right": "BOUND",
+        "status": "COMPLETE_ACCEPTED",
+        "strike": "BOUND",
+        "time_expiry": "BOUND",
+        "topology_operator": "DEFINED_NOT_ENUMERATED"
+      },
+      "option_contract_universe": {
+        "contract_count": 168416,
+        "old_104940_population_retired": true,
+        "status": "COMPLETE_ACCEPTED",
+        "symbol_count": 193
+      },
+      "request_contract": {
+        "horizons": [
+          5,
+          10,
+          20,
+          40,
+          60
+        ],
+        "request_count": 193,
+        "request_unit": "SYMBOL_DECISION_DATE",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      "request_envelopes": {
+        "horizon_reference_count": 965,
+        "request_count": 193,
+        "status": "COMPLETE_ACCEPTED"
+      }
+    },
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "foundation_downstream_advance_authorized": true,
+      "next_gate": "DECLARE_PRESPECIFIED_HARD_SEARCH_CAP_POLICY_FROM_V1422_DISTRIBUTIONS"
+    },
+    "authority_rules": {
+      "calendar_diagonal_multi_time_settlement": true,
+      "forecast_role": "QUANTITATIVE_AUTHORITY",
+      "full_cartesian_structure_materialization": false,
+      "historical_expectancy_positive_negative_filter": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "old_104940_contract_population_authorized": false,
+      "old_stage04_symbol_restriction_authorized": false,
+      "old_stage05_cartesian_workflow_authorized": false,
+      "opportunity_role": "CHARACTERIZATION_CONTEXT",
+      "repricing_location": "INTERNAL_TO_CONSTRUCTION_SEARCH",
+      "strategy_family_eligibility_authority": false,
+      "strategy_family_selection_authority": false
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "CONSTRUCTION_SEARCH_REBUILD_FOUNDATION_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "v1412_request_contract": {
+        "decision": "BOUNDED_FORECAST_OPPORTUNITY_CONSTRUCTION_SEARCH_REQUEST_CONTRACT_EXACTLY_REBOUND_ACCEPTED",
+        "is_ready": true,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_bounded_construction_search_request_contract_exact_rebind_v1412\\bounded_construction_search_request_contract_exact_rebind_v1412.json",
+        "sha256": "cfc0eaf81f591cea9340afa3ae2895c8df53031f0f8cd90c7fa7d1dfa8b7e7c8"
+      },
+      "v1413_request_envelopes": {
+        "decision": "CONSTRUCTION_SEARCH_193_REQUEST_ENVELOPES_MATERIALIZED_ACCEPTED",
+        "is_ready": true,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_materialize_193_construction_search_request_envelopes_v1413\\materialize_193_construction_search_request_envelopes_result_v1413.json",
+        "sha256": "4ec14e516456a27ab2898837a1f823f8626711a4ab1f837294ca4174904960d6"
+      },
+      "v1420_old_population_attribution": {
+        "decision": "STAGE05_104940_COUNT_EXACTLY_ATTRIBUTED_TO_36_SYMBOL_STAGE04_SUBSET",
+        "is_ready": true,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_stage05_104940_symbol_subset_attribution_v1420\\stage05_104940_symbol_subset_attribution_result_v1420.json",
+        "sha256": "323a2424866bf2c3793adeb821ea21ab2e32fedfc0719f2cd54297bdf0e2d27a"
+      },
+      "v1421_full_universe_binding": {
+        "decision": "FULL_V1120_168416_CONTRACT_UNIVERSE_BOUND_TO_193_REQUESTS_ACCEPTED",
+        "is_ready": true,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_bind_full_v1120_contract_universe_to_193_requests_v1421\\bind_full_v1120_contract_universe_to_193_requests_result_v1421.json",
+        "sha256": "a367214aa5a335cafecf1b4c1eef5ad35a7be4c9032356727720abe628fd3ffb"
+      },
+      "v1422_search_dimensions": {
+        "decision": "FULL_V1120_PROFILED_AND_FORECAST_CONDITIONED_SEARCH_DIMENSIONS_BOUND_ACCEPTED",
+        "is_ready": true,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_profile_full_v1120_and_bind_search_dimensions_v1422\\profile_full_v1120_and_bind_search_dimensions_result_v1422.json",
+        "sha256": "40c10da21b7139ec44b3d5f0497e40760b14e1af89ba788f0f73b142d5f0b9d6"
+      },
+      "v1424_stage_model_reconciliation": {
+        "decision": "CONSTRUCTION_STAGE_STATUS_EXACT_BINDING_RECONCILIATION_BLOCKED",
+        "is_ready": false,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_construction_stage_status_exact_binding_reconciliation_v1424\\construction_stage_status_exact_binding_reconciliation_result_v1424.json",
+        "sha256": "b8816d4b325972e01190874a9486b2fe5e39c8298d5a9c9e236588c23d63fe89"
+      }
+    },
+    "runtime_version": "1.0.425",
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "foundation_compatible_existing_stage_ids": [
+        "04a_current_option_chain",
+        "04b_structure_search_request"
+      ],
+      "model": "GRANULAR_04A_THROUGH_04K_STAGE_SEQUENCE",
+      "old_path_stage_records_preserved": [
+        "04d_registry_bounded_topology",
+        "04e_validator_bound_construction",
+        "04g_horizon_repricing_capability",
+        "04j_structure_valuation",
+        "04k_candidate_retention"
+      ],
+      "old_path_statuses_are_current_rebuild_authority": false,
+      "single_overall_construction_stage_exists": false,
+      "stage04_inventory": [
+        {
+          "index": 3,
+          "name": "Current Option Authority / Chain Materialization",
+          "path": "stages[3]",
+          "runtime_role": "Provide the physical current option contracts used by Construction/Search.",
+          "stage_id": "04a_current_option_chain",
+          "status": "COMPLETE_ACCEPTED"
+        },
+        {
+          "index": 4,
+          "name": "Structure Search Request",
+          "path": "stages[4]",
+          "runtime_role": "Join Opportunity characterization with calibrated Forecast into the Construction/Search request contract.",
+          "stage_id": "04b_structure_search_request",
+          "status": "COMPLETE_ACCEPTED"
+        },
+        {
+          "index": 5,
+          "name": "Forecast-Conditioned Adaptive Search Envelope",
+          "path": "stages[5]",
+          "runtime_role": "Bound the physical contract pool using actual listed expirations and forecast-conditioned strike corridors.",
+          "stage_id": "04c_adaptive_search_envelope",
+          "status": "COMPLETE_ACCEPTED"
+        },
+        {
+          "index": 6,
+          "name": "Registry-Reconciled Bounded Construction Topology",
+          "path": "stages[6]",
+          "runtime_role": "Represent all concrete Construction grammars inside bounded forecast-conditioned pools without Cartesian enumeration.",
+          "stage_id": "04d_registry_bounded_topology",
+          "status": "COMPLETE_ACCEPTED"
+        },
+        {
+          "index": 7,
+          "name": "Validator-Bound Bounded Candidate Generation",
+          "path": "stages[7]",
+          "runtime_role": "Prove bounded pools generate valid structures through the actual v1.5.46 Construction engine and frozen validators/generators.",
+          "stage_id": "04e_validator_bound_construction",
+          "status": "COMPLETE_ACCEPTED_CANARY"
+        },
+        {
+          "index": 8,
+          "name": "Producer-Native Forecast Semantic Contract",
+          "path": "stages[8]",
+          "runtime_role": "Define the forecast descriptor contract used by downstream scenario/valuation logic without inventing cross-field identities.",
+          "stage_id": "04f_forecast_semantic_contract",
+          "status": "COMPLETE_ACCEPTED"
+        },
+        {
+          "index": 9,
+          "name": "Horizon Repricing Capability Check",
+          "path": "stages[9]",
+          "runtime_role": "Determine whether an existing callable core option repricer can support forecast-horizon mark-to-market valuation.",
+          "stage_id": "04g_horizon_repricing_capability",
+          "status": "COMPLETE_ACCEPTED_DIAGNOSTIC"
+        },
+        {
+          "index": 10,
+          "name": "Forecast-Horizon Mark-to-Market Repricing Kernel",
+          "path": "stages[10]",
+          "runtime_role": "Reprice option legs that remain alive at a scenario evaluation time.",
+          "stage_id": "04h_mark_to_market_pricer",
+          "status": "COMPLETE_ACCEPTED_CANARY"
+        },
+        {
+          "index": 11,
+          "name": "Forecast-Conditioned Scenario Model",
+          "path": "stages[11]",
+          "runtime_role": "Convert calibrated Forecast descriptors into explicit future-state scenarios and probabilities across required evaluation times.",
+          "stage_id": "04i_forecast_scenario_model",
+          "status": "COMPLETE_ACCEPTED_CANARY"
+        },
+        {
+          "index": 12,
+          "name": "Forecast-Conditioned Structure Valuation",
+          "path": "stages[12]",
+          "runtime_role": "Apply scenarios, path settlement, and mark-to-market repricing to every valid candidate structure.",
+          "stage_id": "04j_structure_valuation",
+          "status": "ACTIVE_REFINEMENT_AFTER_ACCEPTED_CANARY"
+        },
+        {
+          "index": 13,
+          "name": "Theoretical Candidate Retention / Pareto Set",
+          "path": "stages[13]",
+          "runtime_role": "Retain economically relevant candidates before Execution without using liquidity as a theoretical Construction gate.",
+          "stage_id": "04k_candidate_retention",
+          "status": "PENDING_REQUIRED"
+        }
+      ]
+    },
+    "status": "COMPLETE_ACCEPTED",
+    "still_unbound": {
+      "candidate_generation": true,
+      "forecast_conditioned_candidate_valuation": true,
+      "global_candidate_budget": true,
+      "hard_numeric_search_caps": true,
+      "per_request_candidate_budget": true,
+      "structure_enumeration": true,
+      "topology_operator_budget": true
+    }
+  },
+  "current_data_date": "2026-08-27",
+  "decision_date": "2026-08-28",
+  "diagonal_distinct_strike_frozen_grammar_reconciliation_v1439": {
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "frozen_v1546_validator_binding": true,
+      "live_193_request_generation_authorized": false,
+      "next_gate": "RUN_ONE_REQUEST_CURRENT_DATE_BOUNDED_CONSTRUCTION_CANARY",
+      "one_request_current_date_canary_authorized": true,
+      "validator_binding_status": "COMPLETE_ACCEPTED"
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "DIAGONAL_DISTINCT_STRIKE_FROZEN_GRAMMAR_RECONCILED_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "governance": {
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_started": false,
+      "full_cartesian_materialization": false,
+      "historical_expectancy_search_input": false,
+      "live_candidate_generation": false,
+      "live_current_universe_used": false,
+      "old_stage04_strategy_mapping_used": false,
+      "strategy_family_eligibility_authority": false
+    },
+    "reconciliation": {
+      "corrected_semantic_claim": "TWO_DISTINCT_STRIKES_REQUIRED",
+      "frozen_grammar_authority": "StreamingRuleCompliantConstructionEngine.iter_family_candidates",
+      "frozen_input_validator": "StreamingRuleCompliantConstructionEngine._validated",
+      "prior_semantic_claim": "TWO_DISTINCT_OR_EQUAL_STRIKES_ALLOWED_BY_OPERATOR",
+      "scope": "CALL_AND_PUT_DIAGONAL_STRIKE_RELATION_ONLY",
+      "v1437_call_diagonal_mismatch_count": 8,
+      "v1437_non_diagonal_mismatch_count": 0,
+      "v1437_put_diagonal_mismatch_count": 8,
+      "v1437_total_mismatch_count": 16
+    },
+    "runtime_version": "1.0.439",
+    "source_authorities": {
+      "bounded_candidate_generator": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\bounded_candidate_generator.py",
+        "sha256_after": "b8dd6d986f4e053277e4b656bd6c382f688419c4462d55bd32ff13c71815325c",
+        "sha256_before": "3a74b580c610036b066130dd97613a74769512f2061e43e46d618625bf5b4f0c"
+      },
+      "frozen_validator_adapter": {
+        "mutated": false,
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\frozen_v1546_validator_adapter.py",
+        "sha256": "0e0cb87ca07fdeb58505446a86919c48872ad9767247d922c6c6c1f47cadfd6b"
+      },
+      "topology_registry": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\search_topology_registry.py",
+        "sha256_after": "93a75c30401cdc8984f479dba339d48813ce87807ecdef6e93ef291bfb33ba88",
+        "sha256_before": "e9adb3c7b3cb0ee00f6a2fe9c2bc3a5b153791608f1725929df5081aa7c375f8"
+      }
+    },
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true
+    },
+    "status": "COMPLETE_ACCEPTED",
+    "synthetic_frozen_parity": {
+      "all_16_operators_full_frozen_parity": true,
+      "by_operator_invalid": {},
+      "by_operator_valid": {
+        "bear_call_credit_spread": 32,
+        "bear_put_debit_spread": 32,
+        "bull_call_debit_spread": 32,
+        "bull_put_credit_spread": 32,
+        "call_calendar": 32,
+        "call_diagonal": 32,
+        "iron_butterfly": 32,
+        "iron_condor": 32,
+        "long_call": 32,
+        "long_call_butterfly": 32,
+        "long_put": 32,
+        "long_put_butterfly": 32,
+        "long_straddle": 32,
+        "long_strangle": 32,
+        "put_calendar": 32,
+        "put_diagonal": 32
+      },
+      "candidate_count": 512,
+      "frozen_generator_invoked_count": 512,
+      "generated_equal_strike_diagonal_count": 0,
+      "input_validator_invoked_count": 512,
+      "invalid_count": 0,
+      "operator_full_parity_count": 16,
+      "parity_fraction": 1.0,
+      "valid_count": 512,
+      "validation_exception_count": 0
+    }
+  },
+  "downstream_advance_authorized": false,
+  "execution_fill_internal_runtime": [
+    "fill probability",
+    "expected fill price/slippage",
+    "transaction/execution cost",
+    "capacity",
+    "time-to-fill",
+    "partial-fill risk",
+    "legging risk",
+    "execution confidence",
+    "execution-adjusted candidate value"
+  ],
+  "forecast_layer_closure_v1403": {
+    "accepted_sublayers": {
+      "historical_v148_materialization": {
+        "closure_path": "forecast_update_closures.historical_v148_materialization",
+        "last_required_date": "2026-08-21",
+        "physical_all_date_terminal": "2026-08-27",
+        "required_date_count": 1313,
+        "right_censored_dates": [
+          "2026-08-24",
+          "2026-08-25",
+          "2026-08-26",
+          "2026-08-27"
+        ],
+        "status": "COMPLETE_ACCEPTED"
+      },
+      "physical_calibration": {
+        "calibrated_model_cell_count": 0,
+        "closure_key": "forecast_physical_calibration_closure_v1399",
+        "live_behavior": "ZERO_CHANGE_FOR_ALL_15_CELLS",
+        "status": "COMPLETE_ACCEPTED",
+        "zero_change_fallback_cell_count": 15
+      },
+      "physical_surface_target": {
+        "closure_key": "forecast_physical_surface_target_closure_v1315",
+        "contains_1317_date_authority_evidence": true,
+        "contains_15_key_target_evidence": true,
+        "contains_2026_08_27_terminal_evidence": true,
+        "status": "COMPLETE_ACCEPTED"
+      }
+    },
+    "current_forecast_contract": {
+      "authority": "frozen_v1.4.8",
+      "decision_date": "2026-08-27",
+      "descriptor_fields_preserved": [
+        "forecast.implied_volatility_change",
+        "forecast.skew_forecast",
+        "forecast.term_structure_forecast"
+      ],
+      "horizons": [
+        5,
+        10,
+        20,
+        40,
+        60
+      ],
+      "physical_output_mode": "ADDITIVE_SEPARATE_PHYSICAL_OUTPUT_SURFACE",
+      "physical_sidecar_exact_join_coverage": "965_OF_965",
+      "rows": 965,
+      "symbols": 193
+    },
+    "decision": "FORECAST_LAYER_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "downstream_advance_authorized": true,
+    "evidence": {
+      "v1398_current_date_physical_sidecar_validation": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_2026_08_27_physical_output_sidecar_validation_v1398\\forecast_2026_08_27_physical_output_sidecar_validation_v1398.json",
+        "sha256": "4b8eb533d863dbd3a0bbb282d5c6abfeb5f12d5a2d90481ff099cfd535701734"
+      },
+      "v1399_physical_calibration_workflow_closure": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_physical_calibration_workflow_closure_v1399\\forecast_physical_calibration_workflow_closure_v1399.json",
+        "sha256": "be320a20e11ac317105543c9c318c618dab02f0d0b498b8c22560c4d09f7a3b2"
+      },
+      "v1402_semantic_sublayer_binding": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_prior_sublayer_semantic_closure_binding_v1402\\forecast_prior_sublayer_semantic_closure_binding_v1402.json",
+        "sha256": "9cfd32a6ef85b8a4a7b89e581561a35c04a80fe7b18d8e6dce9d51177d56a9a9"
+      }
+    },
+    "forecast_overall_status": "COMPLETE_ACCEPTED",
+    "governance": {
+      "frozen_v148_forecast_mutation": false,
+      "historical_closure_status_fields_mutated": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "post_hoc_calibration_tuning": false,
+      "strategy_family_eligibility_in_live_path": false
+    },
+    "live_stage_authority": {
+      "path": "signalforge_current_stage_status.json -> stages.1.status",
+      "status": "COMPLETE_ACCEPTED",
+      "status_changed_by_v1403": false
+    },
+    "next_gate": "VERIFY_EXISTING_OPPORTUNITY_HANDOFF_FROM_CLOSED_FORECAST",
+    "stage": "02_forecast",
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "forecast_opportunity_handoff_closure_v1409": {
+    "architecture": {
+      "construction_search_receives_forecast": true,
+      "construction_search_receives_opportunity_context": true,
+      "forecast_and_opportunity_are_separate_inputs": true,
+      "full_cartesian_structure_materialization": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "strategy_family_eligibility_in_live_path": false
+    },
+    "decision": "FORECAST_TO_OPPORTUNITY_HANDOFF_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "v1403_forecast_layer_closure": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_final_layer_semantic_workflow_closure_v1403\\forecast_final_layer_semantic_workflow_closure_v1403.json",
+        "sha256": "1df7f3240cfae16e3bc58123b09409c056e6c3ad87207b2b2da38c709dd51e33"
+      },
+      "v1407_strategy_family_semantic_clearance": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\05_opportunity_stage03_strategy_family_executable_reference_reconciliation_v1407\\opportunity_stage03_strategy_family_executable_reference_reconciliation_result_v1407.json",
+        "sha256": "3281bff3e048bf5a7dcfbbe0279b5f7068d2e77c056bde2da328ea8e0a3ee531"
+      },
+      "v1408_handoff_manifest": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\05_closed_forecast_existing_opportunity_handoff_revalidation_v1408\\closed_forecast_existing_opportunity_handoff_revalidation_manifest_v1408.json",
+        "sha256": "7953d5ddd6c166c2b62932b213e93dbf193ef8ec355ae00cfb6106c9d5f9a405"
+      },
+      "v1408_handoff_revalidation": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\05_closed_forecast_existing_opportunity_handoff_revalidation_v1408\\closed_forecast_existing_opportunity_handoff_revalidation_result_v1408.json",
+        "sha256": "c4f563a8dce12c6964143e3347598fa2f7c7dbe044f996b4ca507cea1787a35b"
+      }
+    },
+    "forecast": {
+      "horizons": [
+        5,
+        10,
+        20,
+        40,
+        60
+      ],
+      "physical_output_mode": "ADDITIVE_SEPARATE_PHYSICAL_OUTPUT_SURFACE",
+      "role": "QUANTITATIVE_AUTHORITY",
+      "rows": 965,
+      "status": "COMPLETE_ACCEPTED",
+      "symbols": 193
+    },
+    "governance": {
+      "downstream_advance_authorized": true,
+      "forecast_mutation": false,
+      "forecast_reopened": false,
+      "live_stage_status_mutation": false,
+      "opportunity_mutation": false,
+      "opportunity_reopened": false
+    },
+    "interface": "CLOSED_FORECAST_TO_EXISTING_OPPORTUNITY",
+    "join_contract": {
+      "key": [
+        "symbol",
+        "decision_date",
+        "horizon_days"
+      ],
+      "opportunity_to_forecast": {
+        "extra": 0,
+        "matched": 965,
+        "missing": 0
+      },
+      "opportunity_to_physical_forecast_sidecar": {
+        "extra": 0,
+        "matched": 965,
+        "missing": 0
+      }
+    },
+    "next_gate": "BIND_BOUNDED_FORECAST_OPPORTUNITY_CONSTRUCTION_SEARCH_REQUEST_CONTRACT",
+    "opportunity": {
+      "authority": "signalforge_forecast_native_opportunity_v1519.jsonl",
+      "horizons": [
+        5,
+        10,
+        20,
+        40,
+        60
+      ],
+      "rebuild_required": false,
+      "role": "CHARACTERIZATION_CONTEXT",
+      "rows": 965,
+      "status": "COMPLETE_ACCEPTED",
+      "symbols": 193
+    },
+    "semantic_clearance": {
+      "construction_authority": false,
+      "core_executable_strategy_family_authority_refs": 0,
+      "opportunity_physical_forecast_embedding": false,
+      "stage03_executable_strategy_family_authority_refs": 0,
+      "strategy_family_eligibility_authority": false,
+      "strategy_family_selection_authority": false,
+      "v1404_field_name_blocker": "CLEARED_FALSE_POSITIVE"
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "forecast_overall_status": "ACTIVE_UPDATE",
+  "forecast_physical_calibration_closure_v1399": {
+    "calibration_policy": {
+      "calibrated_model_cell_count": 0,
+      "live_behavior": "ZERO_CHANGE_FOR_ALL_15_CELLS",
+      "model_refit": false,
+      "post_hoc_tuning": false,
+      "selector_metric": "aggregate_oos_rmse",
+      "threshold_search": false,
+      "zero_change_fallback_cell_count": 15
+    },
+    "closed_sublayer": "physical_calibration",
+    "current_date_physical_output": {
+      "extra_join_keys": 0,
+      "horizons": [
+        5,
+        10,
+        20,
+        40,
+        60
+      ],
+      "matched_join_keys": 965,
+      "missing_join_keys": 0,
+      "mode": "ADDITIVE_SEPARATE_PHYSICAL_OUTPUT_SURFACE",
+      "physical_fields": {
+        "atm_iv_change": 0.0,
+        "atm_term_slope_change": 0.0,
+        "skew_25delta_iv_change": 0.0
+      },
+      "preserved_descriptor_fields": [
+        "forecast.implied_volatility_change",
+        "forecast.skew_forecast",
+        "forecast.term_structure_forecast"
+      ],
+      "rows": 965,
+      "sidecar_join_key": [
+        "symbol",
+        "decision_date",
+        "horizon_days"
+      ],
+      "source_forecast_mutation": false,
+      "symbols": 193
+    },
+    "decision": "FORECAST_PHYSICAL_CALIBRATION_SUBLAYER_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "downstream_advance_authorized": false,
+    "evidence": {
+      "v1393_calibration_execution": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_v1333_logical_two_file_calibration_execution_v1393\\forecast_v1333_logical_two_file_calibration_execution_v1393.json",
+        "sha256": "2a6af155c449978c8c266d0be230e1efa9f2e60420b746bfa583cf8e34bf2aa7"
+      },
+      "v1394_oos_validation": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_corrected_v1333_oos_calibration_validation_v1394\\forecast_corrected_v1333_oos_calibration_validation_v1394.json",
+        "sha256": "2bedd8a39c4d77ab7c539e3d2e471d28b77bfa090419a16a2d1056844e20b53c"
+      },
+      "v1395_policy_lock": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_corrected_physical_calibration_policy_lock_v1395\\corrected_physical_forecast_calibration_policy_lock_v1395.json",
+        "sha256": "e93073ceb27ec3830f5156e1f75e4cf300488cd66531d91293c989b686e8a2a5"
+      },
+      "v1397_current_date_derivative": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_2026_08_27_zero_change_physical_output_derivative_v1397\\forecast_2026_08_27_zero_change_physical_output_derivative_v1397.json",
+        "sha256": "1f72adc5edcabc5261d58040bf32b493bde10dc1a8e9553babbec0aace21ed69"
+      },
+      "v1398_join_manifest": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_2026_08_27_physical_output_sidecar_validation_v1398\\forecast_2026_08_27_physical_output_join_manifest_v1398.json",
+        "sha256": "5d06fa58c3923187ada4c8a7c533f1bf182af6b3750c920f8d0d63d021c7f932"
+      },
+      "v1398_sidecar_validation": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_forecast_2026_08_27_physical_output_sidecar_validation_v1398\\forecast_2026_08_27_physical_output_sidecar_validation_v1398.json",
+        "sha256": "4b8eb533d863dbd3a0bbb282d5c6abfeb5f12d5a2d90481ff099cfd535701734"
+      }
+    },
+    "forecast_overall_status": "ACTIVE_UPDATE",
+    "governance": {
+      "descriptor_fields_overwritten": false,
+      "historical_expectancy_used_as_live_selector": false,
+      "historical_v148_materialization_reopened": false,
+      "physical_surface_target_sublayer_reopened": false,
+      "post_hoc_calibration_tuning": false,
+      "strategy_family_eligibility_used": false
+    },
+    "next_gate": "FINAL_FORECAST_LAYER_DOCUMENTED_CLOSURE",
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "forecast_physical_surface_target_closure_v1315": {
+    "accepted_evidence": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_physical_surface_semantic_closure_v1314\\physical_surface_semantic_closure_v1314.json",
+    "accepted_evidence_sha256": "a6b4df6724b92d8fc87dd2d72b7525c24d45321859bd2f32bc382ed5ee057879",
+    "canonical_coordinates": {
+      "atm_iv_30d": "physical ATM IV level / change target",
+      "atm_term_slope": "annualized far-minus-near ATM IV slope / change target",
+      "skew_25delta": "physical 25-delta put IV minus call IV / change target"
+    },
+    "canonical_date_count": 1317,
+    "canonical_first_date": "2021-06-01",
+    "canonical_last_date": "2026-08-27",
+    "canonical_panel": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_physical_surface_semantic_closure_v1314\\historical_physical_surface_panel_canonical_v1314.jsonl",
+    "canonical_panel_row_count": 250239,
+    "canonical_symbol_count": 193,
+    "decision": "PHYSICAL_SURFACE_SEMANTICS_AND_FULL_15_KEY_TARGETS_CLOSED",
+    "documented_by": "v1.0.315",
+    "downstream_advance_authorized": false,
+    "forecast_overall_status": "ACTIVE_UPDATE",
+    "forward_target_root_key_count": 15,
+    "forward_targets": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_physical_surface_semantic_closure_v1314\\historical_physical_surface_forward_targets_canonical_v1314.jsonl",
+    "historical_expectancy_live_authority": false,
+    "layer": "02_forecast",
+    "next_forecast_sublayer": "historical_v148_replay_performance_and_materialization",
+    "status": "COMPLETE_ACCEPTED",
+    "sublayer": "physical_surface_target",
+    "target_horizons_calendar_days": [
+      5,
+      10,
+      20,
+      40,
+      60
+    ],
+    "v220_numeric_parity_required": false,
+    "v220_role": "stale physical base; semantic/schema reference only"
+  },
+  "forecast_update_closures": {
+    "historical_v148_materialization": {
+      "byte_for_byte_snapshot_claim": false,
+      "closure_id": "forecast_historical_v148_materialization_v1329",
+      "closure_version": "1.0.372",
+      "current_authorities": {
+        "canonical_materialization_root_v1268": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v148_native_horizon_ramp_full_materialization_v1268",
+        "completion_reconciliation_v1369": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v148_corrected_completion_reconciliation_v1369\\v148_corrected_completion_reconciliation_v1369.json",
+        "corrected_required_date_authority_v1358": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v1256_corrected_current_scope_date_authority_v1358\\required_forecast_decision_dates_current_scope_v1358.json",
+        "final_validation_v1371": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v148_reconciled_historical_materialization_validation_v1371\\v148_reconciled_historical_materialization_validation_v1371.json",
+        "partition_preservation_v1370": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v148_old_partition_write_set_preservation_audit_v1370\\v148_old_partition_write_set_preservation_audit_v1370.json",
+        "physical_surface_target_authority_v1314": "artifacts/current_run/04_physical_surface_semantic_closure_v1314"
+      },
+      "decision": "FORECAST_HISTORICAL_V148_MATERIALIZATION_1313_DATE_SCOPE_COMPLETE_ACCEPTED",
+      "downstream_advance_authorized": false,
+      "evidence": {
+        "v1328_decision": "V148_OPTIMIZED_FULL_HISTORICAL_MATERIALIZATION_COMPLETE",
+        "v1328_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_v148_full_materialization_completion_validator_reconciliation_v1328\\v148_full_materialization_completion_validator_reconciliation_v1328.json",
+        "v1328_sha256": "8e9a3333d639088c40377bd1ce09e74a31171f2120de9f5c223d32776cc7fbda"
+      },
+      "forecast_overall_status": "ACTIVE_UPDATE",
+      "governance": {
+        "close_document_mark_accepted_before_advance": true,
+        "opportunity_or_construction_advance": false
+      },
+      "historical_forecast_replay_required": false,
+      "historical_recovered_date": "2022-01-20",
+      "is_ready": true,
+      "last_required_date": "2026-08-21",
+      "materialization": {
+        "completed_target_dates": 1313,
+        "first_new_accepted": {
+          "completed": 163,
+          "decision_date": "2022-01-20",
+          "elapsed_seconds": 52.954,
+          "horizons": [
+            5,
+            10,
+            20,
+            40,
+            60
+          ],
+          "index": 163,
+          "remaining": 564,
+          "rows": 965,
+          "total": 1313
+        },
+        "last_decision_date": "2026-08-21",
+        "last_new_accepted": {
+          "completed": 1313,
+          "decision_date": "2026-08-21",
+          "elapsed_seconds": 94.702,
+          "horizons": [
+            5,
+            10,
+            20,
+            40,
+            60
+          ],
+          "index": 1313,
+          "remaining": 0,
+          "rows": 965,
+          "total": 1313
+        },
+        "remaining_target_dates": 0
+      },
+      "next_gate": "BEGIN_PHYSICAL_FORECAST_CALIBRATION_WITHIN_FORECAST",
+      "performance_lineage": {
+        "canonical_canary_exact_hash_parity": true,
+        "frozen_forecast_source_mutation": false,
+        "helper_exact_parity_comparisons": 2783,
+        "helper_exact_parity_failures": 0,
+        "one_date_compute_speedup": 1.769,
+        "optimization": "prepare once and reuse sorted vector for the two repeated quantiles",
+        "two_date_compute_speedup": 1.717
+      },
+      "physical_all_date_terminal": "2026-08-27",
+      "post_july10_required_addition_count": 30,
+      "preservation_claim_type": "write_set_semantic_preservation",
+      "required_date_addition_count": 31,
+      "required_date_count": 1313,
+      "right_censored_dates": [
+        "2026-08-24",
+        "2026-08-25",
+        "2026-08-26",
+        "2026-08-27"
+      ],
+      "stage": "02_forecast",
+      "status": "COMPLETE_ACCEPTED",
+      "sublayer": "historical_v148_materialization",
+      "superseded_prior_scope": {
+        "last_required_date": "2026-07-10",
+        "prior_materialization_snapshot": {
+          "completed_target_dates": 1282,
+          "first_new_accepted": {
+            "completed": 718,
+            "decision_date": "2024-04-09",
+            "elapsed_seconds": 52.954,
+            "horizons": [
+              5,
+              10,
+              20,
+              40,
+              60
+            ],
+            "index": 718,
+            "remaining": 564,
+            "rows": 965,
+            "total": 1282
+          },
+          "last_decision_date": "2026-07-10",
+          "last_new_accepted": {
+            "completed": 1282,
+            "decision_date": "2026-07-10",
+            "elapsed_seconds": 94.702,
+            "horizons": [
+              5,
+              10,
+              20,
+              40,
+              60
+            ],
+            "index": 1282,
+            "remaining": 0,
+            "rows": 965,
+            "total": 1282
+          },
+          "remaining_target_dates": 0
+        },
+        "reason": "superseded by v1358 corrected required-date authority and v1371 reconciled 1313-date validation",
+        "required_date_count": 1282,
+        "status": "SUPERSEDED_PRIOR_SCOPE_PROVENANCE"
+      }
+    }
+  },
+  "historical_expectancy_role": {
+    "allowed_roles": [
+      "historical calibration",
+      "forecast validation",
+      "valuation calibration",
+      "model residual/error analysis",
+      "prior/shrinkage evidence where explicitly designed",
+      "execution calibration once fill outcomes exist",
+      "portfolio calibration/monitoring"
+    ],
+    "live_selector": false,
+    "prohibited_role": "Do not restore historical expectancy as the primary live structure eligibility/ranking stage without an explicit architecture decision change."
+  },
+  "implementation_sequence": [
+    "COMPLETED: current State / Forecast / Opportunity surfaces",
+    "COMPLETED: exact current option chain",
+    "COMPLETED: Opportunity + Forecast Structure Search Request",
+    "COMPLETED: adaptive forecast-conditioned search envelope",
+    "COMPLETED: live registry-reconciled bounded topology",
+    "COMPLETED: validator-bound 20-family Construction canary",
+    "COMPLETED: producer-native Forecast semantic contract",
+    "COMPLETED: existing horizon repricer capability check (none proven)",
+    "COMPLETED: market-anchored forecast-horizon mark-to-market repricing kernel canary v1.0.138",
+    "COMPLETED: forecast-conditioned multi-time scenario model canary v1.0.139",
+    "COMPLETED CANARY: multi-time structure valuation plumbing v1.0.141",
+    "ACTIVE 04j REFINEMENT: bind skew and term-structure coordinates to contract-specific scenario IV",
+    "THEN: retain theoretical Pareto-relevant candidates",
+    "THEN: build Execution/Fill model",
+    "THEN: compute execution-adjusted value",
+    "THEN: build/complete Portfolio Allocation",
+    "THEN: order/paper runtime handoff"
+  ],
+  "locked_decisions": [
+    {
+      "decision": "State -> Forecast -> Opportunity -> Construction/Search -> Execution/Fill -> Portfolio Allocation.",
+      "id": "D001",
+      "title": "Six-problem live decision architecture"
+    },
+    {
+      "decision": "Do not insert Strategy Family Eligibility between Opportunity and Construction/Search.",
+      "id": "D002",
+      "title": "No Strategy Family Eligibility in current live path"
+    },
+    {
+      "decision": "Opportunity supplies characterization/context; it does not duplicate Forecast numeric payloads.",
+      "id": "D003",
+      "title": "Forecast remains quantitative authority"
+    },
+    {
+      "decision": "Do not enumerate the full grammatical contract Cartesian universe. Use actual expirations, forecast-conditioned strike geometry, and the live Construction registry/validators.",
+      "id": "D004",
+      "title": "Bounded forecast-conditioned Construction"
+    },
+    {
+      "decision": "Historical expectancy is demoted from the primary live ranking mechanism to calibration, validation, prior/shrinkage, and model-monitoring evidence.",
+      "id": "D005",
+      "title": "Forecast-conditioned valuation replaces historical expectancy as live structure selector"
+    },
+    {
+      "decision": "Do not fold liquidity/fill heuristics into theoretical Construction valuation. The Execution/Fill layer remains required after theoretical candidate valuation/retention.",
+      "id": "D006",
+      "title": "Execution/Fill model is required and separate"
+    },
+    {
+      "decision": "Build forecast-horizon mark-to-market repricing as part of the valuation subsystem inside Construction/Search, not as a new top-level decision stage.",
+      "id": "D007",
+      "title": "Repricing is an internal Construction/Search capability"
+    },
+    {
+      "decision": "Calendars/diagonals may require settlement of a near leg before the main forecast horizon and mark-to-market valuation of surviving legs later. Scenario valuation must support this path.",
+      "id": "D008",
+      "title": "Multi-time valuation for cross-expiry structures"
+    },
+    {
+      "decision": "Use the producer-native v1.4.8 semantic contract. Build an explicit downstream scenario model rather than imposing the retired v1.0.132 cross-field moment identity.",
+      "id": "D009",
+      "title": "Forecast descriptors are not a presumed three-moment joint distribution"
+    },
+    {
+      "decision": "Construction/Search produces theoretical forecast-conditioned value. Execution produces fill/slippage/cost/capacity estimates. Portfolio consumes execution-adjusted value.",
+      "id": "D010",
+      "title": "Separate theoretical value from executable value"
+    }
+  ],
+  "one_request_current_date_bounded_construction_canary_closure_v1442": {
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_authorized": false,
+      "live_193_request_generation_authorized": false,
+      "next_gate": "BIND_OPPORTUNITY_CHARACTERIZATION_CONTEXT_INTO_BOUNDED_SEARCH_SCHEDULING",
+      "one_request_current_date_canary_status": "COMPLETE_ACCEPTED",
+      "opportunity_context_binding_required_before_193_request_run": true
+    },
+    "bounded_search": {
+      "bounded_contract_reference_count": 144,
+      "candidate_count": 512,
+      "deterministic_replay": true,
+      "duplicate_candidate_key_count": 0,
+      "equal_strike_diagonal_count": 0,
+      "max_operator_candidate_count": 34,
+      "max_strike_pool_size": 24,
+      "operator_candidate_counts": {
+        "bear_call_credit_spread": 34,
+        "bear_put_debit_spread": 34,
+        "bull_call_debit_spread": 34,
+        "bull_put_credit_spread": 34,
+        "call_calendar": 22,
+        "call_diagonal": 33,
+        "iron_butterfly": 33,
+        "iron_condor": 33,
+        "long_call": 34,
+        "long_call_butterfly": 33,
+        "long_put": 33,
+        "long_put_butterfly": 33,
+        "long_straddle": 33,
+        "long_strangle": 33,
+        "put_calendar": 23,
+        "put_diagonal": 33
+      },
+      "operator_coverage_count": 16,
+      "ordered_expiry_pair_count": 1,
+      "selected_expiry_count": 3,
+      "selected_expiry_dtes": [
+        22,
+        50,
+        85
+      ]
+    },
+    "canary_request": {
+      "contract_count": 312,
+      "distinct_request_count": 1,
+      "expiration_count": 5,
+      "median_contract_count": 312,
+      "request_id": "construction_search_request|MCHI|2026-08-27|c16176fbcebf26bc",
+      "right_counts": {
+        "call": 156,
+        "put": 156
+      },
+      "selection_policy": "CLOSEST_TO_MEDIAN_FULL_V1120_CONTRACT_COUNT_THEN_SYMBOL",
+      "symbol": "MCHI"
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "ONE_REQUEST_CURRENT_DATE_BOUNDED_CONSTRUCTION_CANARY_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "evidence": {
+      "candidate_jsonl": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_one_request_current_date_bounded_construction_canary_v1440\\one_request_current_date_candidates_v1440.jsonl",
+        "sha256": "07b2920e14b5f01ea83ebe368b5fb54ce0b9a0b80f3f4e9717c85524ec186044"
+      },
+      "frozen_validation_jsonl": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_one_request_current_date_bounded_construction_canary_v1440\\one_request_current_date_frozen_validation_v1440.jsonl",
+        "sha256": "6a489c88c0ccd64cc3ba05ac818b8419f9cd980b3b259901c8ecf60d00eeb2c1"
+      },
+      "v1440_result": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_one_request_current_date_bounded_construction_canary_v1440\\one_request_current_date_bounded_construction_canary_result_v1440.json",
+        "sha256": "7d3f6b3c476685b8348dd04d88efd38304b7051adf3dcaad3aa5daad14dbb3b4"
+      }
+    },
+    "frozen_validation": {
+      "frozen_family_generator_invoked_count": 512,
+      "frozen_input_validator_invoked_count": 512,
+      "invalid_count": 0,
+      "parity_fraction": 1.0,
+      "status": "COMPLETE_ACCEPTED",
+      "valid_count": 512,
+      "validation_exception_count": 0,
+      "validation_result_count": 512
+    },
+    "governance": {
+      "execution_fill_advance": false,
+      "final_economic_ranking": false,
+      "forecast_conditioned_valuation_started": false,
+      "full_cartesian_materialization": false,
+      "historical_expectancy_search_input": false,
+      "live_193_request_generation": false,
+      "live_current_universe_used": true,
+      "live_distinct_request_count_generated": 1,
+      "old_stage04_strategy_mapping_used": false,
+      "opportunity_adapter_pending": true,
+      "opportunity_consumed_by_generator": false,
+      "strategy_family_eligibility_authority": false
+    },
+    "live_input_binding": {
+      "forecast_horizons": [
+        5,
+        10,
+        20,
+        40,
+        60
+      ],
+      "forecast_source_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\02_forecast\\02C_frozen_v148\\signalforge_calibrated_forecast_replay_v148.jsonl",
+      "forecast_source_sha256": "1258eaa0f5ad5dc6d3a48783a03b1ed14283dd484632e3684ca878244b33efff",
+      "full_v1120_contract_count": 168416,
+      "full_v1120_symbol_count": 193,
+      "option_universe_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\04_current_option_chain\\signalforge_current_option_chain_20260827_v1120.jsonl",
+      "option_universe_sha256": "d4e52cf1b467adc6115110487678b63fd5029db1d407f633f6f1a96b1a8c99a5",
+      "request_population_count": 193
+    },
+    "predecessor_binding": {
+      "frozen_v1546_validator_binding": true,
+      "mode": "SEMANTIC_DECISION_STATUS_AND_BINDING_FIELDS",
+      "required_decision": "DIAGONAL_DISTINCT_STRIKE_FROZEN_GRAMMAR_RECONCILED_DOCUMENTED_COMPLETE_ACCEPTED",
+      "required_status": "COMPLETE_ACCEPTED",
+      "resolved_live_workflow_key": "diagonal_distinct_strike_frozen_grammar_reconciliation_v1439"
+    },
+    "runtime_version": "1.0.442",
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "opportunity_context_scheduler_semantic_predecessor_closure_v1447": {
+    "accepted_behavior": {
+      "baseline_candidate_count": 512,
+      "conditioned_candidate_count": 512,
+      "conditioned_deterministic_replay": true,
+      "conditioned_operator_coverage_count": 16,
+      "evidence": {
+        "accepted_scheduler_decision": "OPPORTUNITY_CHARACTERIZATION_CONTEXT_BOUND_TO_BOUNDED_SEARCH_SCHEDULING_ACCEPTED",
+        "accepted_scheduler_result_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_opportunity_context_bounded_search_scheduler_v1443\\opportunity_context_bounded_search_scheduler_result_v1443.json",
+        "accepted_scheduler_result_sha256": "98ed0b2bbf0091f9a08d972e556334d3ff08d42f2a1c0056f7a26eef0f598f62",
+        "baseline_candidate_count": 512,
+        "bounded_generator_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\bounded_candidate_generator.py",
+        "bounded_generator_sha256": "e5e2462126e39638abdd3471421ad23dbf81608e6c8c9f45e4e0d2b59940af33",
+        "candidate_set_added_count": 3,
+        "candidate_set_removed_count": 3,
+        "conditioned_candidate_count": 512,
+        "conditioned_operator_coverage_count": 16,
+        "frozen_parity_fraction": 1.0,
+        "operator_membership_preserved": true,
+        "opportunity_context_fingerprint": "df8d5fbdbe86a6cfb95e04b9a12860c4fcea307050fab1b4363c87e75e4648a5",
+        "opportunity_role": "CHARACTERIZATION_CONTEXT_TIEBREAK_ONLY",
+        "registry_operator_count": 16,
+        "scheduler_core_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\opportunity_search_context.py",
+        "scheduler_core_sha256": "420d2b64d5e97f79f52e41d6c1c3dc544b461d34b9d6c42dbc11d6597a9e8648",
+        "scheduler_role": "DETERMINISTIC_TIEBREAK_ONLY"
+      },
+      "forecast_role": "QUANTITATIVE_SEARCH_AUTHORITY",
+      "frozen_invalid_count": 0,
+      "frozen_parity_fraction": 1.0,
+      "frozen_valid_count": 512,
+      "frozen_validation_result_count": 512,
+      "operator_membership_preserved": true,
+      "opportunity_consumed_by_generator": true,
+      "opportunity_role": "CHARACTERIZATION_CONTEXT_TIEBREAK_ONLY",
+      "scheduler_role": "DETERMINISTIC_TIEBREAK_ONLY"
+    },
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_authorized": false,
+      "next_gate": "RECONCILE_193_REQUEST_BOUNDED_GENERATION_READINESS_FROM_CLOSED_OPPORTUNITY_CONTEXT_SCHEDULER",
+      "opportunity_context_scheduler_binding_status": "COMPLETE_ACCEPTED",
+      "opportunity_context_scheduler_downstream_advance_authorized": true,
+      "population_wide_193_request_generation_authorized": false
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "OPPORTUNITY_CHARACTERIZATION_CONTEXT_SCHEDULER_BINDING_DOCUMENTED_COMPLETE_ACCEPTED",
+    "governance": {
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_started": false,
+      "full_cartesian_materialization": false,
+      "hard_cap_mutation": false,
+      "historical_expectancy_primary_live_ranker": false,
+      "historical_expectancy_search_input": false,
+      "old_stage04_strategy_mapping_used": false,
+      "opportunity_family_gate_authority": false,
+      "strategy_family_eligibility_authority": false
+    },
+    "predecessor_binding_mode": "EXACT_ACCEPTED_V1443_RESULT_PLUS_SEMANTIC_WORKFLOW_PREDECESSOR",
+    "prior_canary_workflow_key": "one_request_current_date_bounded_construction_canary_closure_v1442",
+    "runtime_version": "1.0.447",
+    "scheduler_binding_authority": {
+      "blocker_count": 0,
+      "decision": "OPPORTUNITY_CHARACTERIZATION_CONTEXT_BOUND_TO_BOUNDED_SEARCH_SCHEDULING_ACCEPTED",
+      "is_ready": true,
+      "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_opportunity_context_bounded_search_scheduler_v1443\\opportunity_context_bounded_search_scheduler_result_v1443.json",
+      "sha256": "98ed0b2bbf0091f9a08d972e556334d3ff08d42f2a1c0056f7a26eef0f598f62"
+    },
+    "source_authorities": {
+      "bounded_candidate_generator": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\bounded_candidate_generator.py",
+        "sha256": "e5e2462126e39638abdd3471421ad23dbf81608e6c8c9f45e4e0d2b59940af33"
+      },
+      "opportunity_search_context": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\construction\\opportunity_search_context.py",
+        "sha256": "420d2b64d5e97f79f52e41d6c1c3dc544b461d34b9d6c42dbc11d6597a9e8648"
+      }
+    },
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "population_193_request_bounded_generation_readiness_closure_v1450": {
+    "advance_control": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_authorized": false,
+      "next_gate": "RUN_POPULATION_WIDE_193_REQUEST_BOUNDED_CONSTRUCTION_GENERATION",
+      "population_generation_readiness_status": "COMPLETE_ACCEPTED",
+      "population_wide_193_request_generation_authorized": true
+    },
+    "bounded_pool_readiness": {
+      "detail_jsonl": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_193_request_bounded_generation_readiness_reconciliation_v1448\\population_bounded_pool_readiness_v1448.jsonl",
+      "detail_jsonl_sha256": "8334ab6ed01f0aac8523a2faeff401349eb29457804751ac3d43f23f5afaa726",
+      "max_bounded_contract_reference_count": 432,
+      "max_ordered_expiry_pair_count": 10,
+      "max_selected_expiry_count": 9,
+      "max_strike_pool_size": 24,
+      "preflight_error_count": 0,
+      "preflight_request_count": 193
+    },
+    "construction_search_rebuild_overall_status": "ACTIVE_UPDATE",
+    "decision": "POPULATION_193_REQUEST_BOUNDED_GENERATION_READINESS_DOCUMENTED_COMPLETE_ACCEPTED",
+    "decision_date": "2026-08-27",
+    "disk_governance": {
+      "conservative_4x_run_artifact_estimate_gib": 0.428429,
+      "disk_headroom_ready": true,
+      "free_gib": 333.337524,
+      "post_estimated_run_free_gib": 327.909096,
+      "post_reserve_free_gib": 328.337524
+    },
+    "evidence": {
+      "pool_readiness": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_193_request_bounded_generation_readiness_reconciliation_v1448\\population_bounded_pool_readiness_v1448.jsonl",
+        "sha256": "8334ab6ed01f0aac8523a2faeff401349eb29457804751ac3d43f23f5afaa726"
+      },
+      "v1448_population_readiness": {
+        "path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\06_193_request_bounded_generation_readiness_reconciliation_v1448\\193_request_bounded_generation_readiness_reconciliation_result_v1448.json",
+        "sha256": "9d6c3cfac54aed33140283e3407e05c0216f9a928ce9e8c585e6d0260c3991de"
+      }
+    },
+    "governance": {
+      "construction_layer_close_authorized": false,
+      "execution_fill_advance_authorized": false,
+      "forecast_conditioned_valuation_started": false,
+      "full_cartesian_materialization": false,
+      "historical_expectancy_search_input": false,
+      "old_stage04_strategy_mapping_used": false,
+      "population_candidate_generation_executed": false,
+      "strategy_family_eligibility_authority": false
+    },
+    "hard_limits": {
+      "global_cap_equals_193_times_request_cap": true,
+      "max_candidates_global": 98816,
+      "max_candidates_per_operator_per_request": 64,
+      "max_candidates_per_request": 512,
+      "population_worst_case_candidate_count": 98816
+    },
+    "opportunity_scheduler": {
+      "consumed_by_generator": true,
+      "hard_cap_mutation": false,
+      "operator_membership_preserved": true,
+      "role": "DETERMINISTIC_TIEBREAK_ONLY"
+    },
+    "population_binding": {
+      "contract_count_median": 312,
+      "forecast_opportunity_exact_key_join": true,
+      "forecast_row_count": 965,
+      "forecast_symbol_count": 193,
+      "invalid_required_contract_field_symbol_count": 0,
+      "one_sided_symbol_count": 0,
+      "opportunity_nonempty_characterization_context_fraction": 1.0,
+      "opportunity_row_count": 965,
+      "opportunity_symbol_count": 193,
+      "request_count": 193,
+      "request_unique_symbol_count": 193,
+      "universe_contract_count": 168416,
+      "universe_right_counts": {
+        "call": 84208,
+        "put": 84208
+      },
+      "universe_symbol_count": 193,
+      "zero_contract_symbol_count": 0
+    },
+    "runtime_version": "1.0.450",
+    "stage_model": {
+      "existing_stage_records_mutated": false,
+      "existing_stage_statuses_preserved": true,
+      "granular_04_stage_model": true
+    },
+    "status": "COMPLETE_ACCEPTED"
+  },
+  "portfolio_internal_runtime": [
+    "expected execution-adjusted value",
+    "correlation",
+    "beta",
+    "vega",
+    "theta",
+    "sector/regime concentration",
+    "tail overlap",
+    "capital requirements",
+    "diversification"
+  ],
+  "prohibited_drift": [
+    "Do not reinsert Strategy Family Eligibility into the live path.",
+    "Do not restore historical expectancy as the primary live structure selector without an explicit architecture decision change.",
+    "Do not collapse theoretical Construction value and Execution/Fill feasibility into one opaque gate.",
+    "Do not treat Opportunity as the numeric Forecast authority.",
+    "Do not use stale v21 option-chain compatibility data for current Construction.",
+    "Do not use forward_* historical labels as live Forecast values.",
+    "Do not return to full Cartesian contract enumeration.",
+    "Do not reuse the retired v1.0.132 three-field moment/Jensen gate.",
+    "Do not silently skip the Execution/Fill model after theoretical valuation."
+  ],
+  "prospective_forward_rebuild": {
+    "accepted_through_for_new_entry_path": "09_EXECUTION_FILL",
+    "alpaca_contract_identity_multiplier_authority": {
+      "alpaca_validated_contract_count": 3608,
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_alpaca_contract_identity_multiplier_v1445mftfiddaeccbambqg\\contract_v1445mftfiddaeccbambqg.json",
+      "internal_contract_count": 3608,
+      "silent_default_100_used": false,
+      "status": "COMPLETE_ACCEPTED",
+      "unique_chain_match_count": 3608,
+      "valid_multiplier_contract_count": 3608
+    },
+    "alpaca_portfolio_capacity": {
+      "authority_field": "options_buying_power",
+      "capacity_snapshot": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_portfolio_reopt_engine_v1445mftfiddaeccbambqi\\alpaca_portfolio_capacity_v1445mftfiddaeccbambqi.json",
+      "signalforge_risk_budget_policy_bound": false,
+      "source": "GET_/v2/account",
+      "status": "BOUND"
+    },
+    "authoritative_current_incumbent_count": 0,
+    "authoritative_current_incumbent_snapshot_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\runtime\\current_positions\\signalforge_current_incumbent_positions_v100.json",
+    "authoritative_current_incumbent_snapshot_sha256": "228f03bec997568ae124b53697447e4cc5c7870235961a6c0ad350e8abae0ebc",
+    "bambpx_rejected_source": "artifacts\\current_run\\07_bounded_end_to_end_forecast_conditioned_valuation_canary_v1445mftfiddaea\\bounded_end_to_end_forecast_conditioned_valuation_canary_result_v1445mftfiddaea.json",
+    "bambpx_rejection_reason": "VALUATION_CANARY_IS_NOT_CURRENT_POSITION_AUTHORITY",
+    "bambpx_source_selection_status": "SUPERSEDED_FALSE_POSITIVE",
+    "base_quantity_execution_consistency_cap": {
+      "concentration_policy_changed": false,
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_base_quantity_execution_cap_v1445mftfiddaeccbambql\\contract_v1445mftfiddaeccbambql.json",
+      "current_candidate_metrics_used_to_tune_policy": false,
+      "max_quantity_per_selected_structure": 1,
+      "policy_id": "signalforge_base_quantity_execution_consistency_cap_v100",
+      "quantity_aware_execution_empirically_calibrated": false,
+      "quantity_aware_execution_structural_scaling_authorized": false,
+      "risk_budget_changed": false,
+      "status": "BOUND_ACCEPTED"
+    },
+    "current_incumbent_position_source": {
+      "api_host": "https://paper-api.alpaca.markets",
+      "broker": "ALPACA",
+      "canonical_snapshot_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\runtime\\current_positions\\signalforge_current_incumbent_positions_v100.json",
+      "canonical_snapshot_sha256": "228f03bec997568ae124b53697447e4cc5c7870235961a6c0ad350e8abae0ebc",
+      "environment": "PAPER",
+      "forward_action_baseline": "CURRENT_EXECUTABLE_LIQUIDATION_VALUE",
+      "historical_entry_basis_forward_selector_authority": false,
+      "multi_leg_structure_inference_executed": false,
+      "next_gate": "CLOSE_ZERO_INCUMBENT_ACTION_GENERATION_AND_ADVANCE_TO_PORTFOLIO_REOPTIMIZATION",
+      "option_position_count": 0,
+      "position_count": 0,
+      "snapshot_as_of_timestamp": "2026-09-02T15:34:20.212229Z",
+      "snapshot_id": "alpaca_paper_e6b5757b79cb848855720c0b",
+      "status": "MATERIALIZED_AUTHORITATIVE_ZERO_INCUMBENTS"
+    },
+    "current_incumbent_source": null,
+    "current_incumbent_source_sha256": null,
+    "current_incumbent_source_status": "CURRENT_INCUMBENT_SOURCE_NOT_BOUND",
+    "current_portfolio_reoptimization": {
+      "allocation_freeze_authorized": false,
+      "current_allocation_path": null,
+      "deterministic_replay": true,
+      "selected_quantity_gt_one_count": 5,
+      "selected_structure_count": 10,
+      "selected_total_quantity": 3013,
+      "solution_summary": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_current_portfolio_reoptimization_v1445mftfiddaeccbambqk\\solution_summary_v1445mftfiddaeccbambqk.json",
+      "solved_allocation": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_current_portfolio_reoptimization_v1445mftfiddaeccbambqk\\solved_allocation_v1445mftfiddaeccbambqk.jsonl",
+      "solver_success": true,
+      "status": "SOLVED_WAITING_ON_QUANTITY_EXECUTION_SCALING"
+    },
+    "entry_transition_exit_order_contract": {
+      "alpaca_payload_templates": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\16_entry_transition_exit_order_contract_v1445mftfiddaeccbambqn\\alpaca_order_payload_templates_v1445mftfiddaeccbambqn.jsonl",
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\16_entry_transition_exit_order_contract_v1445mftfiddaeccbambqn\\contract_v1445mftfiddaeccbambqn.json",
+      "current_entry_action_count": 100,
+      "current_order_intents": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\16_entry_transition_exit_order_contract_v1445mftfiddaeccbambqn\\current_order_intents_v1445mftfiddaeccbambqn.jsonl",
+      "fresh_price_required_at_emission": true,
+      "live_order_emission_executed": false,
+      "maximum_leg_count": 4,
+      "multi_leg_order_intent_count": 96,
+      "paper_order_emission_executed": false,
+      "single_leg_order_intent_count": 4,
+      "status": "COMPLETE_ACCEPTED",
+      "submit_ready_order_count": 0
+    },
+    "entry_transition_exit_order_contract_status": "COMPLETE_ACCEPTED",
+    "execution_fill": {
+      "candidate_horizon_model_count": 3947,
+      "candidate_model_count": 2578,
+      "capacity": "MODELED_SOFT_LIQUIDITY_PRESSURE_PRIOR",
+      "deterministic_marketable_quote_friction": "MODELED_ACCEPTED",
+      "fill_dependence": "INDEPENDENCE_CENTRAL_PRIOR_WITH_FRECHET_BOUNDS",
+      "fill_probability": "MODELED_STRUCTURAL_PRIOR",
+      "interpretation": "Execution/Fill modeling is complete for paper progression: all required execution components have explicit deterministic or structural-prior models. Empirical calibration remains a downstream evidence-improvement task and must not be confused with live execution truth.",
+      "legging_risk": "MODELED_STRUCTURAL_PRIOR",
+      "live_calibration_required": true,
+      "live_capital_authorized": false,
+      "live_empirical_calibration_complete": false,
+      "live_empirical_execution_status": "CALIBRATION_PENDING",
+      "live_order_routing_authorized": false,
+      "model_class": "STRUCTURAL_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
+      "paper_calibration_required": true,
+      "paper_empirical_calibration_complete": false,
+      "paper_order_observation_contract_installed": true,
+      "paper_order_submission_requires_portfolio_allocation": true,
+      "partial_fill": "MODELED_STRUCTURAL_PRIOR",
+      "probability_profit_adjusted": false,
+      "probability_profit_status": "NOT_DERIVABLE_WITHOUT_PAYOFF_DISTRIBUTION",
+      "reference_leg_count": 5637,
+      "slippage": "MODELED_STRUCTURAL_PRIOR",
+      "stage_status": "COMPLETE_ACCEPTED_FOR_PAPER_STRUCTURAL_MODEL"
+    },
+    "existing_position_action_generation_status": "COMPLETE_ACCEPTED_ZERO_INCUMBENTS",
+    "forecast_quantitative_authority": true,
+    "governance": "CLOSE -> DOCUMENT -> MARK ACCEPTED -> ADVANCE",
+    "historical_expectancy_live_selector_authority": false,
+    "incumbent_neutrality_required": true,
+    "integrated_historical_replay_binding": {
+      "backtest_selected_binding_count": 0,
+      "binding_manifest": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_historical_replay_binding_preflight_v1445mftfiddaeccbambqo\\production_stage_bindings_v1445mftfiddaeccbambqo.json",
+      "canary_date": "2026-07-10",
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\17_historical_replay_binding_preflight_v1445mftfiddaeccbambqo\\contract_v1445mftfiddaeccbambqo.json",
+      "historical_canary_nonbacktest_evidence_count": 603,
+      "production_stage_binding_complete_count": 11,
+      "required_stage_count": 11,
+      "status": "READY_FOR_SINGLE_DATE_CANARY",
+      "unresolved_stages": []
+    },
+    "integrated_historical_walk_forward_status": "READY_FOR_SINGLE_DATE_CANARY",
+    "next_gate": "ACQUIRE_OCC_MULTIPLIER_AUTHORITY_BY_UNDERLYING_AND_SERIES_IDENTITY",
+    "opportunity_role": "CHARACTERIZATION_CONTEXT_ONLY",
+    "paper_order_emission_executed": false,
+    "portfolio_allocation_hold_reason": "Existing-position Action Generation must precede Portfolio Re-Optimization under incumbent-neutrality.",
+    "portfolio_allocation_package_bambpt_run_authorized": false,
+    "portfolio_allocation_package_bambpt_status": "SUPERSEDED_NOT_AUTHORIZED",
+    "portfolio_reoptimization": {
+      "allocation_id": "portfolio_72db6ec9b0cba63b597bf063",
+      "base_quantity_invariant": true,
+      "canonical_allocation": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\runtime\\current_allocation\\signalforge_current_portfolio_allocation_v100.json",
+      "canonical_allocation_sha256": "d62dc648ea4367d6775b989f0dcc89467d40b073936677c1520d9d6ecf7d584c",
+      "deterministic_replay": true,
+      "paper_order_emission_executed": false,
+      "selected_structure_count": 100,
+      "selected_symbol_count": 100,
+      "selected_total_quantity": 100,
+      "status": "COMPLETE_ACCEPTED"
+    },
+    "portfolio_reoptimization_engine": {
+      "candidate_horizon_unit_count": 3947,
+      "cash_no_trade_option_present": true,
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_portfolio_reopt_engine_v1445mftfiddaeccbambqi\\contract_v1445mftfiddaeccbambqi.json",
+      "engine_path": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\src\\signalforge\\engines\\portfolio_construction\\portfolio_reoptimization_v100.py",
+      "engine_sha256": "72246614d9bbf24f247c7bb94a21db1568999e21e3f96b20aa8662518af1e809",
+      "one_structure_per_symbol_enforced": true,
+      "portfolio_execution_authorized": false,
+      "problem": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_portfolio_reopt_engine_v1445mftfiddaeccbambqi\\portfolio_problem_v1445mftfiddaeccbambqi.jsonl",
+      "solver": "SCIPY_OPTIMIZE_MILP_HIGHS",
+      "status": "BUILT_ACCEPTED",
+      "symbol_group_count": 193
+    },
+    "portfolio_reoptimization_input": {
+      "incumbent_action_candidate_count": 0,
+      "new_entry_execution_modeled_candidate_horizon_count": 3947
+    },
+    "portfolio_reoptimization_status": "COMPLETE_ACCEPTED",
+    "portfolio_risk_budget_and_concentration_policy": {
+      "contract": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\15_portfolio_risk_policy_v1445mftfiddaeccbambqj\\contract_v1445mftfiddaeccbambqj.json",
+      "current_candidate_metrics_used_to_tune_policy": false,
+      "equity_max_loss_fraction": 0.1,
+      "max_positions": null,
+      "per_symbol_equity_max_loss_fraction": 0.02,
+      "policy_id": "signalforge_paper_portfolio_risk_policy_v100",
+      "policy_sha256": "6207fe98c0b54b29b7094ca89ef4510b0535e027e652254ecf6b352355ed4d75",
+      "status": "BOUND_ACCEPTED",
+      "zero_risk_quantity_cap": 1
+    },
+    "portfolio_risk_capital_authority": {
+      "candidate_count": 2578,
+      "candidate_horizon_count": 3947,
+      "dollar_risk_capital_complete_candidate_count": 2578,
+      "dollar_risk_capital_complete_candidate_horizon_count": 3947,
+      "status": "DOLLAR_COMPLETE_ACCEPTED"
+    },
+    "schema_version": "1.0.445mftfiddaeccbambpw",
+    "stage_status": [
+      {
+        "stage": "01_STATE",
+        "status": "COMPLETE_PRESERVED"
+      },
+      {
+        "stage": "02_FORECAST",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      {
+        "stage": "03_OPPORTUNITY",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      {
+        "stage": "04_STRATEGY_FAMILY_ELIGIBILITY",
+        "status": "RETIRED_NOT_IN_LIVE_PATH"
+      },
+      {
+        "stage": "05_CONSTRUCTION_SEARCH",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      {
+        "stage": "06_FORECAST_CONDITIONED_VALUATION",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      {
+        "stage": "07_THEORETICAL_PARETO_RETENTION",
+        "status": "COMPLETE_ACCEPTED"
+      },
+      {
+        "stage": "08_HISTORICAL_EXPECTANCY_EVIDENCE",
+        "status": "COMPLETE_ACCEPTED_SUPPORTING_ONLY"
+      },
+      {
+        "stage": "09_EXECUTION_FILL",
+        "status": "COMPLETE_ACCEPTED_FOR_PAPER_STRUCTURAL_MODEL"
+      },
+      {
+        "stage": "10_EXISTING_POSITION_ACTION_GENERATION",
+        "status": "COMPLETE_ACCEPTED_ZERO_INCUMBENTS"
+      },
+      {
+        "stage": "11_PORTFOLIO_REOPTIMIZATION",
+        "status": "NEXT"
+      },
+      {
+        "stage": "12_ENTRY_TRANSITION_EXIT_ORDER_CONTRACT",
+        "status": "WAITING"
+      },
+      {
+        "stage": "13_INTEGRATED_HISTORICAL_WALK_FORWARD",
+        "status": "WAITING"
+      },
+      {
+        "stage": "14_HOLDOUT_STRESS_RUNTIME_PARITY",
+        "status": "WAITING"
+      }
+    ],
+    "strategy_family_eligibility_live_authority": false,
+    "updated_utc": "2026-09-02T20:52:37.587258Z"
+  },
+  "runtime_version": "1.0.136",
+  "runtime_workflow": [
+    "01 State Estimation",
+    "02 Forecast",
+    "03 Opportunity Characterization",
+    "04 Construction/Search: bounded candidate generation",
+    "04 Construction/Search: forecast-conditioned scenario valuation",
+    "04 Construction/Search: theoretical candidate retention/Pareto set",
+    "05 Execution/Fill Model",
+    "05 Execution-adjusted candidate value",
+    "06 Portfolio Allocation",
+    "07 Order/Paper Runtime Handoff"
+  ],
+  "superseded_or_diagnostic_history": [
+    {
+      "reason": "Opportunity-only Structure Search Request lacked quantitative Forecast payload.",
+      "version": "v1.0.115"
+    },
+    {
+      "reason": "Selected stale v21 compatibility option snapshot; diagnostic only.",
+      "version": "v1.0.116"
+    },
+    {
+      "reason": "Blocked because it consumed defective v1.0.115 search requests.",
+      "version": "v1.0.121"
+    },
+    {
+      "reason": "Selected historical training/outcome forecast history with forward_* labels; rejected to prevent leakage.",
+      "version": "v1.0.123"
+    },
+    {
+      "reason": "Fixed continuous DTE windows rejected; replaced by adaptive actual-expiry search.",
+      "version": "v1.0.126"
+    },
+    {
+      "reason": "Naive literal grammar-name presence test; superseded by live registry reconciliation v1.0.129.",
+      "version": "v1.0.128"
+    },
+    {
+      "reason": "External checker representation mismatch and diagonal same-strike topology issue; superseded by v1.0.131.",
+      "version": "v1.0.130"
+    },
+    {
+      "reason": "Imposed unauthorized three-field moment/Jensen identity; retired by v1.0.133/v1.0.134.",
+      "version": "v1.0.132"
+    },
+    {
+      "reason": "Accepted diagnostic characterization; its semantic conclusions were codified by v1.0.134.",
+      "version": "v1.0.133"
+    }
+  ],
+  "top_level_decision_problems": [
+    "State Estimation",
+    "Forecast",
+    "Opportunity Characterization",
+    "Structure Construction/Search",
+    "Execution/Fill",
+    "Portfolio Allocation"
+  ]
+}

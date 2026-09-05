@@ -1,0 +1,39 @@
+SignalForge Options Normalization Builder Locator v1.0.8
+
+Purpose
+-------
+v1.0.7 proved that the v1.5.76d OI resolver and v1.5.77a certifier are installed,
+but the original v1.5.76 normalization builder is not in the current workflow
+implementation surface.
+
+This locator does NOT scan canonical data and does NOT mutate any authority.
+
+It only searches:
+- tools/
+- scripts/
+- artifacts/downloaded_packages/
+- package-like extracted directories at repository root
+- matching ZIP files in Downloads
+
+ZIPs are inspected by central directory and only small source/config entries
+are read. No archives are extracted.
+
+A strong builder candidate must contain all three frozen semantic markers:
+- thetadata_option_normalized_authority_v1576
+- expired
+- duplicate
+
+Run:
+  .\run_signalforge_options_normalization_builder_locator_v108.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -DownloadsRoot "C:\Users\02011715\Downloads"
+
+Possible decisions:
+- NORMALIZATION_BUILDER_SOURCE_FOUND_INSTALLED
+- NORMALIZATION_BUILDER_SOURCE_FOUND_IN_PACKAGE
+- NORMALIZATION_BUILDER_SOURCE_AMBIGUOUS_...
+- NORMALIZATION_BUILDER_SOURCE_NOT_FOUND
+
+If it is not found, stop source recovery. The next move is then a bounded
+incremental-normalizer reconstruction using the frozen v1576d resolver and
+v1577a certifier, proven first on a tiny historical parity canary.

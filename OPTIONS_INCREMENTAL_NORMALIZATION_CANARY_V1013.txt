@@ -1,0 +1,30 @@
+SignalForge Options Incremental Normalization Canary v1.0.13
+
+Purpose
+-------
+Prove the actual incremental adapter primitive before any normalized-authority
+mutation.
+
+The canary imports the exact frozen v1.5.76b `process_ledger` implementation.
+It recovers ledger descriptors from existing normalized receipts/manifests,
+then:
+
+1. proves the target 2026Q3 inventory is exactly:
+     193 symbols x 3 streams = 579 ledger roles;
+2. selects unchanged SPY 2026Q2 at_time_quote as a historical parity canary;
+3. runs frozen process_ledger into isolated artifacts/current_run staging;
+4. compares staged normalized data SHA256 to the existing certified normalized
+   authority for the same historical ledger.
+
+No RAW or normalized authority is modified.
+
+Target:
+  target 2026Q3 roles:      579 / 579
+  target symbols:           193 / 193
+  each stream:              193 / 193
+  canary SHA matches:       all / all
+  blocker count:            0
+  decision:                 INCREMENTAL_NORMALIZATION_CANARY_READY_FOR_APPLY
+
+Next:
+  bounded 2026Q3 incremental apply for Aug 25-27.

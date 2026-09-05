@@ -1,0 +1,84 @@
+{
+  "artifact_type": "signalforge_permanent_data_acquisition_contract",
+  "date_interface": "inclusive StartDate / EndDate; one day, catch-up range, or bounded repair",
+  "decision": "PERMANENT_ACQUISITION_INTERFACE_FROZEN",
+  "downstream_boundary": {
+    "acquisition_does_not_run": [
+      "FRED regime derivation",
+      "legacy market-price compatibility materialization",
+      "options normalization",
+      "State",
+      "Forecast",
+      "Opportunity",
+      "Construction"
+    ],
+    "acquisition_owns": [
+      "provider retrieval",
+      "provider-faithful canonical RAW persistence",
+      "request state",
+      "source-specific incremental certification",
+      "top-level DATA_ACQUISITION_READY manifest"
+    ]
+  },
+  "fred": {
+    "api_key_env": "FRED_API_KEY",
+    "authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/fred_data/fred_point_in_time_authority_v100",
+    "historical_parent": "data/canonical/signalforge_pipeline/00_qc_source_root/source_support/fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json",
+    "historical_parent_through": "2026-08-24",
+    "point_in_time_rule": "realtime_start = realtime_end = decision/session date",
+    "provider": "Federal Reserve Bank of St. Louis FRED API",
+    "series": [
+      "ANFCI",
+      "BAMLH0A0HYM2",
+      "CPIAUCSL",
+      "CPILFESL",
+      "DGS10",
+      "DGS2",
+      "FEDFUNDS",
+      "GDPC1",
+      "INDPRO",
+      "M2SL",
+      "NFCI",
+      "PAYEMS",
+      "PCEPI",
+      "PCEPILFE",
+      "RESBALNS",
+      "T10Y2Y",
+      "USREC",
+      "VIXCLS",
+      "W875RX1",
+      "WALCL"
+    ]
+  },
+  "market_price": {
+    "authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/market_price/market_price_incremental_authority_v100",
+    "bar_semantics": "completed daily OHLC + adjusted close + volume",
+    "historical_parent": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/market_price/signalforge_qc_replay_market_price_behavior_input.json",
+    "historical_parent_through": "2026-08-24",
+    "missing_bar_policy": "hard blocker for requested trading session",
+    "provider": "Yahoo Finance chart transport"
+  },
+  "options": {
+    "authority": "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/options_data/thetadata_option_observation_authority_v1571",
+    "finalization": "write all replacement ledgers -> verify -> rollback-capable atomic replace -> receipt/state commit -> best-effort temp cleanup",
+    "normalization": "downstream; not part of acquisition",
+    "provider": "ThetaData Python client",
+    "quote_checkpoint": "15:45 ET; early-close checkpoint adjusted before close",
+    "quote_fallback": "persistent wildcard failure -> expiration-specific decomposition using same-day Greeks expirations",
+    "scope": "full chain expiration=* strike=* right=both",
+    "streams": [
+      "greeks_eod",
+      "open_interest",
+      "at_time_quote"
+    ]
+  },
+  "research_universe": {
+    "excluded_symbols": [
+      "GLDM"
+    ],
+    "source": "certified ThetaData shard manifest",
+    "symbol_count": 193
+  },
+  "success_gate": "DATA_ACQUISITION_READY",
+  "version": "1.0.2"
+}

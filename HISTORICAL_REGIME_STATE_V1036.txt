@@ -1,0 +1,81 @@
+SignalForge 01A Historical Regime State v1.0.36
+
+WORKSTREAM
+----------
+HISTORICAL
+
+LOCKED REPLAY WINDOW
+--------------------
+Calendar research window: 2021-06-01 through 2026-05-31
+Last executable market session / State target: 2026-05-29
+
+PURPOSE
+-------
+Rerun the complete historical Regime State layer after the data repair.
+
+The data acquisition / validation stage stays CLOSED. This run starts from the
+accepted canonical data-stage support and reruns the State engines.
+
+RERUN
+-----
+1. Frozen v1.5.11 FRED Weekly historical feature history
+   tools/workflow/refresh_current_fred_weekly_v1511.py
+
+2. Historical full-calendar regime date map
+   tools/workflow/build_current_full_calendar_regime_date_map.py
+
+The stale PowerShell wrapper with hard-coded 2026-08-24 is NOT invoked.
+
+INPUTS
+------
+Accepted canonical FRED regime support:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_support/
+  fred_regime/fred_regime_pipeline/signalforge_fred_regime_pipeline.json
+
+Accepted canonical Market source is supplied only as the historical market-date
+calendar expected by the frozen FRED Weekly workflow:
+  data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/
+  market_price/signalforge_qc_replay_market_price_behavior_input.json
+
+OUTPUTS
+-------
+artifacts/current_run/01_state/fred_weekly/
+artifacts/current_run/01_state/regime_date_map/
+artifacts/current_run/01_state/regime_rebuild_v1035/
+
+VALIDATION
+----------
+- weekly output begins 2021-06-01
+- weekly output ends 2026-05-29
+- no duplicate weekly dates
+- no post-window dates
+- historical regime date-map has exact date parity with FRED Weekly
+- no reported map blockers
+
+TRACKER
+-------
+On success:
+  01A regime          ACCEPTED
+  01B asset behavior  NEXT
+  01C option behavior WAITING
+  01D State alignment WAITING
+
+Decision:
+  HISTORICAL_REGIME_STATE_READY
+
+Next gate:
+  RUN_HISTORICAL_ASSET_BEHAVIOR_STATE
+
+No canonical authority is mutated.
+
+REPAIR IN v1.0.36
+-----------------
+v1.0.35 incorrectly passed the calendar-window end (2026-05-31, Sunday)
+as the frozen FRED Weekly --target-date. The market calendar correctly ends
+at 2026-05-29.
+
+v1.0.36 changes only that boundary:
+  research-window end = 2026-05-31
+  FRED Weekly State target = 2026-05-29
+
+No data, engine, feature, or regime semantics are changed.

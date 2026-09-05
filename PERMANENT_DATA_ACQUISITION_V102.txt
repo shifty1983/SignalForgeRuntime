@@ -1,0 +1,52 @@
+SignalForge Permanent Data Acquisition v1.0.2
+================================================
+
+The repository inventory found no active FRED or Market Price provider transport.
+This package therefore freezes new permanent transports while reusing the already
+proven ThetaData direct-client transport.
+
+FRED
+----
+Official FRED API. Requires FRED_API_KEY in environment or repository .env.
+Each requested trading session is acquired point-in-time with:
+  realtime_start = realtime_end = decision date
+This preserves release/revision chronology and prevents future-vintage leakage.
+
+Market Price
+------------
+Yahoo Finance chart transport, completed daily OHLC/adjusted close/volume.
+The accepted 193-symbol research universe is sourced from the certified ThetaData
+shard manifest. GLDM is excluded.
+
+Because the historical market-price JSON through 2026-08-24 has already been
+accepted, new market data is stored in a canonical incremental authority rather
+than rewriting the 112MB historical parent on every daily run.
+
+Options
+-------
+Reuses the certified v1.5.71c c4 ThetaData Python transport.
+Acquisition order:
+  Greeks EOD -> Open Interest -> 15:45 quote
+Quote wildcard failures fall back to expiration-specific decomposition using
+the same-day Greeks expiration set.
+Final quarter shards are replaced with rollback support and temp files are
+cleaned only after physical files, receipt, and SQLite state are committed.
+
+Acquisition boundary
+--------------------
+A green run ends at DATA_ACQUISITION_READY.
+It does not run options normalization, State, Forecast, Opportunity, or Construction.
+
+First command
+-------------
+Run a no-provider-call preflight:
+  .\run_signalforge_data_acquisition_preflight_v102.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -StartDate "2026-08-25" `
+      -EndDate "2026-08-27"
+
+Then live:
+  .\run_signalforge_data_acquisition.ps1 `
+      -RepositoryRoot "C:\Users\02011715\Documents\SignalForgeRuntime" `
+      -StartDate "2026-08-25" `
+      -EndDate "2026-08-27"
