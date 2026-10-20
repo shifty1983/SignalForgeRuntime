@@ -1,0 +1,32 @@
+# Exact bytes are required by sustain103 source/permit bindings.
+# Restrict newline handling to the recovery snapshot files listed below.
+src/signalforge/runtime/storage_atomic_promotion_v100.py -text
+src/signalforge/runtime/storage_atomic_promotion_v101.py -text
+src/signalforge/runtime/storage_governance_closed_lease_archive_v100.py -text
+src/signalforge/runtime/storage_governance_failed_lease_disposition_v100.py -text
+src/signalforge/runtime/storage_governance_v100.py -text
+src/signalforge/runtime/storage_governed_extent_writer_v100.py -text
+tests/sustain103_renewed_chain_fixture_v100.py -text
+tests/test_sustain103_active_lease_permit_renewal_v100.py -text
+tests/test_sustain103_failed_attempt_disposition_v100.py -text
+tests/test_sustain103_worker_batch_parent_v100.py -text
+tools/workflow/historical_replay/capacity_capped_production_recovery_batch_v100.py -text
+tools/workflow/historical_replay/continuous_production_recovery_v100.py -text
+tools/workflow/historical_replay/continuous_production_recovery_v101.py -text
+tools/workflow/historical_replay/continuous_production_recovery_v102.py -text
+tools/workflow/historical_replay/continuous_production_recovery_v103.py -text
+tools/workflow/historical_replay/current_owner_dynamic_shard_executor_v100.py -text
+tools/workflow/historical_replay/failed_lease_source_compatibility_v100.py -text
+tools/workflow/historical_replay/production_configuration_qualification_v100.py -text
+tools/workflow/historical_replay/production_date_owned_scratch_release_v100.py -text
+tools/workflow/historical_replay/production_immutable_reference_receipt_v100.py -text
+tools/workflow/historical_replay/production_storage_governed_recovery_lifecycle_v100.py -text
+tools/workflow/historical_replay/renew_sustained_active_lease_permit_v100.py -text
+tools/workflow/historical_replay/sealed_failed_worker_reuse_v100.py -text
+tools/workflow/historical_replay/storage_governed_publication_boundaries_v100.py -text
+tools/workflow/historical_replay/storage_governed_recovery_lifecycle_v100.py -text
+tools/workflow/historical_replay/sustain103_failed_attempt_disposition_v100.py -text
+tools/workflow/historical_replay/sustain103_worker_path_parent_disposition_v100.py -text
+tools/workflow/historical_replay/validate_production_recovery_execution_mode_v100.py -text
+tools/workflow/historical_replay/validate_two_group_storage_governed_recovery_canary_v100.py -text
+docs/recovery/sustain103_worker_batch_parent_recovery_v100.md text eol=lf
