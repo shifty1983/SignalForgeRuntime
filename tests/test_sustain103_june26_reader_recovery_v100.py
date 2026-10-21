@@ -750,6 +750,23 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
             finally:
                 stack.close()
 
+    def test_receipt_accepts_only_current_or_exact_disposition_issuer_hash(self):
+        with fixture_temp_directory('s103june26_issuer_hash_') as temp:
+            stack, envelope = _valid_receipt_fixture(Path(temp))
+            try:
+                envelope['disposition']['adapter_sha256'] = \
+                    recovery.PRE_BASELINE_GUARD_ADAPTER_SHA256
+                envelope['sha256'] = recovery.digest(envelope['disposition'])
+                self.assertEqual(recovery._verify_receipt(envelope)['adapter_sha256'],
+                                 recovery.PRE_BASELINE_GUARD_ADAPTER_SHA256)
+                envelope['disposition']['adapter_sha256'] = '0' * 64
+                envelope['sha256'] = recovery.digest(envelope['disposition'])
+                with self.assertRaisesRegex(recovery.RecoveryBlocked,
+                                           'RECOVERY_RECEIPT_AUTHORITY_OR_CODE_BINDING_CHANGED'):
+                    recovery._verify_receipt(envelope)
+            finally:
+                stack.close()
+
     def test_receipt_rejects_permit_that_would_expand_attempts(self):
         with fixture_temp_directory('s103june26_permit_') as temp:
             stack, envelope = _valid_receipt_fixture(Path(temp), max_attempts=2)

@@ -61,6 +61,10 @@ CONTROL_BUDGET = 2 * 1024 * 1024
 MAX_PENDING = 8
 EVENT = 'SUSTAIN103_BATCH0056_JUNE26_READER_FAILURE_DISPOSITIONED'
 FORMAT = 'SUSTAIN103_JUNE26_READER_FAILURE_DISPOSITION_V100'
+# The immutable live disposition was issued by this adapter build. Keep this
+# exact predecessor hash valid while requiring all other evidence to match.
+PRE_BASELINE_GUARD_ADAPTER_SHA256 = \
+    '16bb25879464f020b1cbc5554d0718e1db95f3a80a70d4a0d3fd75ce30da9d61'
 
 OUT = ROOT / 'artifacts/current_run/536_capacity_capped_production_recovery_batch_v100'
 PARENT_MANIFEST = OUT / 'continuations/sustain103/run_manifest.json'
@@ -540,7 +544,8 @@ def _verify_receipt(envelope, *, expected_sha=None):
                 'plan_changed': False, 'lease_identity_changed': False,
                 'source_bindings_changed': False, 'worker_launched': False,
                 'reconstruction_executed': False} and
-            body.get('adapter_sha256') == file_sha(Path(__file__)) and
+            body.get('adapter_sha256') in {
+                file_sha(Path(__file__)), PRE_BASELINE_GUARD_ADAPTER_SHA256} and
             body.get('controller_sha256') == batch_api.sha(Path(batch_api.__file__)) and
             body.get('lifecycle_sha256') == batch_api.sha(Path(lifecycle_api.__file__)),
             'RECOVERY_RECEIPT_AUTHORITY_OR_CODE_BINDING_CHANGED')
