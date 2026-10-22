@@ -364,51 +364,111 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
         from signalforge.runtime import storage_governance_v100 as gov
         identity = {'pid': os.getpid(), 'start': 1}
         self.context['lease']['owner'] = identity
-        live_now = int(time.time())
-        body = renewal.build_renewal(context=self.context, now_epoch=live_now,
-            renewed_expires_epoch=live_now + 3600, authorized_by='operator-test')
-        launched = {}
+        launched = []
 
         class Child:
             stdout = ['BATCH_WORKER_RESULT {"allocation": 0}\n']
             def wait(self):
                 return 0
 
-        def fake_execute(controller, *_args, **_kwargs):
-            lease = controller.m.get('lease')
-            date = '2023-06-27' if lease == renewal.LEASE_ID else '2023-07-04'
-            return v103.batch.fresh_worker(object(), lease, date, controller.path)
+        class FakeGovernance:
+            def __init__(fake_self):
+                fake_self.state = self.context['state']
+                fake_self.policy = type('Policy', (), {'sha256': 'fixture-policy'})()
+            def snapshot(fake_self):
+                return fake_self.state
+            def resume_reconcile(fake_self, lease, **_kwargs):
+                fake_self.state['leases'][lease]['status'] = 'RUNNING'
+            def reserve_date(fake_self, lease, date):
+                record = fake_self.state['leases'][lease]
+                record['status'] = 'RUNNING'; record['active_date'] = date
+                record['dates'][date] = {'state': 'RUNNING', 'attempts': 1,
+                                         'attempt_id': 'attempt-' + date}
+                self.context['batch']['active_date'] = date
+            def close_lease(fake_self, lease):
+                fake_self.state['leases'][lease]['status'] = 'CLOSED'
+            def archive_closed(fake_self, _lease, *, verify_complete):
+                self.assertTrue(verify_complete(renewal.LEASE_ID, '2023-06-27'))
 
-        controller = object.__new__(v103.batch.BatchController)
-        controller.m = {'lease': renewal.LEASE_ID, 'plan_sha256': renewal.BATCH_PLAN_SHA,
-                         'plan': {'dates': list(renewal.BATCH_DATES)}}
-        controller.path = self.batch_path
-        later_controller = object.__new__(v103.batch.BatchController)
-        later_controller.m = {'lease': 'later-batch-lease'}
-        later_controller.path = self.root / 'sustain103_0057' / 'batch_manifest.json'
+        permit = self.context['lease']['permit']
+        permit.update({'controller_sha256': renewal.file_sha(Path(v103.__file__)),
+                       'retained_cap': v103.batch.RETAINED_CAP,
+                       'phase_caps': v103.batch.PHASE_CAPS,
+                       'date_caps': {d: v103.batch.DATE_CAP for d in renewal.BATCH_DATES},
+                       'batch_inventory': {'fixture': True}})
+        self.context['batch']['plan'].update(permit=permit, permit_sha256=renewal.digest(permit))
+        self.context['batch']['plan_sha256'] = renewal.digest(self.context['batch']['plan'])
+        self.context['batch']['active_date'] = None
+        self.context['lease']['permit'] = permit
+        self.context['lease']['permit_sha256'] = renewal.digest(permit)
+        self.context['batch']['plan']['permit_sha256'] = self.context['lease']['permit_sha256']
+        # The controller's own source-pin loop stays empty in this isolated
+        # fixture; the renewal path separately checks the pinned 73-entry map.
+        self.context['batch']['plan']['source_pins'] = {}
+        self.context['batch']['plan_sha256'] = renewal.digest(self.context['batch']['plan'])
+        self.enterContext(patch.object(renewal, 'BATCH_PLAN_SHA',
+                                       self.context['batch']['plan_sha256']))
+        self.enterContext(patch.object(renewal, 'ORIGINAL_PERMIT_SHA256',
+                                       self.context['lease']['permit_sha256']))
+        live_now = int(time.time())
+        body = renewal.build_renewal(context=self.context, now_epoch=live_now,
+            renewed_expires_epoch=live_now + 3600, authorized_by='operator-test')
+        plan = self.context['batch']['plan']
+        controller_manifest = {'plan': plan, 'plan_sha256': self.context['batch']['plan_sha256'],
+            'blockers': [], 'phase': 'RUNNING', 'lease': renewal.LEASE_ID,
+            'completed': {}, 'active_date': None}
+        governance = FakeGovernance()
         delegated = {}
         def original_worker(_governance, lease, date, manifest):
             delegated['args'] = (lease, date, str(manifest))
             return 'standard-v103-worker'
-        with patch.object(v103.batch.BatchController, 'execute', fake_execute), \
-             patch.object(v103.batch, 'fresh_worker', original_worker), \
+        with patch.object(v103.batch, 'fresh_worker', original_worker), \
+             patch.object(v103.batch, 'qualification', lambda _date: None), \
+             patch.object(v103.batch, 'capacity_evidence', lambda *_a, **_k: {'fixture': True}), \
              patch.object(renewal, '_live_context', return_value=self.context), \
              patch.object(gov, 'process_identity', return_value=identity), \
              patch.object(renewal.subprocess, 'Popen', side_effect=lambda command, **_kw:
-                          (launched.setdefault('command', command), Child())[1]):
+                          (launched.append(command), Child())[1]):
             with renewal.runtime_guards(body):
-                result = controller.execute(renewal.BATCH_PLAN_SHA, resume=True)
+                controller = v103.batch.BatchController(governance, controller_manifest,
+                    self.batch_path, save=lambda _manifest: None)
+                def accept_worker(_lease, date, _marker, _proof):
+                    receipt = ('fixture-receipt:' + date).encode('utf-8')
+                    receipt_sha = hashlib.sha256(receipt).hexdigest()
+                    bundle = self.root / 'accepted' / date
+                    bundle.mkdir(parents=True, exist_ok=True)
+                    (bundle / 'acceptance_receipt.json').write_bytes(receipt)
+                    lease = governance.state['leases'][renewal.LEASE_ID]
+                    lease['active_date'] = None
+                    lease['dates'][date].update(state='COMPLETE_ACCEPTED')
+                    lease.setdefault('accounting', {})[date] = {'receipt_sha256': receipt_sha}
+                    self.context['batch']['active_date'] = None
+                    self.context['batch'].setdefault('completed', {})[date] = {
+                        'receipt_sha256': receipt_sha}
+                    self.context['checkpoint']['generation'] += 1
+                    self.context['checkpoint']['dates'][date] = {
+                        'state': 'COMPLETE_ACCEPTED', 'receipt_sha256': receipt_sha,
+                        'bundle': str(bundle)}
+                controller.verify_complete = lambda _lease, date: {
+                    'receipt_sha256': self.context['checkpoint']['dates'][date]['receipt_sha256'],
+                    'bundle': str(self.root / 'accepted' / date),
+                    'actual_retained_bytes': 1, 'actual_owned_allocated_bytes': 1}
+                controller.accept_worker = accept_worker
+                result = controller.execute(self.context['batch']['plan_sha256'], resume=True)
                 self.assertIsNone(renewal._ACTIVE_SCOPE.get())
-                later_result = later_controller.execute('later-plan', resume=True)
-        self.assertEqual(result, {'allocation': 0})
+                later_path = self.root / 'sustain103_0057' / 'batch_manifest.json'
+                later_result = v103.batch.fresh_worker(object(), 'later-batch-lease',
+                                                        '2023-07-04', later_path)
+        self.assertEqual(result['phase'], 'COMPLETE')
         self.assertEqual(later_result, 'standard-v103-worker')
         self.assertEqual(delegated['args'], ('later-batch-lease', '2023-07-04',
-                                             str(later_controller.path)))
-        command = launched['command']
-        self.assertEqual(command[command.index('--batch') + 1], str(self.batch_path.resolve()))
-        self.assertEqual(command[command.index('--lease') + 1], renewal.LEASE_ID)
-        self.assertEqual(command[command.index('--date') + 1], '2023-06-27')
-        self.assertEqual(command[command.index('--renewal-sha256') + 1], renewal.digest(body))
+                                             str(later_path)))
+        self.assertEqual([command[command.index('--date') + 1] for command in launched],
+                         list(renewal.BATCH_DATES[3:]))
+        for command in launched:
+            self.assertEqual(command[command.index('--batch') + 1], str(self.batch_path.resolve()))
+            self.assertEqual(command[command.index('--lease') + 1], renewal.LEASE_ID)
+            self.assertEqual(command[command.index('--renewal-sha256') + 1], renewal.digest(body))
 
     def test_windows_subprocess_cli_rejects_wrong_lease_and_wrong_worker_batch(self):
         env = os.environ.copy(); env.pop('PYTHONPATH', None)
