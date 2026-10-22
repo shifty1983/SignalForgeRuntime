@@ -481,6 +481,276 @@ def _preflight_cli_worker(directory):
         stack.close()
 
 
+def _archive_mapping_fixture(directory):
+    """Build the lifecycle's 15 stage and four worker archive records."""
+    import zstandard
+    owned_root = Path(directory).resolve() / 'owned'
+    stage = owned_root / '.work' / recovery.DATE / ('publish_' + recovery.ATTEMPT_ID)
+    stage.mkdir(parents=True)
+    stage_payloads = [
+        ('construction.jsonl', b'{"candidate_key":"candidate-1"}\n'),
+        ('pareto_dispositions.jsonl',
+         b'{"candidate_key":"candidate-1","horizon_days":5,'
+         b'"pareto_disposition":"RETAINED"}\n'),
+    ]
+    stage_payloads.extend((f'fixture_evidence_{index:02}.bin',
+                           f'fixture-stage-{index}'.encode('ascii'))
+                          for index in range(13))
+    worker_names = (
+        'execution_journal_v102.jsonl',
+        'historical_stage08_input_binding_ast_v102.json',
+        'progress_v102.json',
+        'worker_result_production_v100.json',
+    )
+    payloads = [(name, raw, False) for name, raw in stage_payloads]
+    payloads.extend((name, b'isolated worker evidence\n', True)
+                    for name in worker_names)
+    records, lease_artifacts, lifecycle_expected = [], {}, {}
+    compressor = zstandard.ZstdCompressor(level=3)
+    for index, (name, raw, worker) in enumerate(payloads):
+        physical = ('worker__' + name if worker else name) + '.zst'
+        path = stage / physical
+        encoded = compressor.compress(raw)
+        path.write_bytes(encoded)
+        with NativeFile(path, owned_root, pin=True) as handle:
+            info = handle.info
+            record = {
+                'artifact_id': f'{index + 1:032x}', 'path': str(path.absolute()),
+                'file_id': info['file_id'], 'stored_sha256': handle.hash(),
+                'raw_sha256': hashlib.sha256(raw).hexdigest(),
+                'logical_bytes': info['logical_bytes'],
+                'allocated_bytes': info['allocated_bytes'], 'raw_bytes': len(raw),
+                'codec': 'zstd', 'hash_state': 'SEALED_EXACT',
+                'storage_class': RC.REQUIRED_ACCEPTED_EVIDENCE,
+            }
+        records.append(record)
+        lease_artifacts[record['artifact_id']] = {**record, 'deleted': False}
+        logical = 'worker/' + name if worker else name
+        lifecycle_expected[logical] = {
+            'physical_archive': physical,
+            'raw_sha256': record['raw_sha256'], 'raw_bytes': record['raw_bytes'],
+            'stored_sha256': record['stored_sha256'],
+            'stored_bytes': record['logical_bytes'], 'codec': 'zstd',
+            'stored_to_raw_ratio': record['logical_bytes'] / max(1, record['raw_bytes']),
+        }
+    return {
+        'owned_root': owned_root, 'stage': stage, 'records': records,
+        'lease': {'artifacts': lease_artifacts}, 'lifecycle_expected': lifecycle_expected,
+        'worker_names': worker_names,
+    }
+
+
+def _reader_boundary_worker(directory):
+    temp_root = Path(directory).resolve()
+    recovery.TERMINAL_DIR = temp_root / 'terminal'
+    def isolated_recover_live(**kwargs):
+        assert kwargs == {
+            'authorized': True,
+            'run_path': str(recovery.PARENT_MANIFEST),
+            'batch_path': str(recovery.BATCH_MANIFEST),
+            'plan_sha256': recovery.PARENT_PLAN_SHA,
+            'batch_plan_sha256': recovery.BATCH_PLAN_SHA,
+            'lease_id': recovery.LEASE_ID,
+            'attempt_id': recovery.ATTEMPT_ID,
+            'disposition_sha256': 'd' * 64,
+            'renewal_path': None,
+            'renewal_sha256': None,
+        }
+        fixture = _archive_mapping_fixture(temp_root)
+        artifacts = recovery._acceptance_artifacts_from_stage(
+            fixture['stage'], fixture['lease'], fixture['records'])
+        assert len(artifacts) == 19
+        assert artifacts == fixture['lifecycle_expected']
+        selection = {'decision_date': recovery.DATE,
+                     'historical_manifest_record': {'expected_stage13_row_count': 1}}
+        generation = (fixture['owned_root'] / '.work' / recovery.DATE /
+                      'reader_recovery' / recovery.ATTEMPT_ID / 'g0002')
+        class Governance:
+            @staticmethod
+            def find_artifact(_lease, _destination):
+                raise recovery.StorageBlocked('isolated output is not registered')
+        class Life:
+            root = fixture['owned_root']
+            lease = 'isolated-lease'
+            g = Governance()
+            def decode_verified_record(self, staging, _logical, record, destination):
+                import zstandard
+                archive = Path(staging) / record['physical_archive']
+                with archive.open('rb') as source, \
+                        zstandard.ZstdDecompressor().stream_reader(source) as reader:
+                    payload = reader.read()
+                destination = Path(destination)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(payload)
+                return destination, 'isolated-reader-output'
+        capture = {}
+        validator = recovery._make_reader_validator(
+            Life(), artifacts, selection, capture, generation, reusable=False)
+        assert validator(fixture['stage'], artifacts, selection, None) is True
+        assert capture['retained_candidate_horizon_count'] == 1
+        assert capture['all_retained_keys_have_exact_source'] is True
+        assert capture['stage14_calculation_executed'] is False
+        assert capture['stage14_orchestrator_executed'] is False
+        return {'is_ready': True, 'decision': 'ISOLATED_READER_VALIDATION_BOUNDARY_REACHED',
+                'blocker_count': 0, 'worker_launched': False,
+                'historical_reconstruction_executed': False}
+    recovery.recover_live = isolated_recover_live
+    result = recovery.main([
+        '--recover-publication', '--authorize-publication-recovery',
+        '--run', str(recovery.PARENT_MANIFEST), '--batch', str(recovery.BATCH_MANIFEST),
+        '--plan-sha256', recovery.PARENT_PLAN_SHA,
+        '--batch-plan-sha256', recovery.BATCH_PLAN_SHA,
+        '--lease', recovery.LEASE_ID, '--attempt-id', recovery.ATTEMPT_ID,
+        '--disposition-sha256', 'd' * 64,
+    ])
+    assert result == 0
+    terminal = json.loads((recovery.TERMINAL_DIR / 'run_console.txt').read_text(
+        encoding='utf-8'))
+    assert terminal['decision'] == 'ISOLATED_READER_VALIDATION_BOUNDARY_REACHED'
+    assert terminal['worker_launched'] is False
+    assert terminal['historical_reconstruction_executed'] is False
+    print('adapter_cli=PASS archive_map=PASS records=19 worker_keys=4 '
+          'original_reader_validation=PASS generation=g0002 publication=NOT_CALLED')
+
+
+def _reader_materialization_cli_worker(directory):
+    import zstandard
+    root = Path(directory).resolve()
+    recovery.TERMINAL_DIR = root / 'terminal'
+    stage = root / '.work' / recovery.DATE / ('publish_' + recovery.ATTEMPT_ID)
+    stage.mkdir(parents=True)
+    raw_by_name = {
+        'construction.jsonl': b'{"candidate_key":"c1"}\n',
+        'pareto_dispositions.jsonl':
+            b'{"candidate_key":"c1","horizon_days":5,"pareto_disposition":"RETAINED"}\n',
+        'multiplier_authority_slice.jsonl': b'{"authority":"fixture"}\n',
+    }
+
+    class Governance:
+        allocation_unit = 4096
+
+        def __init__(self):
+            self.rows = {}
+            self.by_path = {}
+            permit = {'manifest_sha256': 'f' * 64,
+                      'date_caps': {recovery.DATE: 2**30}}
+            self.lease_row = {'owned_root': str(root), 'active_date': recovery.DATE,
+                              'run_id': 'isolated-reader-run', 'permit': permit,
+                              'peak_cap': 2**34, 'artifacts': self.rows}
+
+        def snapshot(self):
+            return {'leases': {'isolated-reader-lease': self.lease_row}}
+
+        def find_artifact(self, _lease, path):
+            artifact_id = self.by_path.get(str(Path(path).absolute()))
+            if artifact_id is None:
+                raise recovery.StorageBlocked('FIXTURE_ARTIFACT_NOT_REGISTERED')
+            return artifact_id
+
+        def declare_artifact(self, _lease, path, **kwargs):
+            path = Path(path).absolute()
+            artifact_id = 'decoded-' + str(len(self.rows))
+            row = {'artifact_id': artifact_id, 'path': str(path),
+                   'date': recovery.DATE, 'attempt_id': recovery.ATTEMPT_ID,
+                   'deleted': False, 'file_id': None, 'allocated_bytes': 0,
+                   'storage_class': kwargs['storage_class'],
+                   'phase_role': kwargs['phase_role'],
+                   'hash_state': 'PENDING_NO_AUTHORITY', 'cap': kwargs['cap']}
+            self.rows[artifact_id] = row
+            self.by_path[str(path)] = artifact_id
+            return artifact_id
+
+        def governed_mkdir(self, _lease, path):
+            Path(path).mkdir(parents=True, exist_ok=True)
+
+        def governed_open(self, _lease, artifact_id, mode='xb', **_kwargs):
+            return Path(self.rows[artifact_id]['path']).open(mode)
+
+        def seal_artifact(self, _lease, artifact_id):
+            row = self.rows[artifact_id]
+            with NativeFile(row['path'], root, pin=True) as handle:
+                info = dict(handle.info)
+                stored_sha = handle.hash()
+            row.update({key: value for key, value in info.items()
+                        if key not in ('volume_id', 'link_count')})
+            row.update(hash_state='SEALED_EXACT', stored_sha256=stored_sha,
+                       raw_sha256=stored_sha, raw_bytes=info['logical_bytes'], codec='raw')
+            return dict(row)
+
+        def artifact(self, _lease, artifact_id):
+            return self.rows[artifact_id]
+
+        def bind_keeper(self, _lease, artifact_id, keeper_id):
+            self.rows[artifact_id]['keeper'] = keeper_id
+
+    governance = Governance()
+    artifacts = {}
+    for logical, raw in raw_by_name.items():
+        physical = logical + '.zst'
+        compressed = zstandard.ZstdCompressor(level=1).compress(raw)
+        archive = stage / physical
+        archive.write_bytes(compressed)
+        with NativeFile(archive, root, pin=True) as handle:
+            archive_info = dict(handle.info)
+            stored_sha = handle.hash()
+        artifact_id = 'archive-' + logical
+        governance.rows[artifact_id] = {
+            'artifact_id': artifact_id, 'path': str(archive), 'date': recovery.DATE,
+            'attempt_id': recovery.ATTEMPT_ID, 'deleted': False,
+            'storage_class': RC.REQUIRED_ACCEPTED_EVIDENCE,
+            'hash_state': 'SEALED_EXACT', 'file_id': archive_info['file_id'],
+            'stored_sha256': stored_sha, 'logical_bytes': archive_info['logical_bytes'],
+            'allocated_bytes': archive_info['allocated_bytes']}
+        governance.by_path[str(archive.absolute())] = artifact_id
+        artifacts[logical] = {'physical_archive': physical, 'raw_sha256':
+            hashlib.sha256(raw).hexdigest(), 'raw_bytes': len(raw),
+            'stored_sha256': stored_sha, 'stored_bytes': len(compressed), 'codec': 'zstd'}
+
+    base_lifecycle = recovery.recovery_batch.base
+    life = object.__new__(base_lifecycle.GovernedRecoveryLifecycle)
+    life.g = governance
+    life.lease = 'isolated-reader-lease'
+    life.producer = 'isolated-reader-producer'
+    life.root = root
+    life.store = base_lifecycle.load_bound(
+        base_lifecycle.STORE, base_lifecycle.STORE_SHA,
+        '_isolated_reader_store_' + uuid.uuid4().hex)
+    life.fixture = True
+    generation, reusable = recovery._reader_generation(governance, artifacts, root)
+    assert generation.name == 'g0001' and reusable is False
+    assert not (generation / '.work' / recovery.DATE / 'reader').exists()
+    selection = {'decision_date': recovery.DATE,
+                 'historical_manifest_record': {'expected_stage13_row_count': 1}}
+    capture = {}
+
+    def isolated_recover_live(**kwargs):
+        assert kwargs['authorized'] is True
+        validator = recovery._make_reader_validator(
+            life, artifacts, selection, capture, generation, reusable)
+        assert validator(stage, artifacts, selection, None) is True
+        outputs = [generation / '.work' / recovery.DATE / 'reader' / Path(name).name
+                   for name in artifacts]
+        assert all(path.is_file() for path in outputs)
+        assert len(str(outputs[-1])) <= recovery.WINDOWS_LEGACY_MAX_PATH_CHARS
+        return {'is_ready': True, 'decision': 'ISOLATED_READER_MATERIALIZATION_PASS',
+                'blocker_count': 0, 'worker_launched': False,
+                'historical_reconstruction_executed': False}
+
+    recovery.recover_live = isolated_recover_live
+    result = recovery.main([
+        '--recover-publication', '--authorize-publication-recovery',
+        '--run', str(root / 'run_manifest.json'), '--batch', str(root / 'batch_manifest.json'),
+        '--plan-sha256', recovery.PARENT_PLAN_SHA,
+        '--batch-plan-sha256', recovery.BATCH_PLAN_SHA,
+        '--lease', recovery.LEASE_ID, '--attempt-id', recovery.ATTEMPT_ID,
+        '--disposition-sha256', 'd' * 64])
+    assert result == 0
+    terminal = json.loads((recovery.TERMINAL_DIR / 'run_console.txt').read_text(encoding='utf-8'))
+    assert terminal['decision'] == 'ISOLATED_READER_MATERIALIZATION_PASS'
+    print('actual_windows_cli=PASS actual_lifecycle_decode=PASS missing_parent=PASS '
+          'required_multiplier_output=PASS publication=NOT_CALLED reconstruction=NOT_CALLED')
+
+
 def current_lease_state(state):
     return state['leases'][recovery.LEASE_ID]['dates'][recovery.DATE]['state']
 
@@ -494,6 +764,96 @@ class June26ReaderRecoveryTests(unittest.TestCase):
             cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn('--recover-publication', completed.stdout)
+
+    def test_archive_logical_dictionary_matches_lifecycle_exactly(self):
+        with fixture_temp_directory('s103june26_archive_map_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            records_before = json.dumps(fixture['records'], sort_keys=True)
+            lease_before = json.dumps(fixture['lease'], sort_keys=True)
+            actual = recovery._acceptance_artifacts_from_stage(
+                fixture['stage'], fixture['lease'], fixture['records'])
+            expected_worker_keys = {
+                'worker/' + name for name in fixture['worker_names']}
+            self.assertEqual(len(actual), 19)
+            self.assertEqual(actual, fixture['lifecycle_expected'])
+            self.assertEqual({key for key in actual if key.startswith('worker/')},
+                             expected_worker_keys)
+            self.assertFalse(any(key.endswith('.zst') for key in expected_worker_keys))
+            self.assertEqual(records_before, json.dumps(fixture['records'], sort_keys=True))
+            self.assertEqual(lease_before, json.dumps(fixture['lease'], sort_keys=True))
+
+    def test_archive_logical_dictionary_rejects_duplicates_missing_and_changed_values(self):
+        with fixture_temp_directory('s103june26_archive_duplicate_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            duplicate = fixture['records'][-1]
+            duplicate_path = fixture['stage'] / 'worker__progress_v102.json'
+            duplicate['path'] = str(duplicate_path.absolute())
+            fixture['lease']['artifacts'][duplicate['artifact_id']]['path'] = str(
+                duplicate_path.absolute())
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'SEALED_ARCHIVE_LOGICAL_MAP_CONFLICT'):
+                recovery._acceptance_artifacts_from_stage(
+                    fixture['stage'], fixture['lease'], fixture['records'])
+
+        with fixture_temp_directory('s103june26_archive_missing_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            fixture['lease']['artifacts'].pop(fixture['records'][0]['artifact_id'])
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'SEALED_ARCHIVE_REGISTRATION_MISSING'):
+                recovery._acceptance_artifacts_from_stage(
+                    fixture['stage'], fixture['lease'], fixture['records'])
+
+        with fixture_temp_directory('s103june26_archive_missing_record_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'SEALED_ARCHIVE_LOGICAL_MAP_CONFLICT'):
+                recovery._acceptance_artifacts_from_stage(
+                    fixture['stage'], fixture['lease'], fixture['records'][:-1])
+
+        with fixture_temp_directory('s103june26_archive_changed_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            fixture['records'][0]['stored_sha256'] = 'f' * 64
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'SEALED_ARCHIVE_REGISTRATION_CHANGED'):
+                recovery._acceptance_artifacts_from_stage(
+                    fixture['stage'], fixture['lease'], fixture['records'])
+
+    def test_archive_inventory_rejects_unexpected_names_and_corrupt_decoded_hashes(self):
+        with fixture_temp_directory('s103june26_archive_unexpected_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            changed = fixture['records'][-1]
+            path = fixture['stage'] / 'worker__unexpected_output.json.zst'
+            changed['path'] = str(path.absolute())
+            fixture['lease']['artifacts'][changed['artifact_id']]['path'] = str(
+                path.absolute())
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'SEALED_ARCHIVE_INVENTORY_CHANGED'):
+                recovery._verify_archive_payloads(fixture['records'], fixture['owned_root'])
+
+        with fixture_temp_directory('s103june26_archive_corrupt_hash_') as temp:
+            fixture = _archive_mapping_fixture(temp)
+            changed = fixture['records'][0]
+            changed['raw_sha256'] = 'f' * 64
+            fixture['lease']['artifacts'][changed['artifact_id']]['raw_sha256'] = 'f' * 64
+            inventory_sha = recovery.digest(fixture['records'])
+            with patch.object(recovery, 'ARCHIVE_INVENTORY_SHA256', inventory_sha):
+                with self.assertRaisesRegex(recovery.StorageBlocked,
+                                            'SEALED_ARCHIVE_DECODED_HASH_MISMATCH'):
+                    recovery._verify_archive_payloads(
+                        fixture['records'], fixture['owned_root'])
+
+    def test_windows_subprocess_reaches_original_reader_validation_boundary(self):
+        env = os.environ.copy()
+        env.pop('PYTHONPATH', None)
+        with fixture_temp_directory('s103june26_reader_boundary_') as temp:
+            completed = subprocess.run(
+                [sys.executable, '-B', str(Path(__file__)),
+                 '--reader-boundary-worker', temp],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(completed.returncode, 0,
+                             f'{completed.stdout}\n{completed.stderr}')
+            self.assertIn('archive_map=PASS records=19 worker_keys=4', completed.stdout)
+            self.assertIn('original_reader_validation=PASS', completed.stdout)
 
     def test_unchanged_baseline_tombstones_and_metadata_are_accepted(self):
         tombstone = {'artifact_id': 'old-artifact', 'deleted': True,
@@ -601,6 +961,41 @@ class June26ReaderRecoveryTests(unittest.TestCase):
             finally:
                 stack.close()
 
+    def test_preflight_allows_only_empty_failed_generation_intent_for_quarantine(self):
+        with fixture_temp_directory('s103june26_empty_generation_intent_') as temp:
+            stack, envelope, context, _state, _stage = _recovery_progress_fixture(Path(temp))
+            try:
+                root = Path(context['lease']['owned_root'])
+                generation = (root / '.work' / recovery.DATE / 'reader_recovery' /
+                              recovery.ATTEMPT_ID / 'generation_0001')
+                destination = (generation / '.work' / recovery.DATE / 'reader' /
+                               'multiplier_authority_slice.jsonl')
+                row = {'artifact_id': 'failed-empty-reader-intent',
+                       'path': str(destination), 'date': recovery.DATE,
+                       'attempt_id': recovery.ATTEMPT_ID, 'deleted': False,
+                       'storage_class': RC.TEMPORARY_EXECUTION_ARTIFACT,
+                       'phase_role': 'DECODED', 'logical_name': destination.name,
+                       'hash_state': 'PENDING_NO_AUTHORITY', 'file_id': None,
+                       'allocated_bytes': 0}
+                context['lease']['artifacts'][row['artifact_id']] = row
+                recovery._verify_recovery_progress(
+                    context, envelope['disposition'], receipt_sha=envelope['sha256'])
+
+                row['allocated_bytes'] = 4096
+                with self.assertRaisesRegex(recovery.RecoveryBlocked,
+                                            'PENDING_READER_OUTPUT_HAS_UNBOUND_BYTES'):
+                    recovery._verify_recovery_progress(
+                        context, envelope['disposition'], receipt_sha=envelope['sha256'])
+                row['allocated_bytes'] = 0
+                row['path'] = str(generation / '.work' / recovery.DATE / 'wrong' /
+                                  destination.name)
+                with self.assertRaisesRegex(recovery.RecoveryBlocked,
+                                            'UNBOUND_EMPTY_READER_GENERATION_INTENT'):
+                    recovery._verify_recovery_progress(
+                        context, envelope['disposition'], receipt_sha=envelope['sha256'])
+            finally:
+                stack.close()
+
     def test_windows_cli_recovery_preflight_reaches_next_boundary_without_publication(self):
         env = os.environ.copy()
         env.pop('PYTHONPATH', None)
@@ -612,6 +1007,20 @@ class June26ReaderRecoveryTests(unittest.TestCase):
                              f'{completed.stdout}\n{completed.stderr}')
             self.assertIn('actual_recover_publication_preflight=PASS', completed.stdout)
             self.assertIn('next_boundary=source_bindings', completed.stdout)
+
+    def test_windows_cli_materializes_reader_outputs_through_original_lifecycle(self):
+        env = os.environ.copy()
+        env.pop('PYTHONPATH', None)
+        with fixture_temp_directory('s103june26_reader_materialize_') as temp:
+            completed = subprocess.run(
+                [sys.executable, '-B', str(Path(__file__)),
+                 '--reader-materialization-worker', temp],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=45)
+            self.assertEqual(completed.returncode, 0,
+                             f'{completed.stdout}\n{completed.stderr}')
+            self.assertIn('actual_windows_cli=PASS', completed.stdout)
+            self.assertIn('actual_lifecycle_decode=PASS', completed.stdout)
+            self.assertIn('required_multiplier_output=PASS', completed.stdout)
 
     def test_recovery_guide_publication_command_matches_adapter_cli(self):
         guide = ROOT / 'docs' / 'recovery' / 'sustain103_june26_reader_recovery_v100.md'
@@ -1025,6 +1434,167 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
                                            'ORIGINAL_PARTIAL_READER_CONTENT_CHANGED'):
                     recovery._verify_original_partial_file(path, root)
 
+    def test_reader_generation_uses_short_windows_safe_component(self):
+        with fixture_temp_directory('s103june26_generation_path_') as temp:
+            root = Path(temp)
+            date_root = root / '.work' / recovery.DATE / 'reader_recovery' / recovery.ATTEMPT_ID
+            (date_root / 'generation_0001').mkdir(parents=True)
+            artifacts = {
+                'construction.jsonl': {},
+                'pareto_dispositions.jsonl': {},
+                'multiplier_authority_slice.jsonl': {},
+            }
+            class Governance:
+                @staticmethod
+                def snapshot():
+                    return {'leases': {recovery.LEASE_ID: {'artifacts': {}}}}
+
+            generation, reusable = recovery._reader_generation(Governance(), artifacts, root)
+            self.assertEqual(generation.name, 'g0002')
+            self.assertFalse(reusable)
+            self.assertEqual(recovery._generation_number(date_root / 'generation_0001'), 1)
+            self.assertEqual(recovery._generation_number(generation), 2)
+
+            production_root = (ROOT / 'artifacts' / 'historical_recovery' /
+                               'stage02_to_stage13_v100' / 'g536' / 'sustain103_0056')
+            legacy = (production_root / '.work' / recovery.DATE / 'reader_recovery' /
+                      recovery.ATTEMPT_ID / 'generation_0001' / '.work' /
+                      recovery.DATE / 'reader' / 'multiplier_authority_slice.jsonl')
+            compact = (production_root / '.work' / recovery.DATE / 'reader_recovery' /
+                       recovery.ATTEMPT_ID / 'g0002' / '.work' /
+                       recovery.DATE / 'reader' / 'multiplier_authority_slice.jsonl')
+            # The test may run from a longer isolated worktree root than the
+            # production checkout; preserve the boundary condition rather
+            # than pinning the fixture to one absolute root length.
+            self.assertGreater(len(str(legacy)),
+                               recovery.WINDOWS_LEGACY_MAX_PATH_CHARS)
+            self.assertLessEqual(len(str(compact)), recovery.WINDOWS_LEGACY_MAX_PATH_CHARS)
+
+    def test_reader_generation_rejects_missing_required_archive_and_overlong_root(self):
+        with fixture_temp_directory('s103june26_generation_reject_') as temp:
+            root = Path(temp)
+            class Governance:
+                @staticmethod
+                def snapshot():
+                    return {'leases': {recovery.LEASE_ID: {'artifacts': {}}}}
+
+            with self.assertRaisesRegex(recovery.RecoveryBlocked, 'READER_ARCHIVE_SET_INCOMPLETE'):
+                recovery._reader_generation(Governance(), {'construction.jsonl': {}}, root)
+            artifacts = {'construction.jsonl': {}, 'pareto_dispositions.jsonl': {},
+                         'multiplier_authority_slice.jsonl': {}}
+            too_long_root = root / ('x' * 100) / ('y' * 100)
+            with self.assertRaisesRegex(recovery.RecoveryBlocked,
+                                        'READER_GENERATION_PATH_EXCEEDS_WINDOWS_LEGACY_LIMIT'):
+                recovery._reader_generation(Governance(), artifacts, too_long_root)
+
+    def test_reader_proxy_rejects_wrong_output_path_before_materializing(self):
+        with fixture_temp_directory('s103june26_reader_wrong_path_') as temp:
+            root = Path(temp)
+            class Governance:
+                @staticmethod
+                def find_artifact(_lease, _destination):
+                    raise recovery.StorageBlocked('fixture output not registered')
+            life = type('Life', (), {})()
+            life.root = root
+            life.lease = 'fixture-lease'
+            life.g = Governance()
+            proxy = recovery._ReaderLife(life, root / 'g0001', {})
+            with self.assertRaisesRegex(recovery.RecoveryBlocked,
+                                        'RECOVERY_READER_DESTINATION_OUTSIDE_RUN'):
+                proxy.decode_verified_record(root / 'stage', 'construction.jsonl', {},
+                                             root.parent / 'outside' / 'construction.jsonl')
+
+    def test_compact_generation_event_path_is_bound_to_attempt_and_owned_root(self):
+        with fixture_temp_directory('s103june26_generation_event_') as temp:
+            root = Path(temp)
+            destination = (root / '.work' / recovery.DATE / 'reader_recovery' /
+                           recovery.ATTEMPT_ID / 'g0002' / '.work' / recovery.DATE /
+                           'reader' / 'construction.jsonl')
+            body = {'original_lease': {'owned_root': str(root)}}
+            receipt_sha = 'a' * 64
+            event = {'format': 'SUSTAIN103_JUNE26_READER_GENERATION_EVIDENCE_V100',
+                     'disposition_sha256': receipt_sha, 'attempt_id': recovery.ATTEMPT_ID,
+                     'generation': 2, 'semantic_authority': False,
+                     'files': [{'artifact_id': 'fixture-reader', 'path': str(destination)}]}
+            with patch.object(recovery, 'GENERATION_DIR', root / 'events'):
+                path = recovery._generation_event_path(2)
+                path.parent.mkdir()
+                path.write_text(json.dumps({'disposition': event,
+                    'sha256': recovery.digest(event)}), encoding='utf-8')
+                event_path, event_sha = recovery._verify_generation_event(
+                    'fixture-reader', {'path': str(destination)}, body,
+                    receipt_sha=receipt_sha)
+                self.assertEqual(event_path, path)
+                self.assertEqual(event_sha, recovery.digest(event))
+
+    def test_interrupted_legacy_generation_is_quarantined_idempotently_then_skipped(self):
+        from contextlib import contextmanager
+        with fixture_temp_directory('s103june26_generation_interrupt_') as temp:
+            root = Path(temp)
+            generation = (root / '.work' / recovery.DATE / 'reader_recovery' /
+                          recovery.ATTEMPT_ID / 'generation_0001')
+            output = generation / '.work' / recovery.DATE / 'reader' / 'construction.jsonl'
+            output.parent.mkdir(parents=True)
+            payload = b'{"candidate_key":"preserved"}\n'
+            output.write_bytes(payload)
+            with NativeFile(output, root, pin=True) as handle:
+                identity = handle.info
+                stored_sha = handle.hash()
+            missing = generation / '.work' / recovery.DATE / 'reader' / 'pareto_dispositions.jsonl'
+            state = {'leases': {recovery.LEASE_ID: {'owned_root': str(root), 'artifacts': {
+                'present-reader': {'artifact_id': 'present-reader', 'path': str(output),
+                    'date': recovery.DATE, 'attempt_id': recovery.ATTEMPT_ID, 'deleted': False,
+                    'storage_class': RC.TEMPORARY_EXECUTION_ARTIFACT, 'phase_role': 'DECODED',
+                    'hash_state': 'SEALED_EXACT', 'file_id': identity['file_id'],
+                    'stored_sha256': stored_sha, 'raw_sha256': stored_sha,
+                    'logical_bytes': len(payload), 'allocated_bytes': identity['allocated_bytes']},
+                'empty-reader-intent': {'artifact_id': 'empty-reader-intent', 'path': str(missing),
+                    'date': recovery.DATE, 'attempt_id': recovery.ATTEMPT_ID, 'deleted': False,
+                    'storage_class': RC.TEMPORARY_EXECUTION_ARTIFACT, 'phase_role': 'DECODED',
+                    'hash_state': 'PENDING_NO_AUTHORITY', 'file_id': None,
+                    'allocated_bytes': 0},
+            }}}}
+            class Governance:
+                def snapshot(self):
+                    return self.state
+                @contextmanager
+                def transaction(self):
+                    yield self.state
+                def _capacity(self, _state, *, extra=0):
+                    return None
+                def artifact(self, _lease, artifact_id):
+                    return self.state['leases'][recovery.LEASE_ID]['artifacts'][artifact_id]
+            governance = Governance()
+            governance.state = state
+            body = {'original_lease': {'owned_root': str(root)}}
+            artifacts = {'construction.jsonl': {'raw_sha256': stored_sha,
+                                                 'raw_bytes': len(payload),
+                                                 'stored_sha256': stored_sha,
+                                                 'stored_bytes': len(payload)},
+                         'pareto_dispositions.jsonl': {'raw_sha256': '1' * 64,
+                                                       'raw_bytes': 10,
+                                                       'stored_sha256': '2' * 64}}
+            with patch.object(recovery, 'GENERATION_DIR', root / 'generation_events'):
+                recovery._quarantine_abandoned_generations(governance, body, artifacts)
+                files_after_first = output.read_bytes()
+                first_state = json.loads(json.dumps(state))
+                event_path, event_sha = recovery._verify_generation_event(
+                    'present-reader', state['leases'][recovery.LEASE_ID]['artifacts'][
+                        'present-reader'], body, receipt_sha=recovery.digest(body))
+                self.assertTrue(event_path.is_file())
+                event_file_sha = hashlib.sha256(event_path.read_bytes()).hexdigest()
+                self.assertEqual(state['leases'][recovery.LEASE_ID]['artifacts'][
+                    'empty-reader-intent']['cancelled_empty_intent'], True)
+                recovery._quarantine_abandoned_generations(governance, body, artifacts)
+                self.assertEqual(state, first_state)
+                self.assertEqual(output.read_bytes(), files_after_first)
+                self.assertEqual(hashlib.sha256(event_path.read_bytes()).hexdigest(),
+                                 event_file_sha)
+                next_generation, reusable = recovery._reader_generation(
+                    governance, artifacts, root)
+                self.assertEqual(next_generation.name, 'g0002')
+                self.assertFalse(reusable)
+
     def test_reuses_original_reader_validation_without_reconstruction_or_stage14(self):
         import zstandard
         with fixture_temp_directory('s103june26_reader_') as temp:
@@ -1070,6 +1640,14 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
             validator = recovery._make_reader_validator(
                 Life(), artifacts, selection, capture, generation, reusable=False)
             self.assertTrue(validator(stage, artifacts, selection, None))
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'READER_VALIDATOR_BINDING_CHANGED'):
+                validator(stage, dict(artifacts, extra=dict(artifacts['construction.jsonl'])),
+                          selection, None)
+            wrong_selection = dict(selection, decision_date='2023-06-27')
+            with self.assertRaisesRegex(recovery.StorageBlocked,
+                                        'READER_VALIDATOR_BINDING_CHANGED'):
+                validator(stage, artifacts, wrong_selection, None)
             self.assertEqual(capture['reader_generation'], str(generation))
             self.assertEqual(capture['retained_candidate_horizon_count'], 1)
             self.assertTrue(capture['all_retained_keys_have_exact_source'])
@@ -1093,7 +1671,7 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
             return result
         forbidden = {'reconstruct', 'reconstruct_once', 'reconstruct_two_pass',
                      'reconstruct_two_passes', 'worker_runner', 'execute_worker'}
-        recovery_calls = function_calls(recovery_tree, 'recover_publication')
+        recovery_calls = function_calls(recovery_tree, '_publish_existing_outputs')
         accept_calls = function_calls(lifecycle_tree, 'accept_production_date')
         self.assertIn('accept_production_date', recovery_calls)
         self.assertFalse(forbidden & recovery_calls)
@@ -1113,6 +1691,10 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
 
 if __name__ == '__main__' and len(sys.argv) == 4 and sys.argv[1] == '--fault-worker':
     _fault_worker(sys.argv[2], sys.argv[3])
+elif __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--reader-boundary-worker':
+    _reader_boundary_worker(sys.argv[2])
+elif __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--reader-materialization-worker':
+    _reader_materialization_cli_worker(sys.argv[2])
 elif __name__ == '__main__' and len(sys.argv) == 3 and sys.argv[1] == '--preflight-worker':
     _preflight_cli_worker(sys.argv[2])
 elif __name__ == '__main__':

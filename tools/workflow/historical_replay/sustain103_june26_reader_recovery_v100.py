@@ -8,6 +8,7 @@ are separate operator authorizations.
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -864,10 +865,15 @@ def _verify_dispositioned(context, envelope, *, receipt_sha):
 def _verify_generation_event(artifact_id, row, body, receipt_sha):
     path = Path(row['path'])
     generation_dir = next((parent for parent in path.parents
-        if parent.name.startswith('generation_')), None)
-    require(generation_dir is not None and generation_dir.name[11:].isdigit(),
+        if parent.name.startswith('generation_') or
+        (len(parent.name) == 5 and parent.name.startswith('g'))), None)
+    require(generation_dir is not None,
             'READER_GENERATION_EVIDENCE_PATH_INVALID')
-    generation = int(generation_dir.name[11:])
+    generation = _generation_number(generation_dir)
+    expected_parent = (Path(body['original_lease']['owned_root']) / '.work' / DATE /
+                       'reader_recovery' / ATTEMPT_ID)
+    require(generation_dir.parent == expected_parent,
+            'READER_GENERATION_EVIDENCE_PATH_INVALID')
     event_path = _generation_event_path(generation)
     envelope = read_json(event_path)
     require(isinstance(envelope, dict) and set(envelope) == {'disposition', 'sha256'} and
@@ -884,7 +890,7 @@ def _verify_generation_event(artifact_id, row, body, receipt_sha):
     return event_path, envelope['sha256']
 
 
-def _verify_recovery_progress(context, body, *, receipt_sha):
+def _verify_recovery_progress(context, body, *, receipt_sha, permit_renewal=None):
     """Allow only reader-validation and original publisher interruption points."""
     require(context['parent'] == _target_parent(body['original_parent'], receipt_sha),
             'RECOVERY_PARENT_STATE_CHANGED')
@@ -916,9 +922,18 @@ def _verify_recovery_progress(context, body, *, receipt_sha):
              attempt['state'] == 'RUNNING') or
             (lease.get('active_date') is None and lease['status'] == 'BETWEEN_DATES' and
              attempt['state'] == 'COMPLETE_ACCEPTED'), 'RECOVERY_DATE_LIFECYCLE_CONFLICT')
-    require(lease['permit'].get('expires_epoch', 0) > time.time() and
-            lease['permit'].get('max_attempts') == 1 and
-            lease['permit'].get('retry_dates') == [], 'BOUNDED_BATCH_PERMIT_EXPIRED_OR_CHANGED')
+    if permit_renewal is None:
+        require(lease['permit'].get('expires_epoch', 0) > time.time(),
+                'BOUNDED_BATCH_PERMIT_EXPIRED_OR_CHANGED')
+    else:
+        from tools.workflow.historical_replay import \
+            sustain103_batch0056_publication_permit_renewal_v100 as renewal_api
+        renewal_envelope, renewal_sha256 = permit_renewal
+        renewal_api.verify_live_renewal(
+            renewal_envelope, context=context, disposition=body,
+            disposition_sha256=receipt_sha, expected_sha=renewal_sha256)
+    require(lease['permit'].get('max_attempts') == 1 and
+            lease['permit'].get('retry_dates') == [], 'BOUNDED_BATCH_RETRY_POLICY_CHANGED')
     require({date: value for date, value in lease.get('dates', {}).items() if date != DATE} ==
             {date: value for date, value in original.get('dates', {}).items() if date != DATE},
             'OTHER_DATE_ATTEMPT_STATE_CHANGED')
@@ -1124,6 +1139,8 @@ def _verify_recovery_progress(context, body, *, receipt_sha):
         require(not metadata_path.exists() and not (accepted / 'acceptance_receipt.json').exists(),
                 'ACCEPTANCE_METADATA_EXISTS_WITHOUT_INTENT')
 
+    missing_empty_generation_intents = set()
+    generation_parent = root / '.work' / DATE / 'reader_recovery' / ATTEMPT_ID
     for artifact_id, row in lease.get('artifacts', {}).items():
         if artifact_id in original_artifacts:
             continue
@@ -1171,6 +1188,18 @@ def _verify_recovery_progress(context, body, *, receipt_sha):
                     require(row.get('file_id') is None and row.get('allocated_bytes', 0) == 0 and
                             (not path.exists() or path.is_file()),
                             'PENDING_READER_OUTPUT_HAS_UNBOUND_BYTES')
+                    if not path.exists() and path.is_relative_to(generation_parent):
+                        generation_dir = next((parent for parent in path.parents
+                            if parent.parent == generation_parent), None)
+                        require(generation_dir is not None and
+                                path.parent == generation_dir / '.work' / DATE / 'reader' and
+                                row.get('logical_name') == path.name and
+                                path.name in lifecycle_api.FULL_CHAIN,
+                                'UNBOUND_EMPTY_READER_GENERATION_INTENT')
+                        _generation_number(generation_dir)
+                        require(str(path) not in missing_empty_generation_intents,
+                                'DUPLICATE_EMPTY_READER_GENERATION_INTENT')
+                        missing_empty_generation_intents.add(str(path))
         elif path == metadata_path or (metadata_intent and
                 path == Path(metadata_intent.get('source', ''))):
             require(metadata_intent is not None and
@@ -1209,7 +1238,8 @@ def _verify_recovery_progress(context, body, *, receipt_sha):
             not Path(metadata_intent['source']).exists() and metadata_path.exists()):
         date_registered.discard(metadata_intent['source'])
         date_registered.add(str(metadata_path))
-    require(date_files == date_registered, 'UNREGISTERED_OR_MISSING_DATE_SCRATCH')
+    require(date_files == date_registered - missing_empty_generation_intents,
+            'UNREGISTERED_OR_MISSING_DATE_SCRATCH')
     accepted_files = ({str(path.absolute()) for path in accepted.rglob('*') if path.is_file()}
                       if accepted.exists() else set())
     require(accepted_files == accepted_registered,
@@ -1276,6 +1306,33 @@ def _generation_event_path(generation):
     return GENERATION_DIR / f'{ATTEMPT_ID}_generation_{generation:04}.json'
 
 
+WINDOWS_LEGACY_MAX_PATH_CHARS = 259
+
+
+def _generation_number(generation_dir):
+    name = Path(generation_dir).name
+    if name.startswith('generation_'):
+        suffix = name[len('generation_'):]
+    elif len(name) == 5 and name.startswith('g'):
+        suffix = name[1:]
+    else:
+        require(False, 'READER_GENERATION_EVIDENCE_PATH_INVALID')
+    require(len(suffix) == 4 and suffix.isascii() and suffix.isdigit(),
+            'READER_GENERATION_EVIDENCE_PATH_INVALID')
+    return int(suffix)
+
+
+def _generation_directories(parent):
+    if not parent.exists():
+        return []
+    generations = []
+    for path in sorted(parent.iterdir()):
+        require(path.is_dir(), 'UNKNOWN_READER_RECOVERY_ENTRY_PRESERVED')
+        _generation_number(path)
+        generations.append(path)
+    return sorted(generations, key=_generation_number)
+
+
 def _quarantine_abandoned_generations(governance, body, artifacts, *, inject=lambda _: None):
     """Seal exact bytes from interrupted reader work as evidence; never overwrite it."""
     root = Path(governance.snapshot()['leases'][LEASE_ID]['owned_root'])
@@ -1283,9 +1340,7 @@ def _quarantine_abandoned_generations(governance, body, artifacts, *, inject=lam
     if not parent.exists():
         return
     registered = governance.snapshot()['leases'][LEASE_ID]['artifacts']
-    for generation_dir in sorted(parent.iterdir()):
-        if not generation_dir.is_dir():
-            require(False, 'UNKNOWN_READER_RECOVERY_ENTRY_PRESERVED')
+    for generation_dir in _generation_directories(parent):
         rows = [(aid, row) for aid, row in registered.items() if
                 Path(row['path']).is_relative_to(generation_dir) and not row['deleted']]
         output_dir = generation_dir / '.work' / DATE / 'reader'
@@ -1400,7 +1455,7 @@ def _reader_generation(governance, artifacts, root):
                 if not logical.startswith(('replay2/', 'worker/'))}
     require(expected and 'construction.jsonl' in expected and
             'pareto_dispositions.jsonl' in expected, 'READER_ARCHIVE_SET_INCOMPLETE')
-    generations = sorted(p for p in date_root.glob('generation_*') if p.is_dir()) if date_root.exists() else []
+    generations = _generation_directories(date_root)
     for generation_dir in generations:
         generation_rows = [row for row in governance.snapshot()['leases'][LEASE_ID]['artifacts'].values()
                            if Path(row['path']).is_relative_to(generation_dir) and not row['deleted']]
@@ -1436,8 +1491,13 @@ def _reader_generation(governance, artifacts, root):
             require({p.name for p in output_dir.iterdir() if p.is_file()} ==
                     {Path(k).name for k in expected}, 'EXTRA_READER_RECOVERY_OUTPUT')
             return generation_dir, True
-    next_generation = max([int(p.name.removeprefix('generation_')) for p in generations] + [0]) + 1
-    generation_dir = date_root / f'generation_{next_generation:04}'
+    next_generation = max([_generation_number(p) for p in generations] + [0]) + 1
+    generation_dir = date_root / f'g{next_generation:04}'
+    destinations = [generation_dir / '.work' / DATE / 'reader' / Path(name).name
+                    for name in expected]
+    require(all(len(str(path.absolute())) <= WINDOWS_LEGACY_MAX_PATH_CHARS
+                for path in destinations),
+            'READER_GENERATION_PATH_EXCEEDS_WINDOWS_LEGACY_LIMIT')
     return generation_dir, False
 
 
@@ -1680,12 +1740,13 @@ def _save_completed_child(governance, *, receipt_sha, checkpoint):
     return result
 
 
-def recover_publication(governance, *, disposition_sha256, inject=lambda _: None,
-                        owner_identity=process_identity):
+def recover_publication(governance, *, disposition_sha256, permit_renewal=None,
+                        inject=lambda _: None, owner_identity=process_identity):
     require(DISPOSITION_PATH.is_file(), 'GOVERNED_DISPOSITION_REQUIRED')
     envelope = read_json(DISPOSITION_PATH)
     body = _verify_receipt(envelope, expected_sha=disposition_sha256)
     already_published = False
+    renewal_body = None
     with governance.transaction() as state:
         _capacity_check(governance, state)
         context = _context(state=state)
@@ -1695,9 +1756,20 @@ def recover_publication(governance, *, disposition_sha256, inject=lambda _: None
             receipt_sha = checkpoint['dates'][DATE]['receipt_sha256']
             already_published = True
         else:
-            require(context['lease']['permit']['expires_epoch'] > time.time(),
-                    'BOUNDED_BATCH_PERMIT_EXPIRED')
-            _verify_recovery_progress(context, body, receipt_sha=disposition_sha256)
+            if permit_renewal is not None:
+                from tools.workflow.historical_replay import \
+                    sustain103_batch0056_publication_permit_renewal_v100 as renewal_api
+                renewal_envelope, renewal_sha256 = permit_renewal
+                renewal_api.verify_live_renewal(
+                    renewal_envelope, context=context, disposition=body,
+                    disposition_sha256=disposition_sha256,
+                    expected_sha=renewal_sha256)
+                renewal_body = renewal_envelope['renewal']
+            else:
+                require(context['lease']['permit']['expires_epoch'] > time.time(),
+                        'BOUNDED_BATCH_PERMIT_EXPIRED')
+            _verify_recovery_progress(context, body, receipt_sha=disposition_sha256,
+                                      permit_renewal=permit_renewal)
             pins_sha, pins = _source_bindings(context['parent'], context['batch'], verify_files=True)
             require(body['source_bindings'] == {'sha256': pins_sha, 'count': len(pins)},
                     'SOURCE_BINDINGS_CHANGED_AFTER_DISPOSITION')
@@ -1714,6 +1786,18 @@ def recover_publication(governance, *, disposition_sha256, inject=lambda _: None
                 'checkpoint_generation': context['checkpoint']['generation'],
                 'accepted_date_verified': result, 'worker_launched': False,
                 'historical_reconstruction_executed': False}
+
+    if renewal_body is not None:
+        from tools.workflow.historical_replay import \
+            sustain103_batch0056_publication_permit_renewal_v100 as renewal_api
+        with renewal_api.publication_expiry_guards(renewal_body):
+            return _publish_existing_outputs(governance, context, body,
+                disposition_sha256, inject=inject)
+    return _publish_existing_outputs(governance, context, body,
+        disposition_sha256, inject=inject)
+
+
+def _publish_existing_outputs(governance, context, body, disposition_sha256, *, inject):
 
     _verify_protected(body, allow_checkpoint_advance=DATE in context['checkpoint'].get('dates', {}))
     quarantined = _quarantine_original_partial(governance, body)
@@ -1790,7 +1874,10 @@ def _acceptance_artifacts_from_stage(stage, lease, archive_records):
                 'SEALED_ARCHIVE_REGISTRATION_CHANGED')
         physical = path.name
         if physical.startswith('worker__'):
-            logical = 'worker/' + physical[len('worker__'):]
+            worker_name = physical[len('worker__'):]
+            if worker_name.endswith('.zst'):
+                worker_name = worker_name[:-4]
+            logical = 'worker/' + worker_name
         else:
             logical = physical[:-4] if physical.endswith('.zst') else physical
         require(logical not in result, 'SEALED_ARCHIVE_LOGICAL_MAP_CONFLICT')
@@ -1895,7 +1982,8 @@ def apply_live(*, authorized, authorized_by, run_path, batch_path, plan_sha256,
 
 
 def recover_live(*, authorized, run_path, batch_path, plan_sha256,
-                 batch_plan_sha256, lease_id, attempt_id, disposition_sha256):
+                 batch_plan_sha256, lease_id, attempt_id, disposition_sha256,
+                 renewal_path=None, renewal_sha256=None):
     require(authorized is True, 'EXPLICIT_PUBLICATION_RECOVERY_AUTHORIZATION_REQUIRED')
     require(run_path and Path(run_path).resolve() == PARENT_MANIFEST.resolve(), 'RUN_MANIFEST_MISMATCH')
     require(batch_path and Path(batch_path).resolve() == BATCH_MANIFEST.resolve(), 'BATCH_MANIFEST_MISMATCH')
@@ -1904,8 +1992,16 @@ def recover_live(*, authorized, run_path, batch_path, plan_sha256,
     require(lease_id == LEASE_ID and attempt_id == ATTEMPT_ID,
             'FAILED_ATTEMPT_IDENTITY_MISMATCH')
     with v103.continuation.single_operator(PARENT_MANIFEST):
+        permit_renewal = None
+        if renewal_path is not None or renewal_sha256 is not None:
+            require(renewal_path and renewal_sha256, 'RENEWAL_PATH_AND_SHA_REQUIRED')
+            from tools.workflow.historical_replay import \
+                sustain103_batch0056_publication_permit_renewal_v100 as renewal_api
+            renewal_api.load_verified_renewal(renewal_path, renewal_sha256)
+            permit_renewal = (read_json(renewal_path), renewal_sha256)
         governance = recovery_batch.state_governance()
-        return recover_publication(governance, disposition_sha256=disposition_sha256)
+        return recover_publication(governance, disposition_sha256=disposition_sha256,
+                                  permit_renewal=permit_renewal)
 
 
 def write_terminal(result):
@@ -1936,6 +2032,8 @@ def main(argv=None):
     parser.add_argument('--lease')
     parser.add_argument('--attempt-id')
     parser.add_argument('--disposition-sha256')
+    parser.add_argument('--renewal')
+    parser.add_argument('--renewal-sha256')
     args = parser.parse_args(argv)
     try:
         if args.apply_disposition:
@@ -1952,7 +2050,8 @@ def main(argv=None):
             result = recover_live(authorized=True, run_path=args.run, batch_path=args.batch,
                 plan_sha256=args.plan_sha256, batch_plan_sha256=args.batch_plan_sha256,
                 lease_id=args.lease, attempt_id=args.attempt_id,
-                disposition_sha256=args.disposition_sha256)
+                disposition_sha256=args.disposition_sha256,
+                renewal_path=args.renewal, renewal_sha256=args.renewal_sha256)
         write_terminal(result)
         print(json.dumps(result, indent=2, sort_keys=True), flush=True)
         return 0
