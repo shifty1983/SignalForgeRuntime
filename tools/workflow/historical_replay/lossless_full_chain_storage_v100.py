@@ -60,8 +60,9 @@ def check_space(path, incoming=0, free_override=None):
 
 
 class BudgetWriter:
-    def __init__(self, stream, volume, maximum_bytes):
+    def __init__(self, stream, volume, maximum_bytes, progress_callback=None):
         self.stream, self.volume, self.maximum_bytes = stream, volume, maximum_bytes
+        self.progress_callback = progress_callback
         self.written = 0
     def write(self, data):
         for offset in range(0, len(data), CHUNK):
@@ -72,6 +73,8 @@ class BudgetWriter:
             self.stream.write(piece)
             self.stream.flush()
             self.written += len(piece)
+            if self.progress_callback is not None:
+                self.progress_callback(self.written)
         return len(data)
 
 
@@ -86,13 +89,13 @@ def decoded_digest(path, maximum_bytes):
     return value.hexdigest(), count
 
 
-def archive(source, target, raw_sha, maximum_bytes):
+def archive(source, target, raw_sha, maximum_bytes, *, progress_callback=None):
     source, target = Path(source), Path(target)
     assert sha(source) == raw_sha
     raw_size = source.stat().st_size
     target.parent.mkdir(parents=True, exist_ok=True)
     with source.open('rb') as stream, target.open('xb') as destination:
-        sink = BudgetWriter(destination, target.parent, maximum_bytes)
+        sink = BudgetWriter(destination, target.parent, maximum_bytes, progress_callback=progress_callback)
         zstd.ZstdCompressor(level=3).copy_stream(stream, sink, read_size=CHUNK, write_size=CHUNK)
         destination.flush()
         os.fsync(destination.fileno())
@@ -166,6 +169,33 @@ def materialize(bundle, logical, destination, manifest, date):
         os.fsync(output.fileno())
     assert destination.stat().st_size == record['raw_bytes'] and sha(destination) == record['raw_sha256']
     return destination
+
+
+def materialize_record(archive_path, destination, raw_sha, raw_bytes, *, maximum_bytes=None,
+                       progress_callback=None):
+    """Materialize one hash-bound Zstd record for plain-file consumers."""
+    archive_path, destination = Path(archive_path), Path(destination)
+    decoded, decoded_bytes = decoded_digest(archive_path, raw_bytes)
+    if decoded != raw_sha or decoded_bytes != raw_bytes:
+        raise RuntimeError("ARCHIVE_DECODED_IDENTITY_MISMATCH")
+    if destination.exists() or destination.is_symlink():
+        raise RuntimeError("MATERIALIZATION_DESTINATION_ALREADY_EXISTS")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    pending = destination.with_name(destination.name + ".pending." + os.urandom(6).hex())
+    try:
+        with archive_path.open("rb") as source, pending.open("xb") as output:
+            sink = BudgetWriter(output, pending.parent, maximum_bytes if maximum_bytes is not None else raw_bytes,
+                                progress_callback=progress_callback)
+            zstd.ZstdDecompressor().copy_stream(source, sink, read_size=CHUNK, write_size=CHUNK)
+            output.flush()
+            os.fsync(output.fileno())
+        if pending.stat().st_size != raw_bytes or sha(pending) != raw_sha:
+            raise RuntimeError("MATERIALIZED_FILE_IDENTITY_MISMATCH")
+        os.replace(pending, destination)
+        return destination
+    except Exception:
+        # Keep incomplete pending bytes as explicit recovery evidence.
+        raise
 
 
 def cleanup_verified_scratch(scratch, owned_root, ledger, accepted, manifest, date, evidence_map):

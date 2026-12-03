@@ -6,6 +6,7 @@ remain owned by the accepted implementations. Partial failures are retained.
 """
 from __future__ import annotations
 import argparse
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -25,18 +26,25 @@ from signalforge.runtime.storage_governance_v100 import (
     process_identity, require, safe_path, sha,
 )
 from signalforge.runtime.storage_governed_extent_writer_v100 import ProductionVolumeGovernance, MODE, EXTENT
+from signalforge.runtime.storage_governance_failed_lease_disposition_v100 import DispositionVolumeGovernance
 from tools.workflow.historical_replay.production_configuration_qualification_v100 import (
-    ConfigurationQualifiedRecoveryLifecycle as QualifiedRecoveryLifecycle, qualification,
+    ConfigurationQualifiedRecoveryLifecycle as QualifiedRecoveryLifecycle,
 )
 from tools.workflow.historical_replay.production_storage_governed_recovery_lifecycle_v100 import (
     QUALIFICATION, QUALIFICATION_SHA, ProductionRecoveryLifecycle,
 )
 from tools.workflow.historical_replay import storage_governed_recovery_lifecycle_v100 as base
+from tools.workflow.historical_replay import sustain103_successor_runtime_release_resolver_v108 as release_sources
+release_qualification = release_sources.qualification
 from tools.workflow.historical_replay import validate_production_recovery_execution_mode_v100 as validated
 from tools.workflow.historical_replay import validate_two_group_storage_governed_recovery_canary_v100 as readers
 from tools.workflow.historical_replay.sealed_failed_worker_reuse_v100 import verify_failed_source, import_owned_copy, verify_imported_copy
 from tools.workflow.historical_replay.production_immutable_reference_receipt_v100 import ImmutableReferenceQualifiedLifecycle
-DateOwnedScratchRecoveryLifecycle=ImmutableReferenceQualifiedLifecycle
+class ReleaseQualifiedImmutableReferenceLifecycle(ImmutableReferenceQualifiedLifecycle):
+    validate_receipt = release_sources.rebind_receipt_validation(
+        ImmutableReferenceQualifiedLifecycle.validate_receipt)
+
+DateOwnedScratchRecoveryLifecycle=ReleaseQualifiedImmutableReferenceLifecycle
 
 GATE = 'IMPLEMENT_MINIMUM_CAPACITY_CAPPED_PRODUCTION_RECOVERY_BATCH_V100'
 OUT = ROOT/'artifacts/current_run/536_capacity_capped_production_recovery_batch_v100'
@@ -45,9 +53,11 @@ PREDECESSOR_SHA = 'a3967ec1ecfeca404d66a4298461c4cadea4549820d44030e641c964d71a6
 PEAK_CAP, RETAINED_CAP, DATE_CAP, MAX_DATES = 12*GIB, 2*GIB, 10*GIB, 8
 ADAPTER = ROOT/'tools/workflow/historical_replay/production_date_owned_scratch_release_v100.py'
 RESOLVER = ROOT/'tools/workflow/historical_replay/production_configuration_qualification_v100.py'
+RELEASE_RESOLVER = ROOT/'tools/workflow/historical_replay/sustain103_successor_runtime_release_resolver_v108.py'
 REUSE_HELPER = ROOT/'tools/workflow/historical_replay/sealed_failed_worker_reuse_v100.py'
 RECEIPT_ADAPTER = ROOT/'tools/workflow/historical_replay/production_immutable_reference_receipt_v100.py'
 PHASE_CAPS = {'RAW_REPLAY':5*GIB, 'ARCHIVE_STAGING':GIB, 'DECODED':3*GIB, 'EVIDENCE':GIB}
+_PREDECESSOR_PREFLIGHT_SCOPE = ContextVar('predecessor_preflight_scope', default=None)
 
 
 def read(path):
@@ -99,13 +109,111 @@ def capacity_evidence(g, *, admitting=True):
             'open_lease_count':sum(l['status'] != 'CLOSED' for l in s['leases'].values())}
 
 
-def verify_predecessor():
+def _effective_predecessor_pin(name, expected, *, registry_root=None,
+                               batch_id=None, max_dates=None, lease_id=None):
+    """Resolve only exact, accepted predecessor source transitions.
+
+    The June 27 controller transition remains independently date/batch scoped.
+    Gate 536 and Gate 547 predecessor identities are accepted only for this
+    one-date preflight and remain labeled with their original authority. They
+    never change the 73 historical source bindings or authorize a lease.
+    """
+    path = (ROOT/name).resolve()
+    require(ROOT.resolve() in path.parents and not path.is_symlink() and path.is_file(),
+            'ACCEPTED_IMPLEMENTATION_MISSING:'+name)
+    actual = sha(path)
+    if actual == expected:
+        return expected, None
+    require(lease_id is None, 'PREDECESSOR_SOURCE_TRANSITION_PREFLIGHT_ONLY')
+    controller = 'tools/workflow/historical_replay/capacity_capped_production_recovery_batch_v100.py'
+    mapping = release_sources.effective_source_map(
+        registry_root=registry_root or ROOT/'workflow/governance/decision_registry_v100',
+        repo=ROOT, source_root=ROOT)
+    require(mapping.get('effective_map_sha256') == release_sources.BASE_EFFECTIVE_SOURCE_MAP_SHA256 and
+            mapping.get('production_authority_granted') is False,
+            'QUALIFIED_PREDECESSOR_SOURCE_MAP_INVALID')
+    normalized = name.replace('\\','/')
+    if normalized == controller:
+        require(expected == qualified_successor_sources.OLD_CONTROLLER_SHA256,
+                'ACCEPTED_IMPLEMENTATION_CHANGED:'+name)
+        transition = mapping.get('retirement_preflight_source_transition', {})
+        require(transition.get('source_path') == controller and
+                transition.get('historical_sha256') == expected and
+                transition.get('effective_sha256') == actual and
+                transition.get('date_scope') == ['2023-06-27'] and
+                transition.get('batch_id') == 'sustain103-june27-canary' and
+                transition.get('max_dates') == 1 and
+                transition.get('production_authority_granted') is False,
+                'RETIREMENT_PREFLIGHT_SOURCE_TRANSITION_MISMATCH')
+        return actual, transition
+
+    scope = _PREDECESSOR_PREFLIGHT_SCOPE.get() or {}
+    if batch_id is not None or max_dates is not None:
+        scope = {'batch_id': batch_id, 'max_dates': max_dates}
+    require(scope == {'batch_id': 'sustain103-june27-canary', 'max_dates': 1},
+            'QUALIFIED_PREDECESSOR_TRANSITION_SCOPE_INVALID')
+    allowed = {
+        'src/signalforge/runtime/storage_governance_v100.py':
+            'GATE547_EXACT_STORAGE_AMENDMENT',
+        'tests/test_production_recovery_execution_v100.py':
+            'GATE536_QUALIFICATION_TEST_DEPENDENCY_ONLY',
+    }
+    authority = allowed.get(normalized)
+    require(authority is not None, 'ACCEPTED_IMPLEMENTATION_CHANGED:'+name)
+    entries = [row for row in mapping.get('effective_entries', [])
+               if row.get('path', '').replace('\\','/') == normalized]
+    require(len(entries) == 1 and entries[0].get('historical_sha256') == expected and
+            entries[0].get('effective_sha256') == actual and
+            entries[0].get('authority') == authority,
+            'QUALIFIED_PREDECESSOR_SOURCE_TRANSITION_MISMATCH:'+name)
+    # Keep the Gate 536 test identity explicitly test-only. This record is
+    # evidence for predecessor pin verification, not production-code authority.
+    transition = {
+        'source_path': normalized,
+        'historical_sha256': expected,
+        'effective_sha256': actual,
+        'authority': authority,
+        'effective_source_map_sha256': mapping['effective_map_sha256'],
+        'date_scope': ['2023-06-27'],
+        'batch_id': 'sustain103-june27-canary',
+        'max_dates': 1,
+        'production_authority_granted': False,
+        'application_scope': 'PREDECESSOR_PIN_VERIFICATION_ONLY',
+    }
+    return actual, transition
+
+
+def verify_predecessor(*, registry_root=None, batch_id=None, max_dates=None,
+                       lease_id=None):
     package_path = PREDECESSOR/'package_manifest_verified_v100.json'
     require(sha(package_path) == PREDECESSOR_SHA, 'ACCEPTED_REPAIR_PACKAGE_CHANGED')
     package = read(package_path)
+    source_transition = None
+    predecessor_transitions = {}
+    scope = _PREDECESSOR_PREFLIGHT_SCOPE.get() or {}
+    if batch_id is not None or max_dates is not None:
+        scope = {'batch_id': batch_id, 'max_dates': max_dates}
+    require(lease_id is None, 'PREDECESSOR_SOURCE_TRANSITION_PREFLIGHT_ONLY')
+    def check(name, expected):
+        nonlocal source_transition
+        effective, transition = _effective_predecessor_pin(
+            name, expected, registry_root=registry_root,
+            batch_id=scope.get('batch_id'), max_dates=scope.get('max_dates'),
+            lease_id=lease_id)
+        if transition is not None:
+            if transition.get('source_path') == 'tools/workflow/historical_replay/capacity_capped_production_recovery_batch_v100.py':
+                require(source_transition in (None, transition), 'CONFLICTING_CONTROLLER_SOURCE_TRANSITIONS')
+                source_transition = transition
+            else:
+                key = transition.get('source_path')
+                require(isinstance(key, str) and
+                        predecessor_transitions.get(key, transition) == transition,
+                        'CONFLICTING_PREDECESSOR_SOURCE_TRANSITIONS')
+                predecessor_transitions[key] = transition
+        return effective
     for group in ('sources','evidence'):
         for name, value in package[group].items():
-            require(sha(ROOT/name) == value, 'ACCEPTED_REPAIR_BINDING_CHANGED:'+name)
+            check(name, value)
     result = read(PREDECESSOR/'repair_verification_report_v100.json')
     require(result['is_ready'] and result['verified_scratch_release'] and result['protected_authorities_unchanged'],
             'ACCEPTED_REPAIR_REQUIRED')
@@ -115,11 +223,37 @@ def verify_predecessor():
     inv = read(PREDECESSOR/'batch_authority_inventory.json')['protected_hashes']
     pins = {n:v for n,v in inv.items() if n.startswith(('src\\','src/','tools\\workflow\\historical_replay\\','tools/workflow/historical_replay/')) and n.endswith('.py')}
     pins.update(package['sources'])
-    for name,value in pins.items():require(sha(ROOT/name)==value, 'ACCEPTED_IMPLEMENTATION_CHANGED:'+name)
+    for name,value in list(pins.items()):pins[name]=check(name,value)
     pins[RESOLVER.relative_to(ROOT).as_posix()] = sha(RESOLVER)
+    pins[RELEASE_RESOLVER.relative_to(ROOT).as_posix()] = sha(RELEASE_RESOLVER)
     pins[RECEIPT_ADAPTER.relative_to(ROOT).as_posix()] = sha(RECEIPT_ADAPTER)
+    effective_map_sha256 = None
+    if scope == {'batch_id':'sustain103-june27-canary', 'max_dates':1}:
+        mapping = release_sources.effective_source_map(
+            registry_root=registry_root or ROOT/'workflow/governance/decision_registry_v100',
+            repo=ROOT, source_root=ROOT)
+        release_sources.bind_qualification_context(
+            mapping, registry_root=registry_root or ROOT/'workflow/governance/decision_registry_v100',
+            repo=ROOT, source_root=ROOT, batch_id='sustain103-june27-canary', max_dates=1)
+        accepted_controller_transition = mapping.get('retirement_preflight_source_transition', {})
+        require(accepted_controller_transition.get('source_path') ==
+                'tools/workflow/historical_replay/capacity_capped_production_recovery_batch_v100.py' and
+                accepted_controller_transition.get('effective_sha256') == sha(Path(__file__)) and
+                accepted_controller_transition.get('date_scope') == ['2023-06-27'] and
+                accepted_controller_transition.get('batch_id') == 'sustain103-june27-canary' and
+                accepted_controller_transition.get('max_dates') == 1 and
+                accepted_controller_transition.get('production_authority_granted') is False,
+                'RETIREMENT_PREFLIGHT_CONTROLLER_TRANSITION_MISMATCH')
+        require(source_transition in (None, accepted_controller_transition),
+                'CONFLICTING_CONTROLLER_SOURCE_TRANSITIONS')
+        source_transition = accepted_controller_transition
+        effective_map_sha256 = mapping['effective_map_sha256']
     reference = {'path':str(PREDECESSOR/'batch_authority_inventory.json'),
-                 'sha256':sha(PREDECESSOR/'batch_authority_inventory.json')}
+                 'sha256':sha(PREDECESSOR/'batch_authority_inventory.json'),
+                 'successor_source_transition':source_transition,
+                 'effective_source_map_sha256':effective_map_sha256,
+                 'qualified_predecessor_source_transitions':[
+                     predecessor_transitions[key] for key in sorted(predecessor_transitions)]}
     return reference, pins
 
 
@@ -139,13 +273,41 @@ def verified_accepted_dates(rows, g):
     require(sha(results_path)==package['evidence_files'][str(results_path.relative_to(ROOT)).replace('\\','/')],
             'ACCEPTED_CANARY_RESULTS_CHANGED')
     results = read(results_path)
+    checks_path = QUALIFICATION/'deterministic_replay_checks_v102.json'
+    require(checks_path.is_file() and
+            sha(checks_path)==package['evidence_files'][str(checks_path.relative_to(ROOT)).replace('\\','/')],
+            'ACCEPTED_CANARY_DETERMINISM_EVIDENCE_CHANGED')
+    checks = read(checks_path)
     for date in sorted(by_date):
         records = [x for x in results if x['decision_date']==date]
         if not records:continue
-        require(all(x['classification']=='EXACT_HISTORICAL_PARITY' for x in records), 'ACCEPTED_CANARY_PARITY_CONFLICT')
-        expected = qualification(date); folder = QUALIFICATION/'replay_1'/date
-        if not all((folder/n).exists() for n in base.FULL_CHAIN):continue
-        for name,value in expected.items():require(sha(folder/name)==value, 'ACCEPTED_DATE_PAYLOAD_CHANGED:'+date)
+        require(len(records)==2 and {x.get('replay') for x in records}=={1,2} and
+                all(x['classification']=='EXACT_HISTORICAL_PARITY' and
+                    x.get('candidate_identity_parity') is True and
+                    x.get('stage02_authority_verified') is True and
+                    x.get('stage12_execution_success') is True and x.get('stage12_exact_parity') is True and
+                    x.get('stage13_execution_success') is True and x.get('stage13_exact_parity') is True
+                    for x in records), 'ACCEPTED_CANARY_PARITY_CONFLICT')
+        proof_rows = [x for x in checks if x.get('decision_date')==date]
+        require(len(proof_rows)==1 and proof_rows[0].get('deterministic') is True,
+                'ACCEPTED_CANARY_DETERMINISM_PROOF_MISSING')
+        expected = proof_rows[0].get('payload_file_sha256_replay1')
+        replay2 = proof_rows[0].get('payload_file_sha256_replay2')
+        require(isinstance(expected,dict) and bool(expected) and expected==replay2 and
+                all(isinstance(name,str) and Path(name).name==name and
+                    isinstance(value,str) and re.fullmatch(r'[0-9a-f]{64}',value)
+                    for name,value in expected.items()), 'ACCEPTED_CANARY_PAYLOAD_HASH_MAP_INVALID')
+        require(expected.get('valuation_stage08_12.jsonl')==records[0].get('expected_stage12_sha256')==
+                records[1].get('expected_stage12_sha256') and
+                expected.get('pareto_dispositions.jsonl')==records[0].get('expected_stage13_sha256')==
+                records[1].get('expected_stage13_sha256'), 'ACCEPTED_CANARY_ORACLE_CONFLICT')
+        folder = QUALIFICATION/'replay_1'/date
+        require(all((folder/n).is_file() for n in base.FULL_CHAIN),
+                'ACCEPTED_CANARY_OUTPUT_MISSING:'+date)
+        for replay in (1,2):
+            folder = QUALIFICATION/f'replay_{replay}'/date
+            require(all((folder/n).is_file() and sha(folder/n)==value for n,value in expected.items()),
+                    'ACCEPTED_DATE_PAYLOAD_CHANGED:'+date)
         oracle = by_date[date]['historical_manifest_record']
         require(expected['valuation_stage08_12.jsonl']==oracle['expected_stage12_sha256'] and
                 expected['pareto_dispositions.jsonl']==oracle['expected_stage13_sha256'], 'ACCEPTED_DATE_ORACLE_CONFLICT')
@@ -175,9 +337,17 @@ def verified_accepted_dates(rows, g):
 
 def preflight(batch_id, limit, g, *, from_failed_batch=None):
     require(re.fullmatch(r'[A-Za-z0-9_-]{1,24}',batch_id), 'INVALID_BATCH_ID')
-    reference,pins = verify_predecessor(); rows = frozen_rows()
+    token = _PREDECESSOR_PREFLIGHT_SCOPE.set({'batch_id':batch_id, 'max_dates':limit})
+    try:
+        reference,pins = verify_predecessor()
+    finally:
+        _PREDECESSOR_PREFLIGHT_SCOPE.reset(token)
+    rows = frozen_rows()
     accepted = verified_accepted_dates(rows,g)
     dates = choose_dates(rows,accepted,limit); selected = [r for r in rows if r['decision_date'] in dates]
+    if isinstance(reference, dict) and reference.get('qualified_predecessor_source_transitions'):
+        require(batch_id == 'sustain103-june27-canary' and limit == 1 and
+                dates == ['2023-06-27'], 'QUALIFIED_PREDECESSOR_TRANSITION_DATE_SCOPE_INVALID')
     reuse=None
     if from_failed_batch:
         require(limit==1 and len(selected)==1, 'LINKED_REUSE_SINGLE_DATE_REQUIRED')
@@ -186,7 +356,7 @@ def preflight(batch_id, limit, g, *, from_failed_batch=None):
         pins[REUSE_HELPER.relative_to(ROOT).as_posix()]=sha(REUSE_HELPER)
     blockers = []
     for date in dates:
-        try:qualification(date)
+        try:release_qualification(date)
         except RuntimeError as e:blockers.append({'classification':'PRODUCER_CONFIGURATION_QUALIFICATION_REQUIRED','date':date,'detail':str(e)})
     cap = capacity_evidence(g)
     if not cap['capacity_passed']:blockers.append({'classification':'STORAGE_ADMISSION_DENIED'})
@@ -226,7 +396,10 @@ def worker(args):
     m=load_manifest(safe_path(Path(args.batch).absolute(),OUT/'batches'));plan=m['plan']
     require(m['lease']==args.lease and m['phase']=='RUNNING' and m['active_date']==args.date, 'WORKER_NOT_ADMITTED_BY_BATCH')
     require(plan['permit']['controller_sha256']==sha(Path(__file__)), 'CONTROLLER_CHANGED')
-    g=ProductionVolumeGovernance(args.state);l=g.snapshot()['leases'][args.lease]
+    # Use the same retirement-aware reader in the child process as in the
+    # parent preflight/controller. The legacy reader rejects a state containing
+    # failed-lease retirement receipts, even when the selected lease is new.
+    g=DispositionVolumeGovernance(args.state);l=g.snapshot()['leases'][args.lease]
     require(l['permit']==plan['permit'] and l['active_date']==args.date and args.date in plan['dates'], 'WORKER_BOUNDARY_CHANGED')
     g.attach_worker(args.lease)
     selection=base.GovernedRecoveryLifecycle.frozen_selection(args.date,l['permit'])
@@ -313,7 +486,7 @@ class BatchController:
         permit=plan['permit']
         require(permit['scope']=='BOUNDED_BATCH' and permit['retained_cap']==RETAINED_CAP and
                 permit['phase_caps']==PHASE_CAPS and all(v==DATE_CAP for v in permit['date_caps'].values()), 'ACCEPTED_CAPS_REQUIRED')
-        for date in plan['dates']:qualification(date)
+        for date in plan['dates']:release_qualification(date)
         for name,value in plan['source_pins'].items():require(sha(ROOT/name)==value, 'ACCEPTED_SOURCE_CHANGED')
         if permit.get('failed_worker_source'):
             require(len(plan['dates'])==1 and sha(REUSE_HELPER)==permit['failed_worker_import_sha256'], 'LINKED_IMPORT_BOUNDARY_CHANGED')
@@ -401,7 +574,7 @@ class BatchController:
 def state_governance():
     with NativeFile(ROOT,ROOT,directory=True) as h:state=ROOT/'artifacts/storage_governance'/h.info['volume_id']
     require(state.exists() and (state/'admission_state_v100.json').exists(), 'EXISTING_GOVERNANCE_STATE_REQUIRED')
-    return ProductionVolumeGovernance(state)
+    return DispositionVolumeGovernance(state)
 
 
 def terminal(m, failure=None):

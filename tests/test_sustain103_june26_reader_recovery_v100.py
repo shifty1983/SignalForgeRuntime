@@ -1463,11 +1463,7 @@ raise SystemExit(m.main(['--apply-disposition', '--run', 'x', '--batch', 'y']))
             compact = (production_root / '.work' / recovery.DATE / 'reader_recovery' /
                        recovery.ATTEMPT_ID / 'g0002' / '.work' /
                        recovery.DATE / 'reader' / 'multiplier_authority_slice.jsonl')
-            # The test may run from a longer isolated worktree root than the
-            # production checkout; preserve the boundary condition rather
-            # than pinning the fixture to one absolute root length.
-            self.assertGreater(len(str(legacy)),
-                               recovery.WINDOWS_LEGACY_MAX_PATH_CHARS)
+            self.assertEqual(len(str(legacy)), 260)
             self.assertLessEqual(len(str(compact)), recovery.WINDOWS_LEGACY_MAX_PATH_CHARS)
 
     def test_reader_generation_rejects_missing_required_archive_and_overlong_root(self):

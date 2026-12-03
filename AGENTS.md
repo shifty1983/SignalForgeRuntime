@@ -44,6 +44,35 @@ Do not advance a layer before the current layer is closed, documented, and accep
 If a run fails, reconcile only the failing seam.
 Do not launch broad audits, broad rebuilds, or unrelated cleanup.
 
+## Engineering implementation workflow
+
+Before editing source files, establish a bounded work package:
+
+- State the operational milestone and a measurable success condition.
+- Identify the authoritative predecessor state, production owner, and evidence that must remain unchanged.
+- Trace the actual entrypoint through the dependencies required to reach the milestone, plus its direct and indirect consumers. Keep this trace scoped to the affected path rather than auditing the repository.
+- Inspect relevant versions, interfaces, schemas, registry events, source hashes, manifests, and accepted authority.
+- Check parent/child process boundaries and initialization requirements, including interpreter identity, working directory, repository-root checks, filesystem ownership, Windows path limits, and atomic file operations where applicable.
+- Identify the immediate next operation that will consume the changed output and inventory known compatibility issues before implementing.
+
+The work package must name its target milestone, included components and consumers, required invariants, necessary changes, positive and negative validation, completion criteria, and stop conditions. Complete the smallest end-to-end bounded workflow, not only the first failing function. Resolve newly discovered dependencies within the same authorized boundary before declaring readiness. If resolution requires additional production authority or materially expands scope, stop at that boundary and report it.
+
+Do not expand a bounded dependency trace into an unrelated architecture audit or cleanup.
+
+## Integrated validation and release freeze
+
+Unit tests are necessary but do not establish an integrated milestone by themselves. Where the affected path uses them, validate actual CLI entrypoints, controller/worker call sequences, fresh subprocess behavior, accepted registry event versions and predecessor history, source qualification and resolver interoperability, real manifest loaders and owned-root checks, Windows path and atomic-publication behavior, authoritative production validators, and the immediate downstream consumer.
+
+Use isolated, fail-closed fixtures for operations that require production authority. Label fixture-only results accurately; synthetic acceptance is never evidence of genuine historical production acceptance. Do not mutate protected production state to make an integration test pass.
+
+Do not freeze a release or propose source qualification until the complete bounded integration path has passed. Before freezing, verify the full source inventory and versioned interfaces, exercise the qualification lifecycle against the appropriate accepted predecessor snapshot, verify the release resolver and next required consumer, and confirm no source patch is needed after acceptance. Each production release still requires its own explicit authorized source-qualification decision. Never bypass registry or source-integrity checks to avoid an approval.
+
+## Evidence reuse and recurring blockers
+
+Reuse accepted artifacts, source hashes, receipts, manifests, and validation results only when their exact scope and identity still match the current operation. Compute hashes from physical files; do not use manually transcribed hashes as authority. Reject real mismatches rather than silently substituting values. Do not rerun expensive tests merely because a new task starts or reopen an accepted gate without a demonstrated material incompatibility.
+
+If the same class of blocker appears a second time, stop patch-and-retry. Trace the shared interface or dependency chain, determine whether the underlying contract is defective, and validate the smallest systemic correction with all known consumers. This escalation does not authorize unrelated changes and does not automatically authorize another version, registry extension, governance proposal, or release package.
+
 ## Production architecture
 
 The production decision path is:
@@ -243,6 +272,8 @@ If an accepted historical artifact already exists, reuse it only when both are p
 
 Same-date coincidence alone is not chain provenance.
 
+For historical production recovery, preserve accepted dates and receipts, failed-attempt counts and immutable failure evidence, and the distinction between historical source identities and successor runtime identities. Keep original production admission, ownership, storage, and acceptance guards active; enforce exact date boundaries and prevent unintended continuation. Never change Stage 02-13 calculation semantics to repair recovery controls, and never substitute synthetic results for genuine historical output validation.
+
 ## Agent quota / large-run policy
 
 Do not use the coding agent to execute large historical data runs by default.
@@ -263,6 +294,8 @@ The agent may execute the full historical run only when:
 
 Do not spend agent quota on large deterministic computations that PowerShell can execute directly.
 
+Use Luna High as the default implementation model. Optimize for fewer complete iterations rather than shorter individual responses: read authoritative repository evidence instead of reconstructing state from chat, avoid repeating completed analysis, start with focused tests, and run broader integration checks only where the dependency trace requires them. Model choice is operator guidance and grants no technical or governance authority.
+
 ## Superseded historical canary behavior
 
 Do not rerun the generic historical canary harness that heuristically selected runners.
@@ -276,33 +309,15 @@ The earlier heuristic historical Forecast runner was invalid because it had:
 Historical Forecast must use the explicit bounded historical Forecast adapter or
 a directly bound production Forecast call.
 
-## Current historical checkpoint
+## Dynamic current checkpoint handling
 
-Do not trust this section blindly; verify it against workflow/current and latest
-terminal outputs before acting.
+The six `workflow/current` records and latest terminal outputs are the required source of current trading-workflow state. Verify them before acting; do not treat a date, stage, or next gate written elsewhere in this file or in chat as the current checkpoint. Also inspect the applicable administrative registry, production manifests, and recovery evidence for the bounded task.
 
-Expected latest accepted checkpoint at handoff:
+The canonical trading-workflow pointer and a historical-recovery or administrative registry may describe different scopes. Neither automatically supersedes the other. Reconcile the scope and evidence explicitly; if records disagree, explain the discrepancy before changing state. Use the latest valid compact run result unless a later accepted workflow record supersedes it. Keep this reconciliation bounded to the task.
 
-- prospective production path through Phase 14: COMPLETE_ACCEPTED
-- integrated historical production binding preflight: ACCEPTED
-- historical canary date: 2026-07-10
-- explicit single-date historical Forecast adapter: ACCEPTED
-- historical Forecast output:
-  965 rows
-  193 symbols
-  horizons 5,10,20,40,60
-  exact 193 x 5 grain
-  production provenance proven
-  Forecast process not reexecuted
+## Archived 2026-07-10 Opportunity canary requirements
 
-Expected next bounded gate:
-
-RUN_SINGLE_DATE_HISTORICAL_OPPORTUNITY_CANARY
-
-If local workflow/current or terminal evidence says otherwise, use the local evidence
-and explain the discrepancy before changing anything.
-
-## Historical Opportunity gate requirements
+The following date-specific criteria are retained as historical guidance only. They do not identify the current gate or authorize a run. Apply them only if the verified current workflow explicitly selects this canary.
 
 For the 2026-07-10 Opportunity canary, do not launch a generic Opportunity wrapper.
 
@@ -426,3 +441,5 @@ artifact paths
 module/package SHA values when relevant
 
 If the result is clean, say whether it closes, documents, and accepts the current gate.
+
+Do not collapse these distinct states into one success claim: `IMPLEMENTED`, `TESTED_IN_ISOLATION`, `RELEASE_QUALIFICATION_READY`, `SOURCE_ACCEPTED`, `PREFLIGHT_READY`, `PREPARED_NOT_AUTHORIZED`, `EXECUTION_AUTHORIZED`, and `COMPLETE_ACCEPTED`. Report the actual milestone reached, tests run or reused, real entrypoints exercised, downstream compatibility, modified files, protected evidence status, production versus fixture scope, remaining authorization gates, and exactly one recommended next action.

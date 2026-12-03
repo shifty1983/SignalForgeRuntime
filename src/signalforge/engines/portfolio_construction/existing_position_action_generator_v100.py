@@ -20,6 +20,10 @@ from signalforge.engines.execution.probabilistic_execution_structural_prior_v100
     ReferenceSurface,
     structure_execution_prior,
 )
+from signalforge.engines.execution.execution_cost_dollarization_v101 import (
+    dollarize_execution_costs,
+    verified_contract_multiplier,
+)
 from signalforge.engines.portfolio_construction.current_incumbent_position_source_v100 import (
     validate_snapshot,
 )
@@ -114,10 +118,17 @@ def _quote_for(quote_map: Mapping[str, Mapping[str, Any]], contract_id: str) -> 
     return quote
 
 
-def _liquidation_value(legs: Iterable[Mapping[str, Any]], quote_map: Mapping[str, Mapping[str, Any]], multiplier: float) -> float:
+def _liquidation_value(legs: Iterable[Mapping[str, Any]], quote_map: Mapping[str, Mapping[str, Any]], multiplier_authority_by_contract: Mapping[str, Any] | None) -> float | None:
     total = 0.0
     for leg in legs:
-        quote = _quote_for(quote_map, str(leg["contract_identifier"]))
+        contract_id = str(leg["contract_identifier"])
+        quote = _quote_for(quote_map, contract_id)
+        multiplier, _ = verified_contract_multiplier(
+            contract_id,
+            (multiplier_authority_by_contract or {}).get(contract_id),
+        )
+        if multiplier is None:
+            return None
         quantity = _finite(leg["current_contract_quantity"], "current_contract_quantity")
         side = str(leg["side"]).upper()
         executable = quote["decision_bid"] if side == "LONG" else quote["decision_ask"]
@@ -170,6 +181,7 @@ def _execution_fields(
     if not components:
         return {
             "marketable_quote_cost": 0.0,
+            "marketable_quote_cost_detail": {"marketable_quote_cost": 0.0, "leg_detail": []},
             "structural_execution_prior": None,
             "model_class": "NO_EXECUTION_COMPONENTS_HOLD",
         }, None
@@ -182,7 +194,7 @@ def _execution_fields(
                 "mid": component["mid"],
                 "volume": component.get("volume", 0.0),
                 "open_interest": component.get("open_interest", 0.0),
-                "structure_leg_quantity": component["structure_leg_quantity"],
+                "structure_leg_quantity": component["quantity"],
             }
             for component in components
         ],
@@ -191,6 +203,7 @@ def _execution_fields(
     )
     return {
         "marketable_quote_cost": float(marketable["marketable_quote_cost"]),
+        "marketable_quote_cost_detail": marketable,
         "structural_execution_prior": structural,
         "model_class": "STRUCTURAL_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
     }, structural
@@ -210,7 +223,8 @@ def generate_existing_position_actions(
     forecast_conditioned_value: Callable[[Mapping[str, Any], str, int], Mapping[str, Any]],
     reference_surface: ReferenceSurface,
     transition_targets: Mapping[str, Iterable[Mapping[str, Any]]] | None = None,
-    multiplier: float = 100.0,
+    multiplier_authority_by_contract: Mapping[str, Any] | None = None,
+    multiplier: float | None = None,
 ) -> dict[str, Any]:
     """Generate unsorted incumbent action candidates for one forward horizon.
 
@@ -223,6 +237,8 @@ def generate_existing_position_actions(
         raise ExistingPositionActionGenerationError("decision_date_required")
     if int(forecast_horizon) <= 0:
         raise ExistingPositionActionGenerationError("forecast_horizon_must_be_positive")
+    if multiplier is not None:
+        raise ExistingPositionActionGenerationError("scalar_multiplier_is_not_contract_authority")
     snapshot = validate_snapshot(incumbent_snapshot)
     positions = snapshot["positions"]
     if snapshot.get("decision_date") not in (None, decision_date):
@@ -249,7 +265,7 @@ def generate_existing_position_actions(
         position_id = str(position["position_id"])
         quantity = _finite(position["structure_quantity"], "structure_quantity")
         legs = _normalized_legs(position["legs"], quantity)
-        liquidation_value = _liquidation_value(legs, market_quotes, multiplier)
+        liquidation_value = _liquidation_value(legs, market_quotes, multiplier_authority_by_contract)
         action_specs: list[tuple[str, str | None, list[Mapping[str, Any]], list[Mapping[str, Any]], float]] = [
             ("HOLD", None, [], [], quantity),
             ("CLOSE", None, legs, [], 0.0),
@@ -267,6 +283,33 @@ def generate_existing_position_actions(
             close_components, open_components = _components(close_legs, open_legs, market_quotes)
             components = {"close": close_components, "open": open_components}
             execution, structural = _execution_fields(close_components + open_components, reference_surface)
+            all_components = close_components + open_components
+            if not all_components:
+                dollarized = {
+                    "status": "VERIFIED_DOLLARS",
+                    "marketable_quote_cost_status": "VERIFIED_DOLLARS",
+                    "marketable_quote_cost_dollars": 0.0,
+                    "structural_costs": {
+                        "status": "VERIFIED_DOLLARS",
+                        "expected_entry_slippage_dollars": 0.0,
+                        "expected_legging_cost_proxy_dollars": 0.0,
+                    },
+                    "fee_status": "NOT_MODELED_NO_AUTHORIZED_FEE_INPUT",
+                    "transaction_fees_dollars": None,
+                    "per_leg": [],
+                    "unresolved_contract_identifiers": [],
+                }
+            else:
+                dollarized = dollarize_execution_costs(
+                    candidate_legs=[{
+                        "contract_id": c["contract_identifier"],
+                        "side": "long" if c["action"] == "BUY" else "short",
+                        "quantity": c["quantity"],
+                    } for c in all_components],
+                    marketable_quote_cost=execution["marketable_quote_cost_detail"],
+                    structural_execution_prior=structural,
+                    multiplier_authority_by_contract=multiplier_authority_by_contract,
+                )
             descriptor = {
                 "action_type": action_type,
                 "source_position_id": position_id,
@@ -282,21 +325,43 @@ def generate_existing_position_actions(
                 if field not in valuation:
                     raise ExistingPositionActionGenerationError(f"forecast_conditioned_value_missing:{field}")
                 _finite(valuation[field], field)
-            adjusted_expected = float(valuation["expected_pnl"]) - float(execution["marketable_quote_cost"])
-            adjusted_p05 = float(valuation["p05_pnl"]) - float(execution["marketable_quote_cost"])
-            expected_attempt = adjusted_expected
-            if structural is not None:
+            adjusted_expected = (
+                float(valuation["expected_pnl"]) - float(dollarized["marketable_quote_cost_dollars"])
+                if dollarized.get("marketable_quote_cost_dollars") is not None else None
+            )
+            adjusted_p05 = (
+                float(valuation["p05_pnl"]) - float(dollarized["marketable_quote_cost_dollars"])
+                if dollarized.get("marketable_quote_cost_dollars") is not None else None
+            )
+            structural_dollars = dollarized.get("structural_costs") or {}
+            expected_attempt = None
+            if (
+                structural is None
+                and not all_components
+                and adjusted_expected is not None
+            ):
+                expected_attempt = adjusted_expected
+            elif (
+                structural is not None
+                and structural_dollars.get("status") == "VERIFIED_DOLLARS"
+                and adjusted_expected is not None
+            ):
                 expected_attempt = (
                     float(structural["structure_full_fill_probability_independence_prior"]) * adjusted_expected
-                    - float(structural["expected_legging_cost_proxy"])
+                    - float(structural_dollars["expected_legging_cost_proxy_dollars"])
                 )
             descriptor["action_key"] = _action_key(decision_date, position_id, action_type, target_key, components, int(forecast_horizon))
             descriptor["forecast_conditioned_value"] = valuation
             descriptor["marketable_quote_cost"] = execution["marketable_quote_cost"]
+            descriptor["marketable_quote_cost_unit"] = "OPTION_PREMIUM_POINTS_TIMES_CONTRACTS"
+            descriptor["marketable_quote_cost_dollars"] = dollarized.get("marketable_quote_cost_dollars")
+            descriptor["execution_cost_dollarization"] = dollarized
             descriptor["structural_execution_prior"] = execution["structural_execution_prior"]
             descriptor["adjusted_expected_pnl"] = adjusted_expected
             descriptor["adjusted_p05_pnl"] = adjusted_p05
             descriptor["expected_attempt_pnl_after_modeled_execution"] = expected_attempt
+            descriptor["expected_attempt_cost_status"] = "VERIFIED_DOLLARS" if expected_attempt is not None else "UNVALUED_MULTIPLIER_OR_STRUCTURAL_COST_AUTHORITY"
+            descriptor["current_executable_liquidation_value_status"] = "VERIFIED_DOLLARS" if liquidation_value is not None else "UNVALUED_MULTIPLIER_AUTHORITY"
             descriptor["model_class"] = execution["model_class"]
             descriptor["provenance"] = {
                 "incumbent_snapshot_id": snapshot["snapshot_id"],

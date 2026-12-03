@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
+import zstandard as zstd
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
@@ -36,6 +38,20 @@ ADAPTER_ID = "signalforge_explicit_single_date_historical_construction_adapter_v
 ADAPTER_VERSION = "1.0.0"
 EXPECTED_HORIZONS = (5, 10, 20, 40, 60)
 EXPECTED_OPPORTUNITY_SYMBOLS = 193
+_CANONICAL_MARKET_PRICE_SOURCE = Path(__file__).resolve().parents[4] / "data/canonical/signalforge_pipeline/00_qc_source_root/source_raw/market_price/signalforge_qc_replay_market_price_behavior_input.json"
+_MARKET_PRICE_INDEX: dict[tuple[str, str], float] | None = None
+
+
+def _canonical_same_date_market_prices() -> dict[tuple[str, str], float]:
+    global _MARKET_PRICE_INDEX
+    if _MARKET_PRICE_INDEX is None:
+        payload = json.loads(_CANONICAL_MARKET_PRICE_SOURCE.read_text(encoding="utf-8"))
+        _MARKET_PRICE_INDEX = {
+            (str(row.get("symbol", "")).strip().upper(), str(row.get("date", ""))[:10]): float(row["close"])
+            for row in payload.get("price_rows", [])
+            if row.get("symbol") and row.get("date") and row.get("close") is not None
+        }
+    return _MARKET_PRICE_INDEX
 
 
 def sha256_file(path: Path) -> str:
@@ -53,7 +69,9 @@ def canonical_sha(value: Any) -> str:
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8-sig") as stream:
+    raw = path.open("rb")
+    stream = io.TextIOWrapper(zstd.ZstdDecompressor().stream_reader(raw), encoding="utf-8") if path.suffix == ".zst" else io.TextIOWrapper(raw, encoding="utf-8-sig")
+    with stream:
         for line_number, line in enumerate(stream, start=1):
             if not line.strip():
                 continue
@@ -128,7 +146,9 @@ def load_point_in_time_chain(
         "expiration", "right", "strike", "underlying_price", "delta",
     )
     decision_day = date.fromisoformat(decision_date)
-    with path.open("r", encoding="utf-8-sig") as stream:
+    raw = path.open("rb")
+    stream = io.TextIOWrapper(zstd.ZstdDecompressor().stream_reader(raw), encoding="utf-8") if path.suffix == ".zst" else io.TextIOWrapper(raw, encoding="utf-8-sig")
+    with stream:
         for line_number, line in enumerate(stream, start=1):
             if not line.strip():
                 continue
@@ -139,6 +159,19 @@ def load_point_in_time_chain(
                 if row.get(field) is None or row.get(field) == "":
                     missing_required[field] += 1
             symbol = str(row.get("symbol") or "").strip().upper()
+            # Some normalized Greeks rows carry an explicit zero sentinel for
+            # the underlying.  Bind the exact same-date canonical market close
+            # when available; never use a neighboring date or inferred value.
+            spot = row.get("underlying_price")
+            try:
+                invalid_spot = spot is None or float(spot) <= 0
+            except (TypeError, ValueError):
+                invalid_spot = True
+            if invalid_spot:
+                canonical_spot = _canonical_same_date_market_prices().get((symbol, decision_date))
+                if canonical_spot is not None and canonical_spot > 0:
+                    row["underlying_price"] = canonical_spot
+                    row["underlying_price_source"] = "canonical_market_price_close_same_date"
             contract_id = str(row.get("contract_id") or "")
             duplicates += int(contract_id in keys)
             keys.add(contract_id)
@@ -219,6 +252,38 @@ def run_single_date_construction(
 ) -> dict[str, Any]:
     opportunity_by_symbol, opportunity_stats = load_opportunity(opportunity_path, decision_date)
     chain_by_symbol, chain_stats = load_point_in_time_chain(chain_path, decision_date)
+    # Opportunity has a native horizon ramp, while the production Construction
+    # generator deliberately requires all five horizons. Preserve that seam as
+    # an explicit stage disposition for legitimate early dates.
+    active_horizons = tuple(opportunity_stats["horizons"])
+    if active_horizons and active_horizons != EXPECTED_HORIZONS:
+        if not set(active_horizons).issubset(set(EXPECTED_HORIZONS)):
+            raise RuntimeError("opportunity_contains_unknown_forecast_horizon")
+        if (
+            opportunity_stats["symbol_count"] == EXPECTED_OPPORTUNITY_SYMBOLS
+            and opportunity_stats["duplicate_symbol_horizon_count"] == 0
+            and opportunity_stats["wrong_decision_date_row_count"] == 0
+            and opportunity_stats["forecast_chain_provenance_failure_count"] == 0
+            and len(opportunity_by_symbol) == EXPECTED_OPPORTUNITY_SYMBOLS
+        ):
+            return {
+                "adapter_id": ADAPTER_ID,
+                "adapter_version": ADAPTER_VERSION,
+                "decision_date": decision_date,
+                "is_ready": True,
+                "decision": "CONSTRUCTION_NOT_YET_ELIGIBLE_INSUFFICIENT_FORECAST_HORIZON_SET",
+                "disposition": "OPPORTUNITY_AVAILABLE_BUT_CONSTRUCTION_NOT_YET_ELIGIBLE",
+                "active_horizons": list(active_horizons),
+                "required_horizons": list(EXPECTED_HORIZONS),
+                "opportunity": opportunity_stats,
+                "option_chain": chain_stats,
+                "candidate_count": 0,
+                "duplicate_candidate_key_count": 0,
+                "validation_failure_count": 0,
+                "chronology_leakage_count": 0,
+                "blocker_count": 0,
+                "blockers": [],
+            }
     blockers = list(validate_core_contract()) + list(validate_registry()) + list(validate_adapter_contract())
     if not opportunity_stats["exact_193x5_grain"]:
         blockers.append("opportunity_not_exact_193x5_with_physical_forecast_provenance")

@@ -26,10 +26,10 @@ def _finite(value: Any, field: str) -> float:
 
 def expected_attempt_pnl_dollars(
     *,
-    expected_pnl: Any,
-    expected_entry_slippage: Any,
+    expected_pnl_dollars: Any,
+    expected_entry_slippage_dollars: Any,
     full_fill_probability: Any,
-    legging_proxy: Any,
+    legging_proxy_dollars: Any,
 ) -> float:
     """Compute the frozen modeled-expected-fill objective input.
 
@@ -37,10 +37,10 @@ def expected_attempt_pnl_dollars(
     entry slippage.  Slippage is fill-conditioned; the legging proxy is an
     attempt-level partial-execution penalty outside the full-fill weighting.
     """
-    pnl = _finite(expected_pnl, "expected_pnl")
-    slippage = _finite(expected_entry_slippage, "expected_entry_slippage")
+    pnl = _finite(expected_pnl_dollars, "expected_pnl_dollars")
+    slippage = _finite(expected_entry_slippage_dollars, "expected_entry_slippage_dollars")
     fill_probability = _finite(full_fill_probability, "full_fill_probability")
-    legging = _finite(legging_proxy, "legging_proxy")
+    legging = _finite(legging_proxy_dollars, "legging_proxy_dollars")
     if not 0.0 <= fill_probability <= 1.0:
         raise ValueError("full_fill_probability_out_of_domain")
     return fill_probability * (pnl - slippage) - legging

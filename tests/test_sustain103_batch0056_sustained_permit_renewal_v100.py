@@ -74,11 +74,11 @@ def fixture(path):
     batch_sha = renewal.digest(batch_plan)
     parent_path = path / 'run_manifest.json'
     batch_path = path / 'batch_manifest.json'
-    parent_path.write_text('{}', encoding='utf-8')
-    batch_path.write_text('{}', encoding='utf-8')
     cp = {'generation': 3, 'dates': cp_dates}
     checkpoint_path = path / 'checkpoint.json'
     checkpoint_path.write_text(json.dumps(cp, sort_keys=True), encoding='utf-8')
+    stop_path = path / 'stop.json'
+    stop_path.write_text('{}', encoding='utf-8')
     lease = {'lease_id': renewal.LEASE_ID, 'run_id': renewal.RUN_ID,
              'owned_root': owned_root, 'status': 'BETWEEN_DATES', 'active_date': None,
              'permit': permit, 'permit_sha256': permit_sha, 'dates': lease_dates,
@@ -89,16 +89,24 @@ def fixture(path):
              'whole_history_authorized': False}
     parent = {'phase': 'RUNNING', 'active_batch': str(batch_path),
               'plan': parent_plan, 'plan_sha256': parent_sha}
+    parent_path.write_text(json.dumps({'manifest': parent,
+                                       'sha256': renewal.digest(parent)}, sort_keys=True),
+                           encoding='utf-8')
+    batch_path.write_text(json.dumps({'manifest': batch,
+                                      'sha256': renewal.digest(batch)}, sort_keys=True),
+                          encoding='utf-8')
     context = {'parent': parent, 'batch': batch, 'lease': lease,
                'state': {'leases': {renewal.LEASE_ID: lease}}, 'checkpoint': cp}
-    return context, pins_sha, receipts, parent_path, batch_path, checkpoint_path, recovery
+    return (context, pins_sha, receipts, parent_path, batch_path, checkpoint_path,
+            stop_path, recovery)
 
 
 class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
     def setUp(self):
         self.dir_ctx = fixture_dir('sustain103_0056_sustained_')
         self.root = self.dir_ctx.__enter__()
-        self.context, pins_sha, receipts, self.parent_path, self.batch_path, self.checkpoint_path, self.recovery = fixture(self.root)
+        (self.context, pins_sha, receipts, self.parent_path, self.batch_path,
+         self.checkpoint_path, self.stop_path, self.recovery) = fixture(self.root)
         self.receipts = receipts
         self.pins = self.context['parent']['plan']['source_pins']
         batch_sha = self.context['batch']['plan_sha256']
@@ -123,8 +131,10 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
             patch.object(self.recovery, 'PARENT_MANIFEST', self.parent_path),
             patch.object(self.recovery, 'BATCH_MANIFEST', self.batch_path),
             patch.object(self.recovery, 'CHECKPOINT', self.checkpoint_path),
+            patch.object(self.recovery, 'STOP_PATH', self.stop_path),
         ])
         from signalforge.runtime import storage_governance_v100 as gov
+        self.real_process_identity = gov.process_identity
         patchers.append(patch.object(gov, 'process_identity', return_value=None))
         self.patchers = patchers
         for item in self.patchers:
@@ -221,6 +231,17 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
                 renewal.build_renewal(context=changed, now_epoch=200,
                                       renewed_expires_epoch=1000, authorized_by='op')
 
+    def test_worker_owner_identity_requires_exact_reported_parent_and_process_start(self):
+        identity = {'pid': 99999998, 'start': 123}
+        renewal._verify_worker_parent_identity(identity, identity['pid'],
+            lambda pid: identity if pid == identity['pid'] else None)
+        with self.assertRaisesRegex(renewal.RenewalBlocked, 'CONTROLLER_STILL_OWNED'):
+            renewal._verify_worker_parent_identity(identity, identity['pid'] + 1,
+                lambda _pid: identity)
+        with self.assertRaisesRegex(renewal.RenewalBlocked, 'CONTROLLER_STILL_OWNED'):
+            renewal._verify_worker_parent_identity(identity, identity['pid'],
+                lambda _pid: {'pid': identity['pid'], 'start': 124})
+
     def test_insufficient_capacity_and_storage_floor_rejected(self):
         with patch.object(self.pub_module, 'capacity_evidence', side_effect=
                           renewal.RenewalBlocked('CURRENT_CAPACITY_DENIED')):
@@ -293,6 +314,11 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
     def test_issuer_cli_is_idempotent_and_leaves_original_permit_unchanged(self):
         from tools.workflow.historical_replay import continuous_production_recovery_v103 as v103
         original_lease = copy.deepcopy(self.context['lease'])
+        context_states = []
+        original_context = self.recovery._context
+        def transaction_context(state=None):
+            context_states.append(state)
+            return original_context(state=state)
         now = int(time.time())
         args = ['--issue-renewal', '--authorize-renewal', '--authorized-by',
                 'operator-test', '--expires-epoch', str(now + 3600),
@@ -307,14 +333,81 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
         with patch.object(v103.continuation, 'single_operator',
                           side_effect=lambda _path: nullcontext()), \
              patch.object(v103.batch, 'state_governance', return_value=IsolatedGovernance()), \
-             patch.object(renewal, '_live_context', return_value=self.context):
+             patch.object(self.recovery, '_context', side_effect=transaction_context):
             self.assertEqual(renewal.main(args), 0)
             first = renewal.read_json(renewal.RENEWAL_PATH)
             self.assertEqual(renewal.main(args), 0)
+            conflict_operator = list(args)
+            conflict_operator[conflict_operator.index('--authorized-by') + 1] = 'different-operator'
+            self.assertEqual(renewal.main(conflict_operator), 2)
+            conflict_expiry = list(args)
+            conflict_expiry[conflict_expiry.index('--expires-epoch') + 1] = str(now + 7200)
+            self.assertEqual(renewal.main(conflict_expiry), 2)
+        self.assertEqual(len(context_states), 4)
+        self.assertTrue(all(state is self.context['state'] for state in context_states))
         self.assertEqual(original_lease['permit'], self.context['lease']['permit'])
         self.assertEqual(first['renewal']['scope'], 'SUSTAINED_BATCH_CONTINUATION')
         self.assertEqual(first['renewal']['authorization']['sustained_production_authorized'], True)
         self.assertEqual(first['renewal']['authorization']['publication_recovery_authorized'], False)
+        self.assertIn('CONFLICTING_RENEWAL_EXISTS',
+            (renewal.TERMINAL_DIR / 'compact_result.txt').read_text(encoding='utf-8'))
+
+    def test_actual_issuer_cli_rejects_wrong_plan_and_lease_before_transaction(self):
+        from tools.workflow.historical_replay import continuous_production_recovery_v103 as v103
+        now = int(time.time())
+        base = ['--issue-renewal', '--authorize-renewal', '--authorized-by', 'operator-test',
+                '--expires-epoch', str(now + 3600), '--parent-plan-sha256', renewal.PARENT_PLAN_SHA,
+                '--batch-plan-sha256', renewal.BATCH_PLAN_SHA, '--lease', renewal.LEASE_ID]
+        cases = [('--parent-plan-sha256', 'f' * 64), ('--lease', 'f' * 32)]
+        with patch.object(v103.continuation, 'single_operator',
+                          side_effect=lambda _path: nullcontext()), \
+             patch.object(v103.batch, 'state_governance', side_effect=AssertionError('transaction must not open')):
+            for key, wrong in cases:
+                args = list(base)
+                args[args.index(key) + 1] = wrong
+                self.assertEqual(renewal.main(args), 2)
+                self.assertIn('RENEWAL_ARGUMENT_BINDING_MISMATCH',
+                    (renewal.TERMINAL_DIR / 'compact_result.txt').read_text(encoding='utf-8'))
+        self.assertFalse(renewal.RENEWAL_PATH.exists())
+
+    def test_actual_issuer_rejects_corrupted_existing_sidecar(self):
+        from tools.workflow.historical_replay import continuous_production_recovery_v103 as v103
+        renewal.RENEWAL_PATH.write_text('{"renewal":', encoding='utf-8')
+        args = ['--issue-renewal', '--authorize-renewal', '--authorized-by', 'operator-test',
+                '--expires-epoch', str(int(time.time()) + 3600),
+                '--parent-plan-sha256', renewal.PARENT_PLAN_SHA,
+                '--batch-plan-sha256', renewal.BATCH_PLAN_SHA, '--lease', renewal.LEASE_ID]
+        class IsolatedGovernance:
+            @contextmanager
+            def transaction(_self):
+                yield self.context['state']
+        with patch.object(v103.continuation, 'single_operator',
+                          side_effect=lambda _path: nullcontext()), \
+             patch.object(v103.batch, 'state_governance', return_value=IsolatedGovernance()):
+            self.assertEqual(renewal.main(args), 2)
+        self.assertIn('JSONDecodeError',
+            (renewal.TERMINAL_DIR / 'compact_result.txt').read_text(encoding='utf-8'))
+        self.assertEqual(renewal.RENEWAL_PATH.read_text(encoding='utf-8'), '{"renewal":')
+
+    def test_actual_issuer_transaction_snapshot_interruption_writes_no_sidecar(self):
+        from tools.workflow.historical_replay import continuous_production_recovery_v103 as v103
+        now = int(time.time())
+        args = ['--issue-renewal', '--authorize-renewal', '--authorized-by', 'operator-test',
+                '--expires-epoch', str(now + 3600),
+                '--parent-plan-sha256', renewal.PARENT_PLAN_SHA,
+                '--batch-plan-sha256', renewal.BATCH_PLAN_SHA, '--lease', renewal.LEASE_ID]
+        class IsolatedGovernance:
+            @contextmanager
+            def transaction(_self):
+                yield self.context['state']
+        with patch.object(v103.continuation, 'single_operator',
+                          side_effect=lambda _path: nullcontext()), \
+             patch.object(v103.batch, 'state_governance', return_value=IsolatedGovernance()), \
+             patch.object(self.recovery, '_context', side_effect=RuntimeError('snapshot interrupted')):
+            self.assertEqual(renewal.main(args), 2)
+        self.assertFalse(renewal.RENEWAL_PATH.exists())
+        self.assertIn('snapshot interrupted',
+            (renewal.TERMINAL_DIR / 'compact_result.txt').read_text(encoding='utf-8'))
 
     def test_cli_requires_distinct_renewal_and_continuation_authorizations(self):
         issue_args = ['--issue-renewal', '--authorized-by', 'operator-test',
@@ -351,13 +444,68 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
 
     def test_worker_command_pins_original_batch_path_and_date(self):
         command = renewal.worker_command(self.batch_path, renewal.LEASE_ID,
-            '2023-06-27', self.body, worker_python=sys.executable)
+            '2023-06-27', self.body)
+        self.assertEqual(Path(command[0]).resolve(), Path(sys.executable).resolve())
         self.assertEqual(command[command.index('--batch') + 1], str(self.batch_path.resolve()))
         self.assertEqual(command[command.index('--date') + 1], '2023-06-27')
         self.assertEqual(command[command.index('--lease') + 1], renewal.LEASE_ID)
+        base_python = getattr(sys, '_base_executable', None)
+        if base_python and Path(base_python).resolve() != Path(sys.executable).resolve():
+            with self.assertRaisesRegex(renewal.RenewalBlocked,
+                                        'WORKER_INTERPRETER_MISMATCH'):
+                renewal.worker_command(self.batch_path, renewal.LEASE_ID, '2023-06-27',
+                                       self.body, worker_python=base_python)
         with self.assertRaisesRegex(renewal.RenewalBlocked, 'BATCH_MANIFEST_PATH_MISMATCH'):
             renewal.worker_command(self.root / 'wrong_batch.json', renewal.LEASE_ID,
                                    '2023-06-27', self.body, worker_python=sys.executable)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows process identity contract')
+    def test_windows_venv_worker_subprocess_imports_zstandard_and_reports_parent_identity(self):
+        command = renewal.worker_command(self.batch_path, renewal.LEASE_ID,
+            '2023-06-27', self.body)
+        expected_parent = self.real_process_identity()
+        probe = (
+            'import json,os,sys; sys.path.insert(0,' + repr(str(ROOT / 'src')) + '); '
+            'import zstandard; '
+            'from signalforge.runtime.storage_governance_v100 import process_identity; '
+            'print(json.dumps({"executable":sys.executable,"zstandard":zstandard.__version__,'
+            '"parent_pid":os.getppid(),"parent_identity":process_identity(os.getppid())}))'
+        )
+        child = subprocess.Popen([command[0], '-B', '-c', probe], cwd=ROOT,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+        output, _ = child.communicate(timeout=30)
+        self.assertEqual(child.returncode, 0, output)
+        observed = json.loads(output.strip().splitlines()[-1])
+        self.assertEqual(Path(observed['executable']).resolve(), Path(sys.executable).resolve())
+        self.assertEqual(observed['zstandard'], '0.25.0')
+        reported_parent = observed['parent_identity']
+        if reported_parent is not None:
+            self.assertEqual(reported_parent['pid'], observed['parent_pid'])
+        # Some managed Windows test hosts reparent spawned processes to their
+        # supervisor. In that case the persisted controller identity must not
+        # be silently accepted as the child-reported parent.
+        if observed['parent_pid'] != expected_parent['pid']:
+            with self.assertRaisesRegex(renewal.RenewalBlocked, 'CONTROLLER_STILL_OWNED'):
+                renewal._verify_worker_parent_identity(expected_parent,
+                    observed['parent_pid'], lambda pid: expected_parent
+                    if pid == expected_parent['pid'] else None)
+        else:
+            renewal._verify_worker_parent_identity(expected_parent,
+                observed['parent_pid'], self.real_process_identity)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows base-interpreter failure contract')
+    def test_base_interpreter_import_failure_is_preserved_as_renewed_worker_failure(self):
+        base_python = getattr(sys, '_base_executable', None)
+        if not base_python or Path(base_python).resolve() == Path(sys.executable).resolve():
+            self.skipTest('Base interpreter is not distinct from the venv interpreter')
+        failed = subprocess.run([base_python, '-B', '-c', 'import zstandard'], cwd=ROOT,
+            capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(failed.returncode, 0)
+        detail = failed.stdout + failed.stderr
+        self.assertIn('No module named', detail)
+        with self.assertRaisesRegex(renewal.RenewalBlocked,
+                                    'RENEWED_WORKER_FAILED:' + str(failed.returncode)):
+            renewal.worker_result(failed.returncode, {}, detail[-65536:])
 
     def test_v103_batch_controller_to_worker_subprocess_boundary_is_exact_and_scoped(self):
         from tools.workflow.historical_replay import continuous_production_recovery_v103 as v103
@@ -510,6 +658,26 @@ class Batch0056SustainedPermitRenewalTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('ADAPTER_EXIT=2', result.stdout)
         self.assertIn('CONTINUATION_ARGUMENT_BINDING_MISMATCH', result.stdout)
+
+        # Exercise the real renewal issuance CLI from PowerShell while keeping
+        # its three terminal outputs inside an isolated fixture root. The bad
+        # lease must be rejected before opening a governance transaction.
+        with fixture_dir('sustain103_0056_issuer_cli_') as isolated:
+            isolated_script = isolated / 'tools/workflow/historical_replay' / MODULE_PATH.name
+            isolated_script.parent.mkdir(parents=True)
+            shutil.copyfile(MODULE_PATH, isolated_script)
+            command = ("$Python='" + sys.executable + "'; $Adapter='" + str(isolated_script) + "'; "
+                "& $Python -B $Adapter --issue-renewal --authorize-renewal "
+                "--authorized-by isolated-test-operator --expires-epoch " + str(int(time.time()) + 3600) + " "
+                "--parent-plan-sha256 b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c "
+                "--batch-plan-sha256 a63169aac14ecf4146b7ed6ba2079681d89d652a8b7815010740e93abd442903 "
+                "--lease " + ('f' * 32) + "; $Code=$LASTEXITCODE; Write-Output ('ISSUER_EXIT='+$Code); exit 0")
+            issued = subprocess.run([str(powershell), '-NoProfile', '-Command', command],
+                cwd=isolated, capture_output=True, text=True, timeout=45)
+            self.assertEqual(issued.returncode, 0, issued.stdout + issued.stderr)
+            self.assertIn('ISSUER_EXIT=2', issued.stdout)
+            self.assertIn('RENEWAL_ARGUMENT_BINDING_MISMATCH', issued.stdout)
+            self.assertTrue((isolated / 'artifacts/current_run/terminal_output/compact_result.txt').is_file())
 
 
 if __name__ == '__main__':

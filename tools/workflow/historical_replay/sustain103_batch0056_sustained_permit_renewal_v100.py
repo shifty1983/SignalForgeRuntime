@@ -115,15 +115,24 @@ def validated_batch_path(value):
     return path
 
 
-def _live_context():
+def _live_context(state=None):
     from tools.workflow.historical_replay import sustain103_june26_reader_recovery_v100 as recovery
-    return recovery._context()
+    # Preserve the governance transaction's verified snapshot.  The recovery
+    # context reader accepts this state explicitly so it does not reopen the
+    # admission file outside the transaction lock.
+    return recovery._context(state=state)
 
 
 def _source_bindings(context, *, verify_files=True):
     from tools.workflow.historical_replay import sustain103_june26_reader_recovery_v100 as recovery
     return recovery._source_bindings(context['parent'], context['batch'],
                                      verify_files=verify_files)
+
+
+def _verify_worker_parent_identity(owner, parent_pid, identity_reader):
+    require(owner.get('pid') is None or
+            (owner.get('pid') == parent_pid and identity_reader(owner['pid']) == owner),
+            'CONTROLLER_STILL_OWNED')
 
 
 def _accepted_prefix(context):
@@ -212,9 +221,7 @@ def _check_context(context, *, now_epoch, worker=False, parent_pid=None, control
     owner = lease.get('owner') or {}
     from signalforge.runtime.storage_governance_v100 import process_identity
     if worker:
-        require(owner.get('pid') is None or
-                (owner.get('pid') == parent_pid and process_identity(owner['pid']) == owner),
-                'CONTROLLER_STILL_OWNED')
+        _verify_worker_parent_identity(owner, parent_pid, process_identity)
     elif controller:
         require(owner.get('pid') is not None and process_identity(owner['pid']) == owner,
                 'CONTROLLER_OWNERSHIP_CHANGED')
@@ -337,12 +344,22 @@ def worker_command(batch_path, lease, date, renewal, worker_python=None):
     path = validated_batch_path(batch_path)
     require(lease == LEASE_ID and date in renewal.get('authorized_dates', []),
             'RENEWAL_WORKER_OUTSIDE_BATCH_SCOPE')
-    worker_python = worker_python or getattr(sys, '_base_executable', None) or sys.executable
-    if not Path(worker_python).is_file():
-        worker_python = sys.executable
+    # Match v103.fresh_worker: launch the current controller interpreter as a
+    # direct child.  In a venv, _base_executable omits installed venv packages
+    # such as zstandard and is not the controller's intended worker runtime.
+    worker_python = worker_python or sys.executable
+    require(Path(worker_python).is_file() and
+            Path(worker_python).resolve() == Path(sys.executable).resolve(),
+            'WORKER_INTERPRETER_MISMATCH')
     return [worker_python, '-B', str(Path(__file__)), '--worker',
             '--batch', str(path), '--renewal', str(RENEWAL_PATH),
             '--renewal-sha256', digest(renewal), '--lease', lease, '--date', date]
+
+
+def worker_result(code, metric, tail):
+    require(code == 0 and metric,
+            'RENEWED_WORKER_FAILED:' + str(code) + ':' + tail)
+    return metric
 
 
 def _expiry_require(original):
@@ -436,9 +453,7 @@ def runtime_guards(renewal):
                 else:
                     print(line.rstrip(), flush=True)
             code = process.wait()
-            require(code == 0 and metric,
-                    'RENEWED_WORKER_FAILED:' + str(code) + ':' + tail)
-            return metric
+            return worker_result(code, metric, tail)
         v103.batch.fresh_worker = renewed_worker
         stack.callback(setattr, v103.batch, 'fresh_worker', original_fresh)
 

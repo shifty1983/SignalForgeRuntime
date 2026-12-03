@@ -87,6 +87,7 @@ data/manual/
 !.vscode/settings.example.json
 .idea/
 tempCodeRunnerFile.py
+*_tmp.py
 
 # ----------------------------
 # OS files

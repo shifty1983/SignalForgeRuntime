@@ -1,0 +1,124 @@
+{
+  "accepted_prefix": {
+    "accepted_date_count": 443,
+    "last_accepted_date": "2023-06-26",
+    "prefix_sha256": "807ff9d26d035576233148a2b581ca31bf343303f49b0954b3a518cc7ea17215",
+    "proof_path": "artifacts/current_run/sustain103_june27_exceptional_attempt_integration_candidate_v100/accepted_prefix_physical_proof_v100.json",
+    "proof_sha256": "0e9602fcdf4f0365b348465f7f402c1dda605f81f151aca93af9e1f158c0a04a",
+    "sealed_payloads_rehashed": false,
+    "source_binding_count": 73,
+    "source_bindings_sha256": "ff268c60785520caf0ad1089590ff6c593a50ccfb4bf7eb7e8a44edab85ff457"
+  },
+  "administrative_registry_extension": {
+    "accepted_decision_types": [
+      "POLICY_ACCEPTANCE",
+      "CHARTER_ADOPTION_RECOGNITION",
+      "SOURCE_QUALIFICATION"
+    ],
+    "accepted_registry_head_sha256": "1d48249cb7ad34e4c6d505291ad9dbe1403e33b9a8512194422aabb93d4d1bbd",
+    "accepted_registry_sequence": 18,
+    "accepted_registry_v100_rejects_proposed_type": true,
+    "activated": false,
+    "candidate_extension_writes_fixture_event_not_accepted_chain": true,
+    "proposed_decision_type": "EXCEPTIONAL_ATTEMPT_AUTHORIZATION",
+    "separately_accepted_successor_registry_required": true
+  },
+  "current_change_set": {
+    "controller_worker_tests": {
+      "path": "tests/test_sustain103_exceptional_successor_controller_fixture_v100.py",
+      "sha256": "0afe500bf408a9d25f89926e8d6994dce060158ad8d13546b59cdd2c3aa8eaf6"
+    },
+    "exceptional_attempt_implementation": {
+      "path": "tools/workflow/historical_replay/sustain103_june27_exceptional_attempt_candidate_v100.py",
+      "sha256": "f077ae37669f487666852783dfcfee7bcba2dec3e7a2513278cfcfdcb83f2289"
+    },
+    "exceptional_attempt_tests": {
+      "path": "tests/test_sustain103_june27_exceptional_attempt_candidate_v100.py",
+      "sha256": "60e43d40a143fbd1c95316bd10ed22c58188241c86213c22aeb2922430e5cdc5"
+    },
+    "guide": {
+      "path": "docs/governance/sustain103_exceptional_successor_interface_candidate_v101.md",
+      "sha256": "76fd36df49c43d61dc6fd4e819f851f4ad87959e8d598244a3c319ee53e84dfe"
+    },
+    "implementation": {
+      "path": "tools/workflow/historical_replay/sustain103_exceptional_successor_interfaces_v101.py",
+      "sha256": "d7b04ef1f1d9f80ef9b198b63ccd0dc4d34aeca18f015912a4fe5815154ee55c"
+    },
+    "policy_erratum": {
+      "path": "docs/governance/sustain103_exceptional_attempt_prefix_reference_erratum_v100.md",
+      "sha256": "0ca27d2cefd46d867bfa2c616a15adb94ec8258da7c81cf9389f7e50a0a366b9"
+    },
+    "tests": {
+      "path": "tests/test_sustain103_exceptional_successor_interfaces_v101.py",
+      "sha256": "97c0d466f2c252d574d2eb8601c90942cd0353af283f4d73ba6766d418cdf494"
+    }
+  },
+  "decision": "QUALIFICATION_READY",
+  "format": "SUSTAIN103_EXCEPTIONAL_SUCCESSOR_CANDIDATE_VALIDATION_V102",
+  "live_state": {
+    "attempt_count": 1,
+    "batch": "sustain103_0056 FAILED_BLOCKED; active_date 2023-06-27",
+    "execution_phase": "UNKNOWN_PHASE",
+    "june26": "COMPLETE_ACCEPTED; checkpoint generation 3",
+    "lease": "2b50fecb297b4d40bceb468eda1d5284 FAILED_BLOCKED",
+    "max_attempts": 1,
+    "original_attempt_id": "b6d0a70da88a4888903ee5d6734b9158",
+    "parent": "FAILED_BLOCKED",
+    "retry_dates": []
+  },
+  "no_historical_reconstruction": true,
+  "no_live_execution": true,
+  "no_production_registry_or_workflow_mutation": true,
+  "no_stage14_or_performance_recomputation": true,
+  "outstanding_authority": [
+    "exceptional-attempt amendment and registry extension acceptance",
+    "source qualification of the exact successor controller/interface implementation",
+    "separate immutable June 27 exceptional decision",
+    "new successor lease and bounded permit under accepted policy",
+    "separate live continuation authorization"
+  ],
+  "production_acceptance_boundary": {
+    "fixture_controllers_rejected": true,
+    "fixture_reconstruction_used_in_rehearsal": true,
+    "original_controller_accept_worker_delegation": true,
+    "original_production_accept_production_date_with_real_historical_outputs_exercised": false,
+    "original_publication_accounting_checkpoint_cleanup_methods_used": true,
+    "synthetic_receipt_validation_used_in_rehearsal": true
+  },
+  "production_ready": false,
+  "protected_live_sha256": {
+    "batch_0056_manifest": "30f9640198d80028c5a9c2e94d6a970bb477b049ceb9fc8d25be175011f923ac",
+    "checkpoint_generation_3": "906a6d2c10118fa5a28567c70a70239e2d3060eedfea24a67b702814473fdbbc",
+    "june26_acceptance_receipt": "ec5e2b2216b300bbde3203c652eba2e7b3d90cfc2547251134fcbd3f346e657a",
+    "june27_stop_record": "d0af399b69543920cfb212158ba7a9b72be7a725c6af056d2cef8de078ee1adb",
+    "parent_manifest": "3744f416045106f9ba3b266bf5a03f97beda830c262e59dfc000354f5d598a1c",
+    "storage_admission_state": "b2413ff10c2d6d856da839bf91092db6980eb5ba99b1c1f3e53c13ac527740fc"
+  },
+  "source_defect_corrected": {
+    "affected_tests_rerun": true,
+    "correction": "allocation stores canonical intent over stable permit scope; final permit references allocation hash; both verify without a circular digest",
+    "defect": "permit validation did not bind exact owner decision, registry event, exceptional attempt, accepted prefix, and allocation receipt"
+  },
+  "validation": [
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider tests\\test_sustain103_exceptional_successor_interfaces_v101.py",
+      "result": "10 passed; Windows"
+    },
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider tests\\test_sustain103_exceptional_successor_controller_fixture_v100.py",
+      "result": "4 passed; Windows controller/worker subprocess rehearsal; 237.98 seconds"
+    },
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests -p test_sustain103_june27_exceptional_attempt_candidate_v100.py",
+      "result": "15 passed; Windows"
+    },
+    {
+      "command": ".\\.venv\\Scripts\\python.exe -m py_compile tools\\workflow\\historical_replay\\sustain103_exceptional_successor_interfaces_v101.py tests\\test_sustain103_exceptional_successor_interfaces_v101.py",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed; line-ending warnings reported for pre-existing unrelated files"
+    }
+  ]
+}

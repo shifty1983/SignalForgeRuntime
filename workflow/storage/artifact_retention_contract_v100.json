@@ -1,0 +1,14 @@
+{
+  "schema_version": "v100",
+  "classes": ["IMMUTABLE_AUTHORITY", "REQUIRED_ACCEPTED_EVIDENCE", "REPRODUCIBLE_INTERMEDIATE", "TEMPORARY_EXECUTION_ARTIFACT", "DISPOSABLE_AUDIT_EXPERIMENT_OUTPUT"],
+  "never_automatically_delete": ["IMMUTABLE_AUTHORITY", "REQUIRED_ACCEPTED_EVIDENCE"],
+  "unregistered_artifact_disposition": "PROTECTED_PENDING_RESOLUTION",
+  "pre_creation": "declare owned physical path, logical name, producer/version/SHA/configuration SHA, owner/run/manifest/policy/date/attempt identity, class, phase, cap, dependency edges; hash pending has no authority",
+  "sealing": "native file identity and allocation measurement, exact stored hash, raw decoded hash and byte count, codec, producer/configuration binding",
+  "cleanup_prerequisites": ["sealed exact hashes", "verified published receipt", "COMPLETE_ACCEPTED checkpoint", "reconciled accounting generation", "explicit named dependency release", "verified durable archive or receipt-bound immutable source reference", "no live worker or active file holder", "exact owned scratch paths and pinned non-reparse handles", "hash-linked fsynced INTENT and COMMIT"],
+  "full_chain_retention": "accepted Stage03-13 archives plus both-pass/producer/configuration/diagnostic evidence; Stage02 immutable references",
+  "canonical_authorities_mutable": false,
+  "historical_checkpoint_mutation_authorized": false,
+  "unresolved_spool_cleanup_authorized": false,
+  "legacy_cleanup_authorized": false
+}

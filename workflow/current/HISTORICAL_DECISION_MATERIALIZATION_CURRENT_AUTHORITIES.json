@@ -1,0 +1,66 @@
+[
+  {
+    "authority_name": "date_manifest",
+    "physical_path": "artifacts/current_run/171_register_recovered_late_historical_option_source_partitions_v100/full_historical_source_manifest_index_v102.json",
+    "sha256": "22dec1b429b74cb749c43e84ea54f88e04fc75c3d64fd0433fff968a9b61f69f",
+    "status": "CURRENT",
+    "effective_scope": "1,317 calendar / 1,269 construction",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "option_chain_authority",
+    "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints",
+    "sha256": null,
+    "status": "CURRENT",
+    "effective_scope": "completed and resumable date partitions",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "forecast_authority",
+    "physical_path": "artifacts/current_run/04_v148_native_horizon_ramp_full_materialization_v1268",
+    "sha256": null,
+    "status": "CURRENT",
+    "effective_scope": "corrected Forecast",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "surface_authority",
+    "physical_path": "artifacts/current_run/04_full_physical_surface_targets_v1220",
+    "sha256": null,
+    "status": "CURRENT",
+    "effective_scope": "historical surface",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "multiplier_authority",
+    "physical_path": "artifacts/current_run/284_repair_2021_08_11_emb_multiplier_authority_v100/merged_registry_with_emb_continuity_v100.jsonl",
+    "sha256": "1a9968229a4b3a5807aa53545f50ff318326604229b339bfa39d0d51ec3bf86b",
+    "status": "CURRENT",
+    "effective_scope": "root continuity + USL/VGK",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "orchestrator",
+    "physical_path": "tools/workflow/historical_replay/canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "sha256": "994d48ee56a0482ab0af04320122844b093fa1adefdf86cad0fd740435442295",
+    "status": "CURRENT",
+    "effective_scope": "Stages 01-18",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "resume_contract",
+    "physical_path": "tools/workflow/historical_replay/execute_full_historical_decision_data_materialization_v100.py",
+    "sha256": "8bb9e9817c4fdf3ec07d27069e74b72c043867b13d6cc7b70b408a3b1f526d6b",
+    "status": "CURRENT",
+    "effective_scope": "atomic chronological resume",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  },
+  {
+    "authority_name": "cleanup_contract",
+    "physical_path": "workflow/current/README.md",
+    "sha256": "b1bf5352463b55f1b621540a95c3311e6337816f637fc686dd49743a18d63d23",
+    "status": "CURRENT",
+    "effective_scope": "post-date cleanup",
+    "retention_class": "A_CURRENT_CANONICAL_AUTHORITY"
+  }
+]

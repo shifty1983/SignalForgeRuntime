@@ -85,6 +85,8 @@ def build_preallocation_execution_envelope(
     adjusted_p05_pnl: Any,
     theoretical_probability_profit: Any,
     legs: Sequence[Mapping[str, Any]],
+    marketable_quote_cost_unit: str = "OPTION_PREMIUM_POINTS_TIMES_CONTRACTS",
+    economic_value_status: str = "UNVALUED_MULTIPLIER_AUTHORITY",
 ) -> dict[str, Any]:
     candidate = _require_nonempty(candidate_key, "candidate_key")
     operator = _require_nonempty(current_operator, "current_operator")
@@ -102,10 +104,14 @@ def build_preallocation_execution_envelope(
         "current_operator": operator,
         "symbol": sym,
         "marketable_quote_cost": float(marketable_quote_cost),
-        "marketable_quote_cost_adjusted_expected_pnl": float(
-            adjusted_expected_pnl
+        "marketable_quote_cost_adjusted_expected_pnl": (
+            None if adjusted_expected_pnl is None else float(adjusted_expected_pnl)
         ),
-        "marketable_quote_cost_adjusted_p05_pnl": float(adjusted_p05_pnl),
+        "marketable_quote_cost_adjusted_p05_pnl": (
+            None if adjusted_p05_pnl is None else float(adjusted_p05_pnl)
+        ),
+        "marketable_quote_cost_unit": str(marketable_quote_cost_unit),
+        "economic_value_status": str(economic_value_status),
         "theoretical_probability_profit": (
             None
             if theoretical_probability_profit is None

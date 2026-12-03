@@ -1,0 +1,284 @@
+from __future__ import annotations
+
+"""Final append-only same-campaign runtime binding for the three-date tail."""
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from tools.workflow.historical_replay import signalforge_single_operator_historical_batch_v100 as batch
+from tools.workflow.historical_replay import signalforge_single_operator_history_v102 as predecessor_single
+from tools.workflow.historical_replay import signalforge_single_operator_history_v103 as successor_single
+from tools.workflow.historical_replay import signalforge_single_operator_historical_batch_v111 as previous_adapter
+from tools.workflow.historical_replay import canonical_full_range_historical_decision_data_orchestrator_v102 as successor_orchestrator
+
+
+SCHEMA = "signalforge_historical_batch_runtime_transition_v112"
+FILENAME = "batch_runtime_transition_v112.json"
+PARENT_FILENAME = "batch_runtime_transition_v111.json"
+PARENT_PHYSICAL_SHA256 = "8b15ad40d857420846e5cbab8f43e47313d8aa9df040f396456a864a0c1d40e4"
+PARENT_CANONICAL_SHA256 = "5b4198b849c8dbde09e299851e74f2fe334667fe4c80d1042d793334b0b07e7e"
+ACTIVATION_DATE = "2026-08-24"
+TAIL_DATES = ("2026-08-24", "2026-08-25", "2026-08-26")
+FORBIDDEN_DATE = "2026-08-27"
+PREFIX_COUNT = 785
+CHANGED_KEYS = ["controller"]
+PLAN_REL = previous_adapter.PLAN_REL
+ADAPTER_PATH = Path(__file__).resolve()
+
+
+def _sha(path: Path) -> str:
+    return batch._sha256(Path(path))
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _read_canonical(path: Path, label: str) -> dict[str, Any]:
+    value = previous_adapter._read_canonical(path, label)
+    return value
+
+
+def _load_plan(root: Path, manifest: dict[str, Any]):
+    binding = manifest.get("campaign_plan") or {}
+    plan_path = Path(binding.get("path", "")).resolve()
+    if binding.get("schema") != batch.CAMPAIGN_SCHEMA_ZSTD_V110 or plan_path != (Path.cwd() / PLAN_REL).resolve():
+        raise batch.BatchError("V111_CAMPAIGN_PLAN_IDENTITY_INVALID")
+    return batch._load_campaign_plan(plan_path, transition_root=root, transition_manifest=manifest,
+                                     allow_transition_successor_preparation=True)
+
+
+def _parent(root: Path, plan: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
+    path = root / PARENT_FILENAME
+    parent = _read_canonical(path, "V112_PARENT_V111")
+    if (_sha(path) != PARENT_PHYSICAL_SHA256 or parent.get("canonical_sha256") != PARENT_CANONICAL_SHA256 or
+            parent.get("schema") != "signalforge_historical_batch_runtime_transition_v111"):
+        raise batch.BatchError("V112_PARENT_V111_BINDING_INVALID")
+    previous_adapter._verify(root, manifest, plan)
+    evidence = parent.get("completed_prefix_evidence")
+    if (not isinstance(evidence, list) or len(evidence) != PREFIX_COUNT or
+            parent.get("completed_prefix_evidence_canonical_sha256") != batch._canonical_sha(evidence)):
+        raise batch.BatchError("V112_PARENT_PREFIX_INVALID")
+    return parent
+
+
+def _inventory() -> dict[str, dict[str, str]]:
+    model_binding = json.loads(successor_single.TAIL_DRAWDOWN_MODEL_BINDING_PATH.read_text(encoding="utf-8"))
+    model_path = Path(model_binding["bound_model_map"]["path"]).resolve()
+    try:
+        model_path.relative_to(successor_single.ROOT.resolve())
+    except ValueError as exc:
+        raise batch.BatchError("V112_MODEL_MAP_OUTSIDE_REPOSITORY") from exc
+    if model_path.is_symlink() or not model_path.is_file():
+        raise batch.BatchError("V112_MODEL_MAP_MISSING_OR_LINKED")
+    return {
+        "successor_single_date_controller": {"path": str(Path(successor_single.__file__).resolve()), "sha256": _sha(Path(successor_single.__file__))},
+        "successor_orchestrator": {"path": str(successor_single.ORCHESTRATOR_PATH.resolve()), "sha256": _sha(successor_single.ORCHESTRATOR_PATH)},
+        "successor_batch_adapter": {"path": str(ADAPTER_PATH), "sha256": _sha(ADAPTER_PATH)},
+        "tail_drawdown_history": {"path": str(successor_single.TAIL_DRAWDOWN_HISTORY_PATH.resolve()), "sha256": _sha(successor_single.TAIL_DRAWDOWN_HISTORY_PATH)},
+        "tail_drawdown_model_binding": {"path": str(successor_single.TAIL_DRAWDOWN_MODEL_BINDING_PATH.resolve()), "sha256": _sha(successor_single.TAIL_DRAWDOWN_MODEL_BINDING_PATH)},
+        "tail_drawdown_model_map": {"path": str(model_path), "sha256": _sha(model_path)},
+        "tail_drawdown_policy": {"path": str(successor_single.TAIL_DRAWDOWN_POLICY_SOURCE_PATH.resolve()), "sha256": _sha(successor_single.TAIL_DRAWDOWN_POLICY_SOURCE_PATH)},
+    }
+
+
+def _tail_bindings(root: Path, manifest: dict[str, Any], parent: dict[str, Any], *, initial: bool = False) -> list[dict[str, Any]]:
+    rows = manifest.get("dates", [])
+    if len(rows) != 788 or [row.get("date") for row in rows[-3:]] != list(TAIL_DATES):
+        raise batch.BatchError("V112_CAMPAIGN_SCOPE_INVALID")
+    by_date = {row.get("date"): row for row in rows}
+    if len(by_date) != 788 or FORBIDDEN_DATE in by_date:
+        raise batch.BatchError("V112_FORBIDDEN_OR_DUPLICATE_DATE")
+    if initial and [by_date[d].get("status") for d in TAIL_DATES] != ["FAILED", "PENDING", "PENDING"]:
+        raise batch.BatchError("V112_INITIAL_TAIL_STATE_CHANGED")
+    allowed = {"FAILED", "PENDING", "RUNNING", "INTERRUPTED", "COMPLETE_VERIFIED"}
+    if any(by_date[d].get("status") not in allowed for d in TAIL_DATES):
+        raise batch.BatchError("V112_TAIL_STATUS_INVALID")
+    done = [d for d in TAIL_DATES if by_date[d].get("status") == "COMPLETE_VERIFIED"]
+    expected_last = done[-1] if done else "2026-08-21"
+    if (any(row.get("status") != "COMPLETE_VERIFIED" for row in rows[:-3]) or
+            sum(row.get("status") == "COMPLETE_VERIFIED" for row in rows) != PREFIX_COUNT + len(done) or
+            manifest.get("last_completed_date") != expected_last):
+        raise batch.BatchError("V112_COMPLETED_PREFIX_OR_LAST_DATE_INVALID")
+    parent_bindings = {row.get("date"): row for row in parent.get("tail_date_bindings", [])}
+    if set(parent_bindings) != set(TAIL_DATES):
+        raise batch.BatchError("V112_PARENT_TAIL_BINDINGS_INVALID")
+    result = []
+    for date_value in TAIL_DATES:
+        row = by_date[date_value]
+        path, payload, physical = successor_single._date_manifest(date_value)
+        payload_identity = batch._canonical_sha(payload)
+        prior = parent_bindings[date_value]
+        old = prior.get("successor_source_identity")
+        current = successor_single._source_identity(path, physical)
+        old_sources = old.get("sources", {}) if isinstance(old, dict) else {}
+        new_sources = current.get("sources", {})
+        changed = sorted(key for key in set(old_sources) | set(new_sources)
+                         if old_sources.get(key) != new_sources.get(key))
+        candidate = old.get("sources", {}) if isinstance(old, dict) else {}
+        if (str(path.resolve()) != row.get("source_manifest") or physical != row.get("source_manifest_sha256") or
+                payload_identity != row.get("source_payload_identity") or
+                prior.get("manifest_path") != str(path.resolve()) or prior.get("manifest_sha256") != physical or
+                prior.get("manifest_payload_identity") != payload_identity or changed != CHANGED_KEYS or
+                any(key.startswith("stage_") and old_sources.get(key) != new_sources.get(key)
+                    for key in set(old_sources) | set(new_sources)) or
+                candidate.get("controller") == new_sources.get("controller") or
+                candidate.get("orchestrator") != new_sources.get("orchestrator")):
+            raise batch.BatchError("V112_TAIL_SOURCE_BINDING_INVALID:" + date_value)
+        successor_orchestrator.validate_right_censored_candidate_scope(date_value, path, 13)
+        result.append({"date": date_value, "manifest_path": str(path.resolve()),
+                       "manifest_sha256": physical, "manifest_payload_identity": payload_identity,
+                       "predecessor_source_identity": old, "successor_source_identity": current,
+                       "changed_source_keys": changed})
+    failed = successor_single._read_ledger(root / "run_2026-08-24")
+    first = result[0]
+    valid_identity = failed.get("source_identity") in (first["predecessor_source_identity"], first["successor_source_identity"])
+    if (failed.get("decision_date") != "2026-08-24" or
+            failed.get("status") not in {"FAILED", "RUNNING", "INTERRUPTED", "COMPLETE_VERIFIED"} or not valid_identity):
+        raise batch.BatchError("V112_FAILED_DATE_IDENTITY_INVALID")
+    return result
+
+
+def _verify_prefix(root: Path, manifest: dict[str, Any], parent: dict[str, Any]) -> list[dict[str, Any]]:
+    evidence = parent.get("completed_prefix_evidence", [])
+    if len(evidence) != PREFIX_COUNT or evidence[-1].get("date") != "2026-08-21":
+        raise batch.BatchError("V112_PREFIX_SCOPE_INVALID")
+    batch._verify_reusable_transition_prefix(root, manifest, ACTIVATION_DATE, evidence)
+    return evidence
+
+
+def _construct(root: Path) -> dict[str, Any]:
+    root = predecessor_single.ensure_owned_root(Path(root))
+    with batch._controller_lock():
+        manifest = batch._read_manifest(root)
+        batch._validate_calendar_binding(manifest)
+        if manifest.get("active_process") and predecessor_single.process_is_same(manifest["active_process"]):
+            raise batch.BatchError("V111_REQUIRES_STOPPED_CAMPAIGN")
+        plan, rows = _load_plan(root, manifest)
+        if [row.get("date") for row in rows] != [row.get("date") for row in manifest.get("dates", [])]:
+            raise batch.BatchError("V111_PLAN_PROGRESS_BINDING_INVALID")
+        parent = _parent(root, plan, manifest)
+        prefix = _verify_prefix(root, manifest, parent)
+        tail = _tail_bindings(root, manifest, parent, initial=True)
+        target = root / FILENAME
+        if target.exists() or target.is_symlink():
+            raise batch.BatchError("V111_TRANSITION_TARGET_COLLISION")
+        storage = parent.get("storage_retention_policy", {})
+        if (storage.get("compression_policy") != batch.ZSTD_COMPRESSION_POLICY or
+                storage.get("remove_raw_after_archive") is not True or
+                storage.get("minimum_free_bytes") != 75 * 1024**3):
+            raise batch.BatchError("V111_STORAGE_POLICY_CHANGED")
+        value: dict[str, Any] = {
+            "schema": SCHEMA, "campaign_id": plan.get("campaign_id"), "batch_root": str(root.resolve()),
+            "campaign_plan_path": str(Path(manifest["campaign_plan"]["path"]).resolve()),
+            "campaign_plan_physical_sha256": _sha(Path(manifest["campaign_plan"]["path"])),
+            "campaign_plan_canonical_sha256": plan.get("campaign_manifest_canonical_sha256"),
+            "source_calendar_sha256": plan.get("source_calendar_sha256"),
+            "parent_transition_path": str((root / PARENT_FILENAME).resolve()),
+            "parent_transition_physical_sha256": PARENT_PHYSICAL_SHA256,
+            "parent_transition_canonical_sha256": PARENT_CANONICAL_SHA256,
+            "supersedes_unactivated_transition": "v111",
+            "activation_date": ACTIVATION_DATE, "activation_date_index": PREFIX_COUNT,
+            "completed_prefix_count": len(prefix), "completed_prefix_last_date": "2026-08-21",
+            "completed_prefix_evidence": prefix,
+            "completed_prefix_evidence_canonical_sha256": batch._canonical_sha(prefix),
+            "tail_dates": list(TAIL_DATES), "tail_date_bindings": tail,
+            "right_censored_role_preserved": True, "outcome_dependent_stage_limit": 13,
+            "forbidden_date": FORBIDDEN_DATE,
+            "predecessor_orchestrator_sha256": tail[0]["predecessor_source_identity"]["sources"]["orchestrator"],
+            "successor_orchestrator_sha256": tail[0]["successor_source_identity"]["sources"]["orchestrator"],
+            "predecessor_single_date_controller_sha256": tail[0]["predecessor_source_identity"]["sources"]["controller"],
+            "successor_single_date_controller_sha256": tail[0]["successor_source_identity"]["sources"]["controller"],
+            "successor_runtime_source_inventory": _inventory(),
+            "storage_retention_policy": storage, "created_utc": _now(),
+        }
+        value["canonical_sha256"] = batch._canonical_sha(value)
+        batch._atomic_json(target, value)
+        return _verify(root, manifest, plan, verify_prefix=False)
+
+
+def _verify(root: Path, manifest: dict[str, Any], plan: dict[str, Any], *, verify_prefix: bool = True) -> dict[str, Any]:
+    root = Path(root).resolve()
+    value = _read_canonical(root / FILENAME, "V112_TRANSITION")
+    parent = _parent(root, plan, manifest)
+    if (value.get("schema") != SCHEMA or value.get("campaign_id") != plan.get("campaign_id") or
+            Path(value.get("batch_root", "")).resolve() != root or
+            Path(value.get("campaign_plan_path", "")).resolve() != Path(manifest["campaign_plan"]["path"]).resolve() or
+            value.get("campaign_plan_physical_sha256") != _sha(Path(manifest["campaign_plan"]["path"])) or
+            value.get("campaign_plan_canonical_sha256") != plan.get("campaign_manifest_canonical_sha256") or
+            value.get("source_calendar_sha256") != plan.get("source_calendar_sha256") or
+            value.get("parent_transition_physical_sha256") != _sha(root / PARENT_FILENAME) or
+            value.get("parent_transition_canonical_sha256") != parent.get("canonical_sha256") or
+            value.get("supersedes_unactivated_transition") != "v111" or
+            value.get("activation_date") != ACTIVATION_DATE or value.get("activation_date_index") != PREFIX_COUNT or
+            value.get("completed_prefix_count") != PREFIX_COUNT or value.get("completed_prefix_last_date") != "2026-08-21" or
+            value.get("completed_prefix_evidence") != parent.get("completed_prefix_evidence") or
+            value.get("completed_prefix_evidence_canonical_sha256") != batch._canonical_sha(parent.get("completed_prefix_evidence", [])) or
+            value.get("tail_dates") != list(TAIL_DATES) or value.get("forbidden_date") != FORBIDDEN_DATE or
+            value.get("right_censored_role_preserved") is not True or value.get("outcome_dependent_stage_limit") != 13 or
+            value.get("storage_retention_policy") != parent.get("storage_retention_policy") or
+            value.get("successor_runtime_source_inventory") != _inventory()):
+        raise batch.BatchError("V112_BINDING_INVALID")
+    if value.get("tail_date_bindings") != _tail_bindings(root, manifest, parent):
+        raise batch.BatchError("V112_TAIL_BINDING_CHANGED")
+    if verify_prefix:
+        _verify_prefix(root, manifest, parent)
+    return value
+
+
+def _resume(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("resume-batch",))
+    parser.add_argument("--output-root", required=True)
+    args = parser.parse_args(argv)
+    root = Path(args.output_root).resolve()
+    manifest = batch._read_manifest(root)
+    plan, _ = _load_plan(root, manifest)
+    _verify(root, manifest, plan)
+    original_loader = batch._load_campaign_plan
+    old_single = predecessor_single
+    batch.single = successor_single
+
+    def loader(path: Path, *loader_args: Any, **kwargs: Any):
+        current = batch.single
+        batch.single = old_single
+        try:
+            return original_loader(path, *loader_args, **kwargs)
+        finally:
+            batch.single = current
+
+    batch._load_campaign_plan = loader
+    return batch.main(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argsv = list(sys.argv[1:] if argv is None else argv)
+    if not argsv:
+        print("usage: bind-runtime-transition-v112 --output-root PATH | resume-batch --output-root PATH", file=sys.stderr)
+        return 2
+    if argsv[0] == "bind-runtime-transition-v112":
+        parser = argparse.ArgumentParser()
+        parser.add_argument("command")
+        parser.add_argument("--output-root", required=True)
+        args = parser.parse_args(argsv)
+        result = _construct(Path(args.output_root))
+        print(json.dumps({"decision": "SAME_CAMPAIGN_RUNTIME_TRANSITION_V112_BOUND", "schema": result["schema"],
+                          "activation_date": result["activation_date"], "completed_prefix_count": result["completed_prefix_count"],
+                          "tail_dates": result["tail_dates"], "canonical_sha256": result["canonical_sha256"],
+                          "transition_path": str(Path(args.output_root).resolve() / FILENAME),
+                          "processing_started": False}, sort_keys=True))
+        return 0
+    if argsv[0] == "resume-batch":
+        return _resume(argsv)
+    if argsv[0] in {"batch-status", "batch-cleanup-report"}:
+        return batch.main(argsv)
+    print("unsupported command for v112 successor adapter", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

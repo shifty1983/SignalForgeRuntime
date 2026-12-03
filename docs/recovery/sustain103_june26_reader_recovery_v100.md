@@ -1,12 +1,8 @@
 # sustain103 June 26 reader-validation recovery
 
-> **Current state update (read-only, 2026-10-22): June 26 recovery succeeded.** The date is `COMPLETE_ACCEPTED` and `PUBLISHED`; acceptance receipt `ec5e2b2216b300bbde3203c652eba2e7b3d90cfc2547251134fcbd3f346e657a` is recorded in checkpoint generation 3, publication, and accounting. Historical reconstruction was not run and no worker was launched for this publication recovery. The original parent plan and accepted dates remain unchanged.
+> **Current continuation status (read-only reconciliation, 2026-10-22):** June 26 is `COMPLETE_ACCEPTED` and `PUBLISHED`; checkpoint generation is 3 and publication, accounting, and checkpoint reference acceptance receipt `ec5e2b2216b300bbde3203c652eba2e7b3d90cfc2547251134fcbd3f346e657a`. The parent and batch 0056 are `RUNNING`, and lease `2b50fecb297b4d40bceb468eda1d5284` is `BETWEEN_DATES`. The next dates are June 27, 28, 29, 30, and July 3, 2023. The original BOUNDED_BATCH permit expired at `2026-10-22T03:31:16Z`; the existing publication-only renewal cannot authorize these dates. No sustained renewal has been issued and sustained continuation has not been run. Recheck live state, ownership, capacity, and expiry immediately before either separately authorized operation.
 
-The parent and batch 0056 remain `RUNNING`; the lease is `BETWEEN_DATES` with no active date. The next selected date is **2023-06-27**. The five remaining dates in this batch are 2023-06-27, 2023-06-28, 2023-06-29, 2023-06-30, and 2023-07-03. Attempt count remains 1 for June 26; each remaining date is limited to one attempt with no retries.
-
-The original `BOUNDED_BATCH` permit expired at `2026-10-22T03:31:16Z`. The issued batch-0056 publication sidecar is only `PUBLICATION_RECOVERY_ONLY` for June 26; it cannot authorize any remaining date. The batch-0054 renewal is bound to a different lease. The separate sustained renewal described below has not been issued. The registered controller PID is stale (no matching process identity); there are no registered worker PIDs. Capacity passed at the latest read-only check with the 70 GiB hard floor, 5 GiB reserve, 1 GiB margin, and storage control allowance included. Recheck capacity and ownership when issuing and resuming.
-
-**Do not execute the historical disposition, publication-recovery, publication-renewal, or generic resume commands reproduced below.** Those gates are already closed or their authority is inapplicable. Use only the batch-0056 sustained-renewal and `--resume-renewed` sequence under separate operator authorization. This adapter's expiry relief ends at batch 0056; the original v103 controller obtains a separate normal permit for each subsequent batch.
+The current batch-0056 sequence is in the final section below. Earlier June 26 disposition and publication procedures in this historical recovery record are retained as evidence and must not be repeated.
 
 ## Scope and current evidence
 
@@ -36,15 +32,13 @@ The two earlier acceptance receipts and checkpoint generation 2 are preserved as
 
 ## Authorization boundaries
 
-Separate operator approvals are required for disposition, publication recovery, publication-only permit renewal, sustained permit renewal, and sustained continuation:
+Three separate operator approvals are required:
 
 1. `--authorize-reader-disposition` authorizes only the failed-state disposition. It writes an immutable disposition receipt and restores the existing parent, child, and lease control states while preserving the original attempt ID and count. It does not authorize publication, a retry, or sustained production.
 2. `--authorize-publication-recovery` authorizes reuse of the existing worker output and sealed archives through the original reader validator and publisher. It can reclassify the partial reader bytes as byte-integrity evidence, create a separate reader generation, publish the accepted bundle, account for it, advance the checkpoint, and finalize the batch date. It cannot launch a worker or reconstruct a date.
-3. `--authorize-renewal` on the batch-0056 publication renewal adapter authorized only publication. That gate is already closed and its sidecar cannot authorize production.
-4. `--authorize-renewal` on `sustain103_batch0056_sustained_permit_renewal_v100.py` authorizes an immutable sustained-processing sidecar for only June 27, 28, 29, 30, and July 3 within this exact batch and lease.
-5. `--authorize-sustained` on the same adapter separately authorizes the continuation command. The sidecar does not alter the original permit. Once batch 0056 closes, v103 creates the next batch through ordinary governed admission and its own permit; the batch-0056 expiry guard does not apply to it.
+3. `--authorize-sustained` on the original v103 controller authorizes continued production after June 26 has been durably accepted.
 
-The original batch 0056 `BOUNDED_BATCH` permit is pinned to this batch and has `max_attempts=1` with no retry dates. It expired at `2026-10-22T03:31:16Z`. The batch 0054 sidecar is bound to another lease and cannot authorize this batch. The publication-only batch 0056 renewal was issued and remains publication scoped; the separate sustained renewal below is required for the remaining batch dates. Capacity, source-binding, ownership, storage-floor, and expiry checks run again before renewal and continuation.
+The original batch 0056 `BOUNDED_BATCH` permit is pinned to this batch and has `max_attempts=1` with no retry dates. It expired at `2026-10-22T03:31:16Z`. The batch 0054 sidecar is bound to another lease and cannot authorize this batch. The narrowly scoped batch 0056 renewal below is publication-only, immutable, and separate from the original permit. Capacity, source-binding, ownership, storage-floor, and expiry checks run again before renewal and publication.
 
 ## Retirement-aware governance reader
 
@@ -88,48 +82,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Permit renewal blocked; stop and inspect emitt
 ```
 
 Expected decision: `SUSTAIN103_BATCH0056_PUBLICATION_RENEWAL_ISSUED`. Repeating the same operator and expiry reuses the identical sidecar. Conflicting issuance is rejected; interrupted `.pending.*` files are preserved. Stop if the result has any scope other than publication-only or claims publication/sustained authorization.
-
-**This publication-only issuance command is historical and has already been executed. Do not rerun it.** Its resulting sidecar is valid only for June 26, which is already accepted.
-
-## Batch 0056 sustained-processing renewal (next authorization gate)
-
-No general active-batch renewal applies here: the existing sustained renewal adapter is pinned to batch 0054, and the batch-0056 sidecar above is publication-only. This bounded adapter issues one immutable sidecar for the exact five remaining selected dates in batch 0056. It binds the original parent and batch plans, lease and permit, all 73 source pins, checkpoint generation 3 and receipts, attempt policy, capacity, controller/recovery code, and expiry. It does not update the original permit or authorize publication, retries, previously accepted dates, or any later batch.
-
-The first command writes only the new immutable sustained-renewal sidecar and the three shared terminal files. It requires separate permit-renewal authorization. Its expiry is set to 30 days (the adapter maximum); the command rechecks current state, owner, source bindings, permit, and capacity. The sidecar path is `artifacts\storage_governance\3638523009\permit_renewals\sustain103_batch0056_sustained_2b50fecb297b4d40bceb468eda1d5284.json`.
-
-```powershell
-$Python = '.venv\Scripts\python.exe'
-$RenewalAdapter = 'tools\workflow\historical_replay\sustain103_batch0056_sustained_permit_renewal_v100.py'
-$ParentPlanSha256 = 'b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c'
-$BatchPlanSha256 = 'a63169aac14ecf4146b7ed6ba2079681d89d652a8b7810740e93abd442903'
-$LeaseId = '2b50fecb297b4d40bceb468eda1d5284'
-$ExpiresEpoch = [DateTimeOffset]::UtcNow.AddDays(30).ToUnixTimeSeconds()
-$OperatorIdentity = Read-Host 'Operator identity authorizing batch 0056 sustained-permit renewal'
-& $Python -B $RenewalAdapter --issue-renewal --authorize-renewal --authorized-by $OperatorIdentity --expires-epoch $ExpiresEpoch --parent-plan-sha256 $ParentPlanSha256 --batch-plan-sha256 $BatchPlanSha256 --lease $LeaseId
-if ($LASTEXITCODE -ne 0) { throw 'Sustained renewal blocked; stop and inspect emitted evidence.' }
-```
-
-Verify the issued decision is `SUSTAIN103_BATCH0056_SUSTAINED_RENEWAL_ISSUED`, `scope` is `SUSTAINED_BATCH_CONTINUATION`, `authorized_dates` is exactly June 27, 28, 29, 30, and July 3, `publication_recovery_authorized` is false, and `sustained_production_authorized` is true. Then obtain separate sustained-continuation authorization before the following command. It invokes the original v103 controller. It may process only the five remaining dates of batch 0056 under the exact lease. After that batch closes, v103's normal batch admission issues independent permits and leases for later batches; this adapter passes those batches to the original worker and never extends batch 0056 authority across the boundary.
-
-```powershell
-$Python = '.venv\Scripts\python.exe'
-$RenewalAdapter = 'tools\workflow\historical_replay\sustain103_batch0056_sustained_permit_renewal_v100.py'
-$RunManifest = 'artifacts\current_run\536_capacity_capped_production_recovery_batch_v100\continuations\sustain103\run_manifest.json'
-$BatchManifest = 'artifacts\current_run\536_capacity_capped_production_recovery_batch_v100\batches\sustain103_0056\batch_manifest.json'
-$ParentPlanSha256 = 'b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c'
-$BatchPlanSha256 = 'a63169aac14ecf4146b7ed6ba2079681d89d652a8b7810740e93abd442903'
-$LeaseId = '2b50fecb297b4d40bceb468eda1d5284'
-$RenewalPath = 'artifacts\storage_governance\3638523009\permit_renewals\sustain103_batch0056_sustained_2b50fecb297b4d40bceb468eda1d5284.json'
-$Renewal = Get-Content -LiteralPath $RenewalPath -Raw | ConvertFrom-Json
-$RenewalSha256 = $Renewal.sha256
-if (-not $RenewalSha256) { throw 'Sustained renewal missing; stop.' }
-& $Python -B $RenewalAdapter --resume-renewed --authorize-sustained --run $RunManifest --plan-sha256 $ParentPlanSha256 --batch-plan-sha256 $BatchPlanSha256 --batch $BatchManifest --lease $LeaseId --renewal $RenewalPath --renewal-sha256 $RenewalSha256
-if ($LASTEXITCODE -ne 0) { throw 'Sustained continuation blocked; stop and inspect emitted evidence.' }
-```
-
-This continuation command mutates production state and executes future historical dates; it is **not executed by this task**. Stop if the permit or renewal expires, capacity/ownership changes, accepted evidence differs, batch 0056 does not match the pinned manifest, or v103 reports a blocker. Do not rerun June 26 or change `max_attempts=1`/empty `retry_dates`.
-
-> **Historical recovery record:** Sections below retain the earlier June 26 failure diagnosis and commands for audit context. Their old status statements and commands are superseded by the current state update and the batch-0056 sustained-processing sequence above. June 26 publication has succeeded; this work has not issued the sustained renewal or continued production.
 
 ## Ordered operator procedure
 
@@ -248,3 +200,91 @@ Focused validation added generation-number compatibility, the 260/259 path bound
 At the latest read-only recheck on `2026-10-22`, `_verify_recovery_progress` passed with the narrowly validated empty-generation-intent exception. The parent, batch, lease, and June 26 attempt remained `RUNNING`, attempt count 1; checkpoint generation 2 still contained only June 21 and June 23. The immutable disposition receipt remained valid. All 19 archive files remained present with their sealed file identities and stored sizes; the immediately preceding blocked invocation had passed the adapter's full stored/decoded archive verification before entering reader materialization. The failed reader generation contains five `SEALED_EXACT` temporary decoded files and one absent `PENDING_NO_AUTHORITY` destination. No June 26 publication intent, accounting, or checkpoint record exists. No live controller or worker process matched the registered owner identities.
 
 The permit is bound to batch 0056 with scope `BOUNDED_BATCH` and expires at `2026-10-22T03:31:16Z`; capacity passed at the latest check (`200,685,600,768` free bytes against `169,489,047,786` required including reservations and control allowance). That check reported 149 seconds remaining; a UTC clock read moments later showed about 134 seconds to expiry. Treat the permit as imminently expiring: rerun the operator admission preflight immediately before any separately authorized publication recovery. If the permit has expired, stop and obtain a governed renewal for the existing batch and lease. The publication command in the ordered procedure remains the only live recovery entry point; it will quarantine `generation_0001` and select a short-path generation after all existing permit, capacity, ownership, archive, source-binding, and disposition checks pass. **No disposition, publication recovery, or continuation has been executed.**
+
+## Current batch 0056 sustained-renewal commands
+
+Run each block from the repository root in a fresh PowerShell session. Step 1 requires separate authorization to issue a sustained-processing renewal. It writes the new immutable sidecar and standard terminal result files; it does not start production. The operator identity is prompted and validated before Python is invoked. The CLI result and sidecar are checked for exact scope, dates, and authority flags.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Python = '.venv\Scripts\python.exe'
+$RenewalAdapter = 'tools\workflow\historical_replay\sustain103_batch0056_sustained_permit_renewal_v100.py'
+$ParentPlanSha256 = 'b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c'
+$BatchPlanSha256 = 'a63169aac14ecf4146b7ed6ba2079681d89d652a8b7815010740e93abd442903'
+$LeaseId = '2b50fecb297b4d40bceb468eda1d5284'
+$RenewalPath = 'artifacts\storage_governance\3638523009\permit_renewals\sustain103_batch0056_sustained_2b50fecb297b4d40bceb468eda1d5284.json'
+foreach ($RequiredPath in @($Python, $RenewalAdapter)) { if (-not (Test-Path -LiteralPath $RequiredPath -PathType Leaf)) { throw "Required file missing: $RequiredPath" } }
+if ([string]::IsNullOrWhiteSpace($ParentPlanSha256) -or [string]::IsNullOrWhiteSpace($BatchPlanSha256) -or [string]::IsNullOrWhiteSpace($LeaseId)) { throw 'Pinned authorization binding is missing; stop before argparse.' }
+$OperatorIdentity = Read-Host 'Operator identity authorizing batch 0056 sustained-permit renewal'
+if ([string]::IsNullOrWhiteSpace($OperatorIdentity)) { throw 'Operator identity is required; no command was run.' }
+if (Test-Path -LiteralPath $RenewalPath -PathType Leaf) { $PriorEnvelope = Get-Content -LiteralPath $RenewalPath -Raw | ConvertFrom-Json; $ExpiresEpoch = [long]$PriorEnvelope.renewal.renewed_expires_epoch } else { $ExpiresEpoch = [DateTimeOffset]::UtcNow.AddDays(30).ToUnixTimeSeconds() }
+$IssueLines = & $Python -B $RenewalAdapter --issue-renewal --authorize-renewal --authorized-by $OperatorIdentity --expires-epoch $ExpiresEpoch --parent-plan-sha256 $ParentPlanSha256 --batch-plan-sha256 $BatchPlanSha256 --lease $LeaseId
+$IssueExit = $LASTEXITCODE
+$IssueText = $IssueLines -join [Environment]::NewLine
+if ($IssueExit -ne 0) { throw "Renewal issuance blocked (exit $IssueExit); inspect terminal_output and stop." }
+$Issue = $IssueText | ConvertFrom-Json
+if ($Issue.decision -notin @('SUSTAIN103_BATCH0056_SUSTAINED_RENEWAL_ISSUED','SUSTAIN103_BATCH0056_SUSTAINED_RENEWAL_REUSED') -or $Issue.scope -ne 'SUSTAINED_BATCH_CONTINUATION' -or $Issue.publication_recovery_authorized -ne $false -or $Issue.sustained_production_authorized -ne $true -or (@($Issue.authorized_dates) -join ',') -ne '2023-06-27,2023-06-28,2023-06-29,2023-06-30,2023-07-03') { throw 'Renewal result has an unexpected scope or date set; stop.' }
+if (-not (Test-Path -LiteralPath $RenewalPath -PathType Leaf)) { throw 'Expected immutable renewal sidecar is missing; stop.' }
+$Envelope = Get-Content -LiteralPath $RenewalPath -Raw | ConvertFrom-Json
+if ($Envelope.sha256 -ne $Issue.renewal_sha256 -or $Envelope.renewal.sustained_production_authorized -ne $true -or $Envelope.renewal.publication_recovery_authorized -ne $false -or [long]$Envelope.renewal.renewed_expires_epoch -le [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) { throw 'Renewal sidecar integrity, authority, or expiry check failed; stop.' }
+Write-Output "Verified $($Issue.decision): $($Issue.renewal_sha256)"
+```
+
+Expected Step 1 result: exit code 0 and decision `SUSTAIN103_BATCH0056_SUSTAINED_RENEWAL_ISSUED` (or the identical `..._REUSED` result for an idempotent repeat with the same operator identity and expiry). In the renewal, `publication_recovery_authorized` is false and `sustained_production_authorized` is true; only the five dates above are authorized. Stop on any other output; do not edit or replace the sidecar.
+
+Step 2 requires separate sustained-continuation authorization. It invokes the original v103 controller through the bounded adapter and can mutate production state, execute the five remaining dates, and then proceed through standard v103 admission for subsequent batches. Each later batch must receive its own normal governed permit; this renewal ends with batch 0056. The prompted operator identity is validated before invocation; the adapter's explicit `--authorize-sustained` flag is the enforced continuation gate.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Python = '.venv\Scripts\python.exe'
+$RenewalAdapter = 'tools\workflow\historical_replay\sustain103_batch0056_sustained_permit_renewal_v100.py'
+$RunManifest = 'artifacts\current_run\536_capacity_capped_production_recovery_batch_v100\continuations\sustain103\run_manifest.json'
+$BatchManifest = 'artifacts\current_run\536_capacity_capped_production_recovery_batch_v100\batches\sustain103_0056\batch_manifest.json'
+$ParentPlanSha256 = 'b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c'
+$BatchPlanSha256 = 'a63169aac14ecf4146b7ed6ba2079681d89d652a8b7815010740e93abd442903'
+$LeaseId = '2b50fecb297b4d40bceb468eda1d5284'
+$RenewalPath = 'artifacts\storage_governance\3638523009\permit_renewals\sustain103_batch0056_sustained_2b50fecb297b4d40bceb468eda1d5284.json'
+foreach ($RequiredPath in @($Python, $RenewalAdapter, $RunManifest, $BatchManifest, $RenewalPath)) { if (-not (Test-Path -LiteralPath $RequiredPath -PathType Leaf)) { throw "Required file missing: $RequiredPath" } }
+if ([string]::IsNullOrWhiteSpace($ParentPlanSha256) -or [string]::IsNullOrWhiteSpace($BatchPlanSha256) -or [string]::IsNullOrWhiteSpace($LeaseId)) { throw 'Pinned authorization binding is missing; stop before argparse.' }
+$RenewalEnvelope = Get-Content -LiteralPath $RenewalPath -Raw | ConvertFrom-Json
+$ExpectedRenewalSha256 = $RenewalEnvelope.sha256
+if ($ExpectedRenewalSha256 -notmatch '^[0-9a-fA-F]{64}$' -or $RenewalEnvelope.renewal.scope -ne 'SUSTAINED_BATCH_CONTINUATION' -or $RenewalEnvelope.renewal.sustained_production_authorized -ne $true -or $RenewalEnvelope.renewal.publication_recovery_authorized -ne $false -or (@($RenewalEnvelope.renewal.authorized_dates) -join ',') -ne '2023-06-27,2023-06-28,2023-06-29,2023-06-30,2023-07-03' -or [long]$RenewalEnvelope.renewal.renewed_expires_epoch -le [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) { throw 'Renewal sidecar binding, authority, date, or expiry check failed; stop.' }
+$ContinuationOperatorIdentity = Read-Host 'Operator identity separately authorizing sustained continuation'
+if ([string]::IsNullOrWhiteSpace($ContinuationOperatorIdentity)) { throw 'Continuation operator identity is required; no command was run.' }
+Write-Output "Separate sustained-continuation authorization supplied by $ContinuationOperatorIdentity; invoking original v103 continuation."
+$ResumeLines = & $Python -B $RenewalAdapter --resume-renewed --authorize-sustained --run $RunManifest --plan-sha256 $ParentPlanSha256 --batch-plan-sha256 $BatchPlanSha256 --batch $BatchManifest --lease $LeaseId --renewal $RenewalPath --renewal-sha256 $ExpectedRenewalSha256
+$ResumeExit = $LASTEXITCODE
+$ResumeText = $ResumeLines -join [Environment]::NewLine
+if ($ResumeText) { Write-Output $ResumeText }
+if ($ResumeExit -ne 0) { throw "Sustained continuation blocked or failed (exit $ResumeExit); inspect terminal_output and reconcile before any retry." }
+```
+
+Expected Step 2 boundary: exit code 0 with the original v103 terminal JSON and June 27 admitted first under the pinned batch-0056 renewal. Previously accepted dates must remain accepted and must not be reconstructed. When batch 0056 closes, later batches use standard v103 admission and their own permits; this renewal must not authorize another batch or date. A nonzero exit is not permission to retry: inspect durable state and use only the governed recovery path for the reported boundary.
+
+Neither command was executed as part of source integration. The continuation command is provided only for use after separately approved renewal issuance and continuation authorization, with current capacity, ownership, and immutable bindings revalidated.
+
+## Batch 0056 renewed-worker interpreter failure
+
+This section supersedes the earlier Step 1/Step 2 batch-0056 commands for the current live state. Do not run either command while the parent, batch, lease, and June 27 attempt are `FAILED_BLOCKED`.
+
+The later June 27 attempt failed before reconstruction because the renewed-worker launcher selected `sys._base_executable`. In this checkout the controller runs from `.venv\Scripts\python.exe`, where `zstandard 0.25.0` is installed; the base Python 3.14 executable does not have that dependency. The durable stop record `stop_2b50fecb_1457c367.json` records `RENEWED_WORKER_FAILED:2` and the child's `ModuleNotFoundError: No module named 'zstandard'`.
+
+The launcher now uses the controller's `sys.executable`, verifies any explicit worker-interpreter override resolves to that same executable, and starts the child with direct `subprocess.Popen` using the existing adapter entry point. This matches v103's `fresh_worker` process-launch contract and preserves the registered controller/worker PID and process-start identity checks. It does not change lease, permit, capacity, attempt, or retry validation. The Windows subprocess tests verify the venv imports `zstandard`, exercise the worker-parent identity check, and preserve the base-interpreter failure as `RENEWED_WORKER_FAILED`.
+
+The failed attempt is not eligible for normal continuation: June 27 attempt `b6d0a70da88a4888903ee5d6734b9158` is recorded `FAILED_BLOCKED` at attempt count 1 (`max_attempts=1`, `retry_dates=[]`), and a worker identity was registered even though no scratch, date artifacts, publication, accounting, or checkpoint entry exists. The parent, batch 0056, and lease are `FAILED_BLOCKED`; no registered process identity is currently live. Do not treat the absent output files as an unused attempt or retry it. A governed disposition specific to this worker-registered pre-reconstruction failure is required before continuation can be considered.
+
+The immutable sustained-renewal sidecar remains preserved and expires at `2026-11-21T06:44:19Z`, but its `issuer_sha256` is `045f342611cda4bf331ccc8a02101b3033d020bf753c8fa2bd8d04e09bd73aca`, not the corrected adapter SHA. It therefore cannot authorize the corrected launcher. Do not overwrite or reuse it. After a separately governed disposition, issuance must use a governed successor renewal bound to the corrected adapter and current lease/checkpoint/source bindings; renewal issuance and sustained continuation still require separate operator authorization. The original BOUNDED_BATCH permit expired at `2026-10-22T03:31:16Z`.
+
+Final read-only checks on `2026-10-22` confirmed June 26 remains `COMPLETE_ACCEPTED` at checkpoint generation 3, with receipt `ec5e2b2216b300bbde3203c652eba2e7b3d90cfc2547251134fcbd3f346e657a` matching the physical acceptance receipt. The checkpoint still contains only June 21, June 23, and June 26. All 73 source files verified against binding digest `ff268c60785520caf0ad1089590ff6c593a50ccfb4bf7eb7e8a44edab85ff457`. Capacity check passed (`201,148,813,312` free bytes; `170,199,465,725` required; hard floor `75,161,927,680` bytes plus reserve and margin). These checks do not clear the failed-state or expired original-permit gates. **No disposition, renewal, continuation, or reconstruction was executed.**
+
+## Sustained-renewal issuance snapshot correction
+
+The first live issuance attempt stopped before sidecar creation with `TypeError: _live_context() got an unexpected keyword argument 'state'`. `_issue_live` already holds the original v103 single-operator guard and the storage-governance transaction lock, then passes that transaction's verified state snapshot into `_live_context`. The adapter now forwards its optional `state` argument to the June 26 recovery adapter's `_context(state=...)`; that reader uses the supplied snapshot rather than reopening admission state outside the lock. Permit, capacity, lease, source-pin, checkpoint, receipt, owner, and retirement-aware governance checks remain in the same guarded issuance path.
+
+Focused tests exercise successful issuance and existing-sidecar reuse through `_issue_live`, transaction-snapshot identity, wrong plan/lease, conflicting operator/expiry, corrupt existing sidecar, and interruption while loading the transaction snapshot. A Windows PowerShell subprocess reaches the actual issuance CLI argument-binding boundary using an isolated script root. The 20-test sustained-renewal suite passes; the existing storage-governance state, original permit, publication-only renewal, manifests, accepted receipts, and checkpoint are not changed by the repair or tests.
+
+## June 27 disposition eligibility reconciliation
+
+This section supersedes any earlier implication that the existing unstarted-attempt disposition can be applied to June 27. Source order is: the worker validates its admitted batch, constructs governance, calls `attach_worker`, then constructs `DateOwnedScratchRecoveryLifecycle`; its base constructor calls `load_bound` for `lossless_full_chain_storage_v100.py`, whose module import requires `zstandard`. The import fails before the worker calls `reconstruct_once`; the attempt directory is created only later inside `reconstruct_once`. The durable June 27 lease confirms one registered worker identity but no June 27 artifact registrations, work/attempt directory, publication directory or intent, accounting, or checkpoint entry. No historical reconstruction or governed date output was created, but the worker-registration side effect was durable and is preserved in the failed lease and stop evidence.
+
+The existing unstarted-attempt disposition requires an empty worker registry and is not applicable. Standard v103 resume requires a sealed worker result marker for an active date. Without that marker it blocks; clearing the date and calling `reserve_date` also blocks because the existing attempt count is 1, the maximum is 1, and `retry_dates` is empty. No existing contract supports re-registering a worker under this already reserved attempt. The attempt identity and count must not be reset, and this guide authorizes no substitute worker launch. **Decision: BLOCKED pending a separately approved contract that explicitly decides whether same-reservation worker re-entry is allowed and preserves the original worker registration, failure, stop record, attempt identity, and count.** There are no validated disposition, successor-renewal, or continuation commands for the present state; do not run the earlier command blocks.

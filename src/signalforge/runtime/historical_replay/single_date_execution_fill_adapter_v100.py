@@ -16,7 +16,6 @@ import statistics
 from typing import Any, Iterable, Mapping
 
 from signalforge.engines.execution.marketable_quoted_execution_cost_v100 import (
-    shift_additive_pnl_metric,
     structure_marketable_quote_cost,
 )
 from signalforge.engines.execution.paper_execution_observation_handoff_v100 import (
@@ -25,6 +24,9 @@ from signalforge.engines.execution.paper_execution_observation_handoff_v100 impo
 from signalforge.engines.execution.probabilistic_execution_structural_prior_v100 import (
     ReferenceSurface,
     structure_execution_prior,
+)
+from signalforge.engines.execution.execution_cost_dollarization_v101 import (
+    dollarize_execution_costs,
 )
 
 
@@ -79,32 +81,29 @@ def derive_reference_surface(physical_legs: Iterable[Mapping[str, Any]]) -> Refe
     )
 
 
-def run_single_date_execution_fill(
+def _compute_execution_fill_rows(
     *,
     decision_date: str,
-    annotated_pareto_path: Path,
-    construction_path: Path,
-    option_chain_path: Path,
+    execution_date: str | None = None,
+    retained_rows: list[dict[str, Any]],
+    candidates: dict[str, dict[str, Any]],
+    chain: dict[str, dict[str, Any]],
+    multiplier_authority_by_contract: Mapping[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not isinstance(decision_date, str) or len(decision_date) != 10:
         raise ValueError("decision_date must be an explicit ISO date")
+    legacy_same_day = execution_date is None
+    execution_date = decision_date if legacy_same_day else execution_date
+    if not isinstance(execution_date, str) or len(execution_date) != 10:
+        raise ValueError("execution_date must be an explicit ISO date")
+    if not legacy_same_day and execution_date <= decision_date:
+        raise ValueError("execution_date must be strictly after decision_date")
 
-    retained_rows = list(iter_jsonl(annotated_pareto_path))
     required_candidates = {str(row["candidate_key"]) for row in retained_rows}
-    candidates = {
-        str(row["candidate_key"]): row
-        for row in iter_jsonl(construction_path)
-        if str(row.get("candidate_key")) in required_candidates
-    }
     required_contracts = {
         str(leg["contract_id"])
         for candidate in candidates.values()
         for leg in candidate.get("legs", [])
-    }
-    chain = {
-        str(row["contract_id"]): row
-        for row in iter_jsonl(option_chain_path)
-        if str(row.get("contract_id")) in required_contracts
     }
 
     structural_failures: dict[str, list[str]] = {}
@@ -130,10 +129,10 @@ def run_single_date_execution_fill(
                 missing_required_contracts.add(contract_id)
                 continue
             for field in ("decision_date", "observation_date", "quote_date"):
-                if quote.get(field) is not None and str(quote[field])[:10] != decision_date:
+                if quote.get(field) is not None and str(quote[field])[:10] != execution_date:
                     leg_failures.append(f"market_anchor_wrong_{field}:{contract_id}")
             for field in ("quote_timestamp", "greeks_timestamp", "open_interest_timestamp"):
-                if quote.get(field) is not None and str(quote[field])[:10] > decision_date:
+                if quote.get(field) is not None and str(quote[field])[:10] > execution_date:
                     leg_failures.append(f"market_anchor_future_{field}:{contract_id}")
             if any("alpaca" in str(source).lower() for source in quote.get("source_streams", {}).values()):
                 leg_failures.append(f"current_alpaca_source_forbidden:{contract_id}")
@@ -240,6 +239,9 @@ def run_single_date_execution_fill(
             output_status_counts["UNAVAILABLE"] += 1
             base["execution_fill"] = {
                 "status": "UNAVAILABLE",
+                "execution_status": "NONEXECUTABLE_D_PLUS_1" if not legacy_same_day else "UNAVAILABLE",
+                "decision_date": decision_date,
+                "execution_date": execution_date,
                 "reasons": marketable_failures.get(candidate_key, ["production_execution_result_unavailable"]),
                 "supporting_evidence_population_preserved": True,
             }
@@ -253,8 +255,23 @@ def run_single_date_execution_fill(
         p05_pnl = float(retained["objectives"]["p05_pnl"])
         probability_profit = float(retained["objectives"]["probability_profit"])
         marketable_cost = float(marketable["marketable_quote_cost"])
-        adjusted_expected = shift_additive_pnl_metric(expected_pnl, marketable_cost)
-        adjusted_p05 = shift_additive_pnl_metric(p05_pnl, marketable_cost)
+        dollarized = dollarize_execution_costs(
+            candidate_legs=candidates[candidate_key].get("legs", []),
+            marketable_quote_cost=marketable,
+            structural_execution_prior=structural,
+            multiplier_authority_by_contract=multiplier_authority_by_contract,
+        )
+        dollar_market_cost = dollarized["marketable_quote_cost_dollars"]
+        adjusted_expected = (
+            expected_pnl - dollar_market_cost
+            if dollar_market_cost is not None
+            else None
+        )
+        adjusted_p05 = (
+            p05_pnl - dollar_market_cost
+            if dollar_market_cost is not None
+            else None
+        )
         handoff_legs = [
             {
                 "contract_identifier": leg["contract_id"], "action": leg["action"],
@@ -270,7 +287,11 @@ def run_single_date_execution_fill(
             current_operator=retained["operator_id"], symbol=retained["symbol"],
             marketable_quote_cost=marketable_cost, adjusted_expected_pnl=adjusted_expected,
             adjusted_p05_pnl=adjusted_p05, theoretical_probability_profit=probability_profit,
-            legs=handoff_legs,
+            legs=handoff_legs, marketable_quote_cost_unit="OPTION_PREMIUM_POINTS_TIMES_CONTRACTS",
+            economic_value_status=(
+                "VERIFIED_DOLLARS" if dollarized["status"] == "VERIFIED_DOLLARS"
+                else "UNVALUED_MULTIPLIER_AUTHORITY"
+            ),
         )
         if structural is None:
             output_status_counts["PARTIAL_UNAVAILABLE"] += 1
@@ -278,10 +299,15 @@ def run_single_date_execution_fill(
                 "status": "PARTIAL_UNAVAILABLE",
                 "reasons": structural_failures[candidate_key],
                 "decision_date": decision_date,
+                "execution_date": execution_date,
+                "execution_status": "NONEXECUTABLE_D_PLUS_1" if not legacy_same_day else "UNAVAILABLE",
                 "model_class": "STRUCTURAL_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
                 "marketable_quote_cost": marketable,
                 "marketable_quote_cost_adjusted_expected_pnl": adjusted_expected,
                 "marketable_quote_cost_adjusted_p05_pnl": adjusted_p05,
+                "marketable_quote_cost_adjusted_expected_pnl_dollars": adjusted_expected,
+                "marketable_quote_cost_adjusted_p05_pnl_dollars": adjusted_p05,
+                "execution_cost_dollarization": dollarized,
                 "theoretical_probability_profit": probability_profit,
                 "probability_profit_adjustment_status": "NOT_RECOMPUTED_FROM_AGGREGATE_METRICS",
                 "structural_execution_prior": None,
@@ -302,25 +328,44 @@ def run_single_date_execution_fill(
             }
             output.append(base)
             continue
-        conditional_filled_expected = expected_pnl - float(structural["expected_entry_slippage"]) - float(structural["expected_legging_cost_proxy"])
+        structural_dollars = dollarized["structural_costs"]
+        conditional_filled_expected = (
+            expected_pnl - float(structural_dollars["expected_entry_slippage_dollars"])
+            if structural_dollars.get("status") == "VERIFIED_DOLLARS"
+            else None
+        )
         expected_attempt = (
             float(structural["structure_full_fill_probability_independence_prior"])
-            * (expected_pnl - float(structural["expected_entry_slippage"]))
-            - float(structural["expected_legging_cost_proxy"])
+            * conditional_filled_expected
+            - float(structural_dollars["expected_legging_cost_proxy_dollars"])
+            if conditional_filled_expected is not None
+            and structural_dollars.get("status") == "VERIFIED_DOLLARS"
+            else None
         )
         output_status_counts["MODELED"] += 1
         base["execution_fill"] = {
             "status": "MODELED",
             "decision_date": decision_date,
+            "execution_date": execution_date,
+            "execution_status": "EXECUTED_D_PLUS_1" if not legacy_same_day else "EXECUTED_SAME_DAY_LEGACY",
             "model_class": "STRUCTURAL_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
             "marketable_quote_cost": marketable,
             "marketable_quote_cost_adjusted_expected_pnl": adjusted_expected,
             "marketable_quote_cost_adjusted_p05_pnl": adjusted_p05,
+            "marketable_quote_cost_adjusted_expected_pnl_dollars": adjusted_expected,
+            "marketable_quote_cost_adjusted_p05_pnl_dollars": adjusted_p05,
+            "execution_cost_dollarization": dollarized,
             "theoretical_probability_profit": probability_profit,
             "probability_profit_adjustment_status": "NOT_RECOMPUTED_FROM_AGGREGATE_METRICS",
             "structural_execution_prior": structural,
             "conditional_filled_expected_pnl_after_modeled_execution": conditional_filled_expected,
+            "conditional_filled_expected_pnl_after_modeled_execution_dollars": conditional_filled_expected,
             "expected_attempt_pnl_after_modeled_execution": expected_attempt,
+            "expected_attempt_pnl_after_modeled_execution_dollars": expected_attempt,
+            "expected_attempt_cost_status": (
+                "VERIFIED_DOLLARS" if expected_attempt is not None
+                else "UNVALUED_MULTIPLIER_OR_STRUCTURAL_COST_AUTHORITY"
+            ),
             "component_status": {
                 "marketable_cost": "DETERMINISTIC_QUOTED_FRICTION_COMPLETE",
                 "fill_probability": "STRUCTURAL_PRIOR_COMPLETE_NOT_EMPIRICAL",
@@ -355,6 +400,18 @@ def run_single_date_execution_fill(
         "fully_unavailable_output_count": output_status_counts["UNAVAILABLE"],
         "partial_unavailable_output_count": output_status_counts["PARTIAL_UNAVAILABLE"],
         "modeled_output_count": output_status_counts["MODELED"],
+        "marketable_cost_dollar_valued_output_count": sum(
+            row.get("execution_fill", {}).get("execution_cost_dollarization", {}).get("marketable_quote_cost_status") == "VERIFIED_DOLLARS"
+            for row in output
+        ),
+        "expected_attempt_dollar_valued_output_count": sum(
+            row.get("execution_fill", {}).get("expected_attempt_cost_status") == "VERIFIED_DOLLARS"
+            for row in output
+        ),
+        "unresolved_multiplier_authority_output_count": sum(
+            row.get("execution_fill", {}).get("execution_cost_dollarization", {}).get("status") == "UNVALUED_MULTIPLIER_AUTHORITY"
+            for row in output
+        ),
         "reference_surface": {
             "relative_spread_median": reference.relative_spread_median,
             "relative_spread_scale": reference.relative_spread_scale,
@@ -365,6 +422,43 @@ def run_single_date_execution_fill(
         },
     }
     return output, diagnostics
+
+
+def compute_execution_fill_rows(*, decision_date: str, bound_rows: list[dict[str, Any]], construction_lookup: dict[str, dict[str, Any]], option_chain_lookup: dict[str, dict[str, Any]], execution_date: str | None = None, multiplier_authority_by_contract: Mapping[str, Any] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Pure current-owner Stage-15 kernel over already parsed immutable inputs."""
+    return _compute_execution_fill_rows(decision_date=decision_date, execution_date=execution_date, retained_rows=bound_rows, candidates=construction_lookup, chain=option_chain_lookup, multiplier_authority_by_contract=multiplier_authority_by_contract)
+
+
+def run_single_date_execution_fill(*, decision_date: str, annotated_pareto_path: Path, construction_path: Path, option_chain_path: Path, execution_date: str | None = None, multiplier_authority_path: Path | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """File-backed owner; loads inputs then delegates to the shared kernel."""
+    retained_rows = list(iter_jsonl(annotated_pareto_path))
+    required_candidates = {str(row["candidate_key"]) for row in retained_rows}
+    candidates = {str(row["candidate_key"]): row for row in iter_jsonl(construction_path) if str(row.get("candidate_key")) in required_candidates}
+    required_contracts = {str(leg["contract_id"]) for candidate in candidates.values() for leg in candidate.get("legs", [])}
+    # Stage02 is COMPRESSED_CANONICAL.  Route compressed partitions through
+    # its accepted reader once, preserving the immutable in-memory lookup
+    # consumed by the pure execution/fill kernel.
+    physical_date = execution_date or decision_date
+    if option_chain_path.suffix == ".zst":
+        from signalforge.runtime.historical_replay.historical_option_chain_adapter_v100 import read_partition
+
+        chain_rows = read_partition(option_chain_path, physical_date)
+    else:
+        chain_rows = list(iter_jsonl(option_chain_path))
+    chain = {str(row["contract_id"]): row for row in chain_rows if str(row.get("contract_id")) in required_contracts}
+    multiplier_authority: Mapping[str, Any] | None = None
+    if multiplier_authority_path is not None:
+        from signalforge.runtime.historical_replay.historical_physical_multiplier_authority_v100 import (
+            load_historical_multiplier_authority,
+        )
+
+        multiplier_authority = load_historical_multiplier_authority(
+            multiplier_authority_path,
+            required_contracts,
+            allow_missing_contracts=True,
+            allow_unexpected_contracts=True,
+        )
+    return compute_execution_fill_rows(decision_date=decision_date, execution_date=execution_date, bound_rows=retained_rows, construction_lookup=candidates, option_chain_lookup=chain, multiplier_authority_by_contract=multiplier_authority)
 
 
 def rows_sha256(rows: Iterable[Mapping[str, Any]]) -> str:

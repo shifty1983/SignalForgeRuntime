@@ -28,18 +28,31 @@ def run(source: Path, output: Path) -> dict:
             row = json.loads(line)
             execution = row["execution_fill"]
             structural = execution["structural_execution_prior"]
-            value = expected_attempt_pnl_dollars(
-                expected_pnl=row["objectives"]["expected_pnl"],
-                expected_entry_slippage=structural["expected_entry_slippage"],
-                full_fill_probability=structural["structure_full_fill_probability_independence_prior"],
-                legging_proxy=structural["expected_legging_cost_proxy"],
-            )
-            if not math.isfinite(value):
+            dollar_costs = execution.get("execution_cost_dollarization") or {}
+            structural_dollars = dollar_costs.get("structural_costs") or {}
+            if (
+                dollar_costs.get("marketable_quote_cost_status") != "VERIFIED_DOLLARS"
+                or structural_dollars.get("status") != "VERIFIED_DOLLARS"
+                or execution.get("expected_attempt_cost_status") != "VERIFIED_DOLLARS"
+            ):
+                value = None
+                status = "UNVALUED_EXECUTION_COST_AUTHORITY"
+            else:
+                value = expected_attempt_pnl_dollars(
+                    expected_pnl_dollars=row["objectives"]["expected_pnl"],
+                    expected_entry_slippage_dollars=structural_dollars["expected_entry_slippage_dollars"],
+                    full_fill_probability=structural["structure_full_fill_probability_independence_prior"],
+                    legging_proxy_dollars=structural_dollars["expected_legging_cost_proxy_dollars"],
+                )
+                status = "ACCEPTED"
+            if value is not None and not math.isfinite(value):
                 raise ValueError("expected_attempt_pnl_dollars_nonfinite")
             enriched = dict(row)
             enriched["portfolio_decision_fields"] = {
+                "status": status,
                 "expected_attempt_pnl_dollars": value,
-                "expected_attempt_formula": "full_fill_probability * (expected_pnl - expected_entry_slippage) - legging_proxy",
+                "expected_attempt_formula": "full_fill_probability * (expected_pnl_dollars - expected_entry_slippage_dollars) - legging_proxy_dollars",
+                "unit": "USD",
                 "marketable_quote_cost_in_objective": False,
                 "historical_expectancy_used": False,
             }
@@ -47,20 +60,22 @@ def run(source: Path, output: Path) -> dict:
             digest.update(encoded)
             target.write(encoded)
             rows.append(enriched)
-            values.append(value)
+            if value is not None:
+                values.append(value)
     return {
         "input_rows": len(rows),
         "output_rows": len(rows),
         "populated": len(values),
-        "missing": 0,
+        "unvalued": len(rows) - len(values),
+        "missing": len(rows) - len(values),
         "invalid": 0,
         "finite": sum(math.isfinite(v) for v in values),
         "positive": sum(v > 0 for v in values),
         "zero": sum(v == 0 for v in values),
         "negative": sum(v < 0 for v in values),
-        "minimum": min(values),
-        "median": median(values),
-        "maximum": max(values),
+        "minimum": min(values) if values else None,
+        "median": median(values) if values else None,
+        "maximum": max(values) if values else None,
         "output_sha256": digest.hexdigest(),
     }
 

@@ -1,0 +1,491 @@
+{
+  "authoritative": false,
+  "authoritative_human_ledger": "workflow/current/workflow_ledger.md",
+  "classification": "DERIVED_FROM_WORKFLOW_LEDGER",
+  "cross_check": {
+    "active_resume_dependencies_represented": true,
+    "ambiguous_current_records": 0,
+    "authority_manifest_path": "workflow/current/HISTORICAL_DECISION_MATERIALIZATION_CURRENT_AUTHORITIES.json",
+    "conflicting_current_artifacts": 0,
+    "current_authorities_represented": true,
+    "current_checkpoints_represented": true,
+    "missing_physical_paths": 0,
+    "stage_registry_path": "workflow/current/HISTORICAL_DECISION_MATERIALIZATION_STAGE_REGISTRY.json",
+    "workflow_current_files_checked": true
+  },
+  "final_freeze": {
+    "date_count": 1269,
+    "decision": "FINAL_HISTORICAL_DECISION_DATA_MATERIALIZATION_FROZEN_ACCEPTED",
+    "freeze_manifest": "C:\\Users\\02011715\\Documents\\SignalForgeRuntime\\artifacts\\current_run\\311_final_historical_decision_data_freeze_v100\\final_historical_decision_data_materialization_freeze_v100.json",
+    "freeze_manifest_sha256": "f77629b829fdd81e6d946943246a0cdcf938ed092e4c58455acb26c694042f4a",
+    "next_gate": "DESIGN_FULL_CANDIDATE_UNIVERSE_REALIZED_OUTCOME_MATERIALIZATION_CONTRACT",
+    "run_id": "historical_full_rerun_v100_20260912",
+    "stage18_row_count": 1832225,
+    "status": "CLOSED_FROZEN_ACCEPTED"
+  },
+  "last_updated": "2026-09-16",
+  "ledger_id": "historical_stage_artifact_ledger",
+  "production_state": {
+    "atomic_resume_preserved": true,
+    "completed_date_skip_preserved": true,
+    "completed_stage18_dates": 1269,
+    "first_incomplete_date": null,
+    "last_completed_date": "2026-08-21",
+    "resume_stage": null
+  },
+  "records": [
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "source manifest",
+      "authority_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "checkpoint_dependency": false,
+      "consuming_stages": [
+        2
+      ],
+      "current_sha256": "22dec1b429b74cb749c43e84ea54f88e04fc75c3d64fd0433fff968a9b61f69f",
+      "decision_date_scope": "1,317 calendar / 1,269 construction",
+      "logical_artifact_id": "historical_source_manifest_index",
+      "notes": "Exact same-date source authority.",
+      "physical_path": "artifacts/current_run/171_register_recovered_late_historical_option_source_partitions_v100/full_historical_source_manifest_index_v102.json",
+      "producer_callable": "resolve_source_manifest",
+      "producer_module": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+      "retention_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "row_key_grain": "decision_date",
+      "stage_name": "SOURCE_MANIFEST_RESOLUTION",
+      "stage_number": 1,
+      "status": [
+        "CURRENT",
+        "PERMANENT"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "canonical option-chain partitions",
+      "authority_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        6,
+        14
+      ],
+      "current_sha256": "manifest-bound per partition",
+      "decision_date_scope": "1,317 date partitions; 1,269 construction dates",
+      "logical_artifact_id": "historical_option_chain_authority",
+      "notes": "Unique logical Stage-02 authority; COMPRESSED_CANONICAL encoding verified for 1,317 partitions; originals removed only after exact SHA reconstruction.",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/historical_option_chain.jsonl.zst",
+      "predecessor_artifact": "historical_option_chain.jsonl",
+      "producer_callable": "materialize",
+      "producer_module": "signalforge.runtime.historical_replay.historical_option_chain_adapter_v100",
+      "regeneration_owner": "historical_option_chain_adapter_v100",
+      "retention_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "row_key_grain": "decision_date + normalized physical contract",
+      "stage_name": "HISTORICAL_OPTION_CHAIN",
+      "stage_number": 2,
+      "status": [
+        "CURRENT",
+        "PERMANENT",
+        "ACTIVE_RESUME"
+      ],
+      "successor_artifact": "historical_option_chain.jsonl.zst",
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "state output and checkpoint",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        4
+      ],
+      "decision_date_scope": "completed and resumable dates",
+      "logical_artifact_id": "historical_state",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/state.jsonl; 03_STATE.COMPLETE.json",
+      "producer_callable": "run_state_stage",
+      "producer_module": "src/signalforge/engines/forecasting/state_stage_v100.py",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + symbol",
+      "stage_name": "STATE",
+      "stage_number": 3,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "corrected Forecast output",
+      "authority_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        5
+      ],
+      "decision_date_scope": "historical authority and active date",
+      "logical_artifact_id": "corrected_historical_forecast",
+      "physical_path": "artifacts/current_run/04_v148_native_horizon_ramp_full_materialization_v1268; checkpoints/<decision_date>/corrected_forecast.jsonl",
+      "producer_callable": "run_forecast_stage",
+      "producer_module": "src/signalforge/engines/forecasting/forecast_stage_v100.py",
+      "retention_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "row_key_grain": "decision_date + symbol + horizon",
+      "stage_name": "FORECAST",
+      "stage_number": 4,
+      "status": [
+        "CURRENT",
+        "PERMANENT",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "opportunity output",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        6
+      ],
+      "decision_date_scope": "completed and resumable dates",
+      "logical_artifact_id": "historical_opportunity",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/opportunity.jsonl",
+      "producer_callable": "materialize_single_date_opportunity",
+      "producer_module": "tools/workflow/historical_replay/single_date_opportunity_adapter_v100.py",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + symbol + horizon",
+      "stage_name": "OPPORTUNITY",
+      "stage_number": 5,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "construction output",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        7
+      ],
+      "decision_date_scope": "completed and resumable dates",
+      "logical_artifact_id": "historical_construction",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/construction.jsonl",
+      "producer_callable": "run_single_date_construction",
+      "producer_module": "src/signalforge/engines/construction/bounded_candidate_generator.py",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "CONSTRUCTION",
+      "stage_number": 6,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "surface eligibility outputs",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "decision_date_scope": "completed and resumable dates",
+      "logical_artifact_id": "historical_surface_eligibility",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/surface_valuation_eligible.jsonl and surface_non_valuatable.jsonl",
+      "producer_callable": "classify_construction",
+      "producer_module": "tools/workflow/historical_replay/historical_surface_eligibility_adapter_v100.py",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "SURFACE_VALUATION_ELIGIBILITY",
+      "stage_number": 7,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "scenario IV valuation",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        9,
+        11
+      ],
+      "decision_date_scope": "completed dates; active resume 2021-08-11",
+      "logical_artifact_id": "historical_scenario_iv",
+      "notes": "No completed artifact for 2021-08-11; resume boundary.",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/valuation_stage08_12.jsonl; 08_12_VALUATION.COMPLETE.json",
+      "producer_callable": "resolve_contract_scenario_iv_nonnegative",
+      "producer_module": "production_nonnegative_scenario_iv_boundary_resolver_v100",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + contract + horizon",
+      "stage_name": "SCENARIO_IV",
+      "stage_number": 8,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "repricing output",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        10,
+        11
+      ],
+      "decision_date_scope": "completed and resumable dates",
+      "logical_artifact_id": "historical_leg_repricing",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/valuation_stage08_12.jsonl",
+      "producer_callable": "production_market_anchored_reprice",
+      "producer_module": "production_market_anchored_repricing_v100",
+      "retention_classification": "REGENERABLE",
+      "row_key_grain": "decision_date + contract + horizon",
+      "stage_name": "LEG_REPRICING",
+      "stage_number": 9,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": true,
+      "artifact_role": "multiplier authority slice",
+      "authority_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        11
+      ],
+      "current_sha256": "manifest-bound per date",
+      "decision_date_scope": "completed and active 2021-08-11",
+      "logical_artifact_id": "historical_multiplier_authority_slice",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/multiplier_authority_slice.jsonl",
+      "producer_callable": "load_historical_multiplier_authority",
+      "producer_module": "historical_physical_multiplier_authority_v100",
+      "retention_classification": "ACTIVE_PRODUCTION_RESUME_STATE",
+      "row_key_grain": "decision_date + normalized physical contract",
+      "stage_name": "MULTIPLIER_BINDING",
+      "stage_number": 10,
+      "status": [
+        "CURRENT",
+        "REGENERABLE",
+        "ACTIVE_RESUME"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "canonical valuation output",
+      "authority_classification": "PRODUCTION_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        12,
+        13
+      ],
+      "decision_date_scope": "completed dates; pending active date",
+      "logical_artifact_id": "historical_canonical_valuation",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/valuation_stage08_12.jsonl",
+      "producer_callable": "run_single_date_valuation",
+      "producer_module": "tools/workflow/historical_replay/single_date_valuation_adapter_v100.py",
+      "retention_classification": "REGENERABLE",
+      "row_key_grain": "decision_date + structure + horizon",
+      "stage_name": "CANONICAL_VALUATION",
+      "stage_number": 11,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "aggregated valuation research checkpoint",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        13,
+        14
+      ],
+      "decision_date_scope": "completed dates; pending active date",
+      "logical_artifact_id": "historical_aggregated_valuation",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/valuation_stage08_12.jsonl",
+      "producer_callable": "aggregate_structure_metrics",
+      "producer_module": "src/signalforge/engines/valuation/forecast_conditioned_structure_valuation_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "STRUCTURE_HORIZON_AGGREGATION",
+      "stage_number": 12,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "Pareto retained checkpoint",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        14
+      ],
+      "decision_date_scope": "completed dates",
+      "logical_artifact_id": "historical_pareto_retained",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/pareto_dispositions.jsonl",
+      "producer_callable": "transform",
+      "producer_module": "tools/workflow/historical_replay/single_date_pareto_retention_adapter_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "PARETO_RETENTION",
+      "stage_number": 13,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "candidate source binding",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        15
+      ],
+      "decision_date_scope": "completed dates",
+      "logical_artifact_id": "historical_candidate_source_binding",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/candidate_source_binding.jsonl",
+      "producer_callable": "load_point_in_time_chain",
+      "producer_module": "tools/workflow/historical_replay/single_date_construction_adapter_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure + physical contract",
+      "stage_name": "CANDIDATE_SOURCE_BINDING",
+      "stage_number": 14,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "execution/fill output",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        16
+      ],
+      "decision_date_scope": "completed dates",
+      "logical_artifact_id": "historical_execution_fill",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/execution_fill.jsonl",
+      "producer_callable": "run_single_date_execution_fill",
+      "producer_module": "tools/workflow/historical_replay/single_date_execution_fill_adapter_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "EXECUTION_FILL",
+      "stage_number": 15,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "expected-attempt acceptance",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        17
+      ],
+      "decision_date_scope": "completed dates",
+      "logical_artifact_id": "historical_expected_attempt",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/expected_attempt_acceptance.jsonl",
+      "producer_callable": "expected_attempt_pnl_dollars",
+      "producer_module": "portfolio_decision_field_transforms_v100",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "EXPECTED_ATTEMPT",
+      "stage_number": 16,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "exact max-loss acceptance",
+      "authority_classification": "RESEARCH_CHECKPOINT",
+      "checkpoint_dependency": true,
+      "consuming_stages": [
+        18
+      ],
+      "decision_date_scope": "completed dates",
+      "logical_artifact_id": "historical_exact_max_loss",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/exact_max_loss_acceptance.jsonl",
+      "producer_callable": "derive",
+      "producer_module": "src/signalforge/engines/portfolio_construction/defined_risk_capital_authority_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "EXACT_MAX_LOSS",
+      "stage_number": 17,
+      "status": [
+        "CURRENT",
+        "REGENERABLE"
+      ],
+      "workflow_current_reference": true
+    },
+    {
+      "active_resume_dependency": false,
+      "artifact_role": "final historical decision universe",
+      "authority_classification": "CURRENT_CANONICAL_AUTHORITY",
+      "checkpoint_dependency": true,
+      "consuming_stages": [],
+      "decision_date_scope": "six completed dates; active resume pending",
+      "logical_artifact_id": "historical_final_decision_artifact",
+      "physical_path": "artifacts/current_run/173_full_historical_decision_data_orchestrator_v100/checkpoints/<decision_date>/final_historical_decision_artifact.jsonl; 18_FINAL_HISTORICAL_DECISION_ARTIFACT.COMPLETE.json",
+      "producer_callable": "atomic_freeze_and_checkpoint",
+      "producer_module": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+      "retention_classification": "PERMANENT_RESEARCH_CHECKPOINT",
+      "row_key_grain": "decision_date + structure",
+      "stage_name": "FINAL_HISTORICAL_DECISION_ARTIFACT",
+      "stage_number": 18,
+      "status": [
+        "CURRENT",
+        "PERMANENT"
+      ],
+      "workflow_current_reference": true
+    }
+  ],
+  "records_after": 18,
+  "records_before": 0,
+  "rerun_lineage": {
+    "classification": "DERIVED_FROM_WORKFLOW_LEDGER",
+    "journal": "artifacts/current_run/267_install_rerun_lineage_and_benchmark_restored_dynamic_10_core_shard_path_v100/rerun_lineage_v100.jsonl",
+    "run_id": "historical_full_rerun_v100_20260912"
+  },
+  "safety": {
+    "artifacts_deleted": 0,
+    "economics_executed": false,
+    "stage02_representation_changed": false,
+    "worker_restarted": false
+  },
+  "schema_version": "1.0",
+  "stages_represented": 18
+}

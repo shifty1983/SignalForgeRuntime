@@ -1,0 +1,23 @@
+{
+  "schema_version": "v100",
+  "implementation_owner": "src/signalforge/runtime/storage_governance_v100.py",
+  "governing_design": "artifacts/current_run/526_design_minimum_enforceable_storage_governance_v100",
+  "hard_free_space_floor_bytes": 75161927680,
+  "free_space_reserve_bytes": 5368709120,
+  "safety_margin_bytes": 1073741824,
+  "safe_stop_budget_bytes_per_lease": 67108864,
+  "bounded_volume_control_allowance_bytes": 33554432,
+  "maximum_state_payload_bytes": 8388608,
+  "admission": "actual_available >= hard_floor + reserve + margin + control_allowance + sum(unmaterialized_peak_reservations + unused_stop_budgets)",
+  "peak_plan": "finite retained-byte cap plus largest selected date cap; same-volume rename adds zero payload duplication; missing-output compression ratios never establish an upper bound",
+  "writer_chunk_bytes": 262144,
+  "monitor_period_seconds": 1,
+  "production_state_path": "artifacts/storage_governance/<native-volume-id>/admission_state_v100.json",
+  "retention_contract": "workflow/storage/artifact_retention_contract_v100.json",
+  "per_date_phase_caps_required": ["RAW_REPLAY", "ARCHIVE_STAGING", "DECODED", "EVIDENCE"],
+  "batch_permit_sha_verification_required": true,
+  "whole_history_authorization": false,
+  "historical_run_authorized_by_installation": false,
+  "existing_workflow_pointers_changed": false,
+  "external_writer_guarantee": "participating-writer reservations and pre-write/periodic checks; arbitrary unrelated volume writes require external quota/isolation for an absolute floor guarantee"
+}

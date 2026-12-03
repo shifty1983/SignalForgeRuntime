@@ -284,7 +284,9 @@ def _adverse_excursion(points: Sequence[DailyStatePoint], start: int, end: int) 
     if p0 <= 0 or end <= start:
         return None
     vals = [points[i].price / p0 - 1.0 for i in range(start + 1, end + 1)]
-    return min(vals) if vals else None
+    # Drawdown is an adverse excursion from the starting price.  A path that
+    # never falls below start has zero drawdown, not a positive value.
+    return min(0.0, min(vals)) if vals else None
 
 
 def materialize(

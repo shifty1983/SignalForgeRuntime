@@ -365,3 +365,10 @@ Next gate: `BUILD_EXISTING_POSITION_ACTION_GENERATOR`
 `bambpt` remains unauthorized until incumbent action generation exists.
 <!-- SIGNALFORGE_FORWARD_STATUS_END -->
 
+
+## Stage artifact ledger
+
+`HISTORICAL_STAGE_ARTIFACT_LEDGER.json` is the authoritative physical and
+logical ledger for Stage 01-18 artifacts. Any accepted gate that creates,
+promotes, relocates, re-encodes, supersedes, or changes retention of an
+artifact must update this ledger in the same gate.

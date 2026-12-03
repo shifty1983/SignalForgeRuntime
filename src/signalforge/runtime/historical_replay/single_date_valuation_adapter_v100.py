@@ -43,10 +43,18 @@ def canonical(row: Any) -> str:
 
 
 def _load_jsonl(path: Path) -> Iterable[dict]:
-    with path.open("r", encoding="utf-8-sig") as f:
-        for line in f:
-            if line.strip():
-                yield json.loads(line)
+    if path.suffix == ".zst":
+        import zstandard as zstd
+        with path.open("rb") as raw, zstd.ZstdDecompressor().stream_reader(raw) as decoded:
+            import io
+            for line in io.TextIOWrapper(decoded, encoding="utf-8-sig"):
+                if line.strip():
+                    yield json.loads(line)
+    else:
+        with path.open("r", encoding="utf-8-sig") as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
 
 
 def _intrinsic(right: str, spot: float, strike: float) -> float:

@@ -30,7 +30,11 @@ class HistoricalMultiplierAuthority:
 
 
 def load_historical_multiplier_authority(
-    path: Path | None, required_contracts: Iterable[str]
+    path: Path | None,
+    required_contracts: Iterable[str],
+    *,
+    allow_missing_contracts: bool = False,
+    allow_unexpected_contracts: bool = False,
 ) -> dict[str, HistoricalMultiplierAuthority]:
     """Load an explicit authority and require exact required-contract coverage.
 
@@ -112,11 +116,11 @@ def load_historical_multiplier_authority(
 
     missing = sorted(required - resolved.keys())
     unexpected = sorted(resolved.keys() - required)
-    if missing:
+    if missing and not allow_missing_contracts:
         raise HistoricalMultiplierAuthorityError(
             f"historical_multiplier_authority_missing:{len(missing)}"
         )
-    if unexpected:
+    if unexpected and not allow_unexpected_contracts:
         raise HistoricalMultiplierAuthorityError(
             f"historical_multiplier_authority_unexpected:{len(unexpected)}"
         )

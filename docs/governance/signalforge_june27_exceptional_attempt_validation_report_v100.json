@@ -1,0 +1,64 @@
+{
+  "format": "SIGNALFORGE_JUNE27_EXCEPTIONAL_ATTEMPT_CANDIDATE_VALIDATION_V100",
+  "authority_status": "NON_AUTHORITATIVE_FIXTURE_ONLY",
+  "validation": {
+    "command": ".\\.venv\\Scripts\\python.exe -B -m unittest discover -s tests -p test_sustain103_june27_exceptional_attempt_candidate_v100.py",
+    "environment": "Windows PowerShell / repository .venv",
+    "tests_run": 12,
+    "passed": 12,
+    "failed": 0,
+    "errors": 0,
+    "zstandard_import": "PASSED",
+    "subprocess_process_identity": "PASSED",
+    "python_compile": "PASSED",
+    "controller_publication_checkpoint_next_batch_rehearsal": "NOT_IMPLEMENTED",
+    "live_production_execution": false
+  },
+  "candidate_sha256": {
+    "amendment": "8c6fd9b8443d14ba68b2ffc0264dc0431a2b5cf75822a8e9193a5d849747b816",
+    "registry_extension": "fc827f6039d6c1a81d4e53040c02a541068b44a306c20b0e498fe6d8dfdd24ee",
+    "exception_allocator": "831f9f46d8d3b46a4595f429800817e71b710b85aa8fab3e7c71d2fd9b2ac3a4",
+    "tests": "5f6d26e46ec3835369d94f41162552cda9cb907f59931ea3f6d4c81a143f64fa"
+  },
+  "accepted_registry_anchor": {
+    "sequence": 18,
+    "head_sha256": "1d48249cb7ad34e4c6d505291ad9dbe1403e33b9a8512194422aabb93d4d1bbd",
+    "pending_write_count": 0
+  },
+  "live_reconciliation_read_only": {
+    "parent_manifest_sha256": "3744f416045106f9ba3b266bf5a03f97beda830c262e59dfc000354f5d598a1c",
+    "batch_manifest_sha256": "30f9640198d80028c5a9c2e94d6a970bb477b049ceb9fc8d25be175011f923ac",
+    "storage_admission_sha256": "b2413ff10c2d6d856da839bf91092db6980eb5ba99b1c1f3e53c13ac527740fc",
+    "checkpoint_sha256": "906a6d2c10118fa5a28567c70a70239e2d3060eedfea24a67b702814473fdbbc",
+    "june27_stop_record_sha256": "d0af399b69543920cfb212158ba7a9b72be7a725c6af056d2cef8de078ee1adb",
+    "parent_plan_sha256": "b9fa690dd72539da399a43a9a1d87bbee1af54ceb0040cc575e1d70fdb6b309c",
+    "parent_phase": "FAILED_BLOCKED",
+    "batch_phase": "FAILED_BLOCKED",
+    "lease_status": "FAILED_BLOCKED",
+    "legacy_attempt_id": "b6d0a70da88a4888903ee5d6734b9158",
+    "legacy_attempt_count": 1,
+    "maximum_attempts": 1,
+    "retry_dates": [],
+    "legacy_execution_phase": "UNKNOWN_PHASE",
+    "checkpoint_generation": 3,
+    "june26_state": "COMPLETE_ACCEPTED",
+    "june26_receipt_sha256": "ec5e2b2216b300bbde3203c652eba2e7b3d90cfc2547251134fcbd3f346e657a",
+    "june27_checkpoint_entry": null,
+    "parent_completed_dates_through_2023_06_20": 440,
+    "batch0056_additional_accepted_dates": ["2023-06-21", "2023-06-23", "2023-06-26"],
+    "total_accepted_prefix_dates_to_preserve": 443,
+    "registered_worker_pid": 40732,
+    "registered_controller_pid": 49504,
+    "registered_processes_currently_live": false,
+    "original_bounded_batch_permit_expiry_epoch": 1792639876,
+    "original_bounded_batch_permit_expired_at_review": true
+  },
+  "explicit_limitations": [
+    "No live manifest, lease, attempt, permit, checkpoint, receipt, or accepted artifact was modified.",
+    "The accepted registry rejects the proposed exceptional decision type; the candidate extension is not accepted authority.",
+    "The prefix fixture validates three accepted-shaped records and a 443-entry synthetic scale case, but does not bind/import the actual 443 live accepted bundles and their per-batch checkpoints.",
+    "The prefix fixture is reference-only and does not create a new lease checkpoint or accounting.",
+    "The existing BatchController/storage path has no supported accepted-prefix import or failed-lease exceptional allocation API.",
+    "No original controller publication, acceptance, checkpoint advancement, or batch-0057 transition was exercised by this candidate."
+  ]
+}

@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import statistics
 from typing import Any, Iterable
+from tools.workflow.historical_replay.current_owner_dynamic_shard_executor_v100 import ShardSpec, run_dynamic_shards
 
 from signalforge.engines.valuation.theoretical_pareto_candidate_retention_v100 import (
     ParetoCandidate,
@@ -34,6 +35,42 @@ def _iter_rows(path: Path) -> Iterable[dict]:
 def _p90(values: list[int]) -> int:
     ordered = sorted(values)
     return ordered[max(0, math.ceil(0.90 * len(ordered)) - 1)]
+
+
+def compute_pareto_cohort(
+    cohort_key: tuple[str, int],
+    cohort_rows: list[ParetoCandidate],
+    immutable_parameters: dict[str, Any] | None = None,
+) -> Any:
+    """Pure current-owner Pareto kernel for one complete (symbol, horizon) cohort."""
+    del cohort_key, immutable_parameters
+    return retain_nondominated(cohort_rows)
+
+def _dynamic_pareto_worker(payload: tuple[tuple[str, int], list[ParetoCandidate]]) -> dict[str, Any]:
+    key, rows = payload
+    result = compute_pareto_cohort(key, rows)
+    return {"shard_id": f"{key[0]}|{key[1]}", "decisions": [d.__dict__ for d in result.decisions], "candidate_count": result.candidate_count, "retained_count": result.retained_count, "dominated_count": result.dominated_count}
+
+
+def transform_dynamic(*, decision_date: str, valuation_path: Path, output_path: Path | None, max_workers: int = 10) -> dict:
+    """Dynamic cohort execution using the same pure kernel and canonical reducer."""
+    cohorts: dict[tuple[str, int], list[ParetoCandidate]] = {}
+    for row in _iter_rows(valuation_path):
+        key = (str(row.get("symbol", "")), int(row["horizon_days"]))
+        metrics = row.get("metrics", {})
+        vals = [float(metrics[n]) for n in ("expected_pnl", "p05_pnl", "probability_profit")]
+        cohorts.setdefault(key, []).append(ParetoCandidate(str(row["candidate_key"]), key[0], key[1], str(row["operator_id"]), *vals))
+    specs = [ShardSpec(f"{i:06d}|{k[0]}|{k[1]}", (k, rows, {})) for i, (k, rows) in enumerate(cohorts.items())]
+    results = run_dynamic_shards(_dynamic_pareto_worker, [ShardSpec(s.shard_id, s.payload[:2]) for s in specs], max_workers=max_workers)
+    decisions = [d for r in results for d in r["decisions"]]
+    normalized = []
+    for d in decisions:
+        normalized.append({"candidate_key":d["candidate_key"],"decision_date":decision_date,"symbol":d["symbol"],"horizon_days":d["horizon_days"],"operator_id":d["operator_id"],"objectives":{"expected_pnl":d["expected_pnl"],"p05_pnl":d["p05_pnl"],"probability_profit":d["probability_profit"]},"pareto_disposition":"RETAINED" if d["pareto_retained"] else "DOMINATED","dominating_candidate_count":d["dominating_candidate_count"]})
+    if output_path:
+        with output_path.open("w", encoding="utf-8", newline="\n") as out:
+            for d in normalized:
+                out.write(canonical(d) + "\n")
+    return {"input_candidate_horizon_count": sum(len(v) for v in cohorts.values()), "cohort_count": len(cohorts), "retained_count": sum(r["retained_count"] for r in results), "dominated_count": sum(r["dominated_count"] for r in results), "disposition_total": len(normalized), "canonical_output_sha256": hashlib.sha256("".join(canonical(d)+"\n" for d in normalized).encode()).hexdigest(), "dynamic_workers": max_workers}
 
 
 def transform(*, decision_date: str, valuation_path: Path, output_path: Path | None) -> dict:
@@ -67,7 +104,7 @@ def transform(*, decision_date: str, valuation_path: Path, output_path: Path | N
         if cohort_key in cohorts_seen:
             raise ValueError(f"noncontiguous duplicate cohort: {cohort_key}")
         cohorts_seen.add(cohort_key)
-        result = retain_nondominated(candidates)
+        result = compute_pareto_cohort(cohort_key, candidates)
         cohort_sizes.append(result.candidate_count)
         front_sizes.append(result.retained_count)
         retained_total += result.retained_count

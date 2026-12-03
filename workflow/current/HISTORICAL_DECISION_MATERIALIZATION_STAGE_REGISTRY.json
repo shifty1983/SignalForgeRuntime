@@ -1,0 +1,164 @@
+[
+  {
+    "stage": 1,
+    "name": "SOURCE_MANIFEST_RESOLUTION",
+    "canonical_owner": "registered exact-date source index",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/01_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 2,
+    "name": "HISTORICAL_OPTION_CHAIN",
+    "canonical_owner": "signalforge.runtime.historical_replay.historical_option_chain_adapter_v100::materialize",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/02_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 3,
+    "name": "STATE",
+    "canonical_owner": "signalforge.engines.forecasting.state_stage_v100::run_state_stage",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/03_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 4,
+    "name": "FORECAST",
+    "canonical_owner": "signalforge.engines.forecasting.forecast_stage_v100::run_forecast_stage",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/04_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 5,
+    "name": "OPPORTUNITY",
+    "canonical_owner": "single_date_opportunity_adapter_v100::materialize_single_date_opportunity",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/05_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 6,
+    "name": "CONSTRUCTION",
+    "canonical_owner": "single_date_construction_adapter_v100::run_single_date_construction",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/06_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 7,
+    "name": "SURFACE_VALUATION_ELIGIBILITY",
+    "canonical_owner": "historical_surface_eligibility_adapter_v100::classify_construction",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/07_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 8,
+    "name": "SCENARIO_IV",
+    "canonical_owner": "production_nonnegative_scenario_iv_boundary_resolver_v100::resolve_contract_scenario_iv_nonnegative",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/08_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 9,
+    "name": "LEG_REPRICING",
+    "canonical_owner": "production_market_anchored_repricing_v100::production_market_anchored_reprice",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/09_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 10,
+    "name": "MULTIPLIER_BINDING",
+    "canonical_owner": "historical_physical_multiplier_authority_v100::load_historical_multiplier_authority",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/10_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 11,
+    "name": "CANONICAL_VALUATION",
+    "canonical_owner": "single_date_valuation_adapter_v100::run_single_date_valuation",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/11_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 12,
+    "name": "STRUCTURE_HORIZON_AGGREGATION",
+    "canonical_owner": "forecast_conditioned_structure_valuation_v100::aggregate_structure_metrics",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/12_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 13,
+    "name": "PARETO_RETENTION",
+    "canonical_owner": "single_date_pareto_retention_adapter_v100::transform",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/13_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 14,
+    "name": "CANDIDATE_SOURCE_BINDING",
+    "canonical_owner": "single_date_construction_adapter_v100::load_point_in_time_chain",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/14_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 15,
+    "name": "EXECUTION_FILL",
+    "canonical_owner": "single_date_execution_fill_adapter_v100::run_single_date_execution_fill",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/15_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 16,
+    "name": "EXPECTED_ATTEMPT",
+    "canonical_owner": "portfolio_decision_field_transforms_v100::expected_attempt_pnl_dollars",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/16_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 17,
+    "name": "EXACT_MAX_LOSS",
+    "canonical_owner": "defined_risk_capital_authority_v100::derive",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/17_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_ACCEPTED"
+  },
+  {
+    "stage": 18,
+    "name": "FINAL_HISTORICAL_DECISION_ARTIFACT",
+    "canonical_owner": "canonical orchestrator atomic freeze/checkpoint",
+    "orchestrator": "canonical_full_range_historical_decision_data_orchestrator_v100.py",
+    "checkpoint": "checkpoints/<decision_date>/18_*.COMPLETE.json",
+    "date_generic": true,
+    "status": "CURRENT_BOUNDARY"
+  }
+]

@@ -78,7 +78,7 @@ def load_single_date_state(
             # Historical daily-state authority names the observation boundary
             # quote_date; production MarketState semantics use that same
             # end-of-day observation as as_of for this adapter boundary.
-            observed_date = row.get("as_of_date") or row.get("quote_date")
+            observed_date = row.get("as_of_date") or row.get("quote_date") or row.get("date")
             if str(observed_date or "")[:10] != decision_date:
                 continue
             # Daily option state names the underlying as underlying_symbol;
@@ -108,6 +108,7 @@ def load_single_date_forecasts(
     wrong_date_count = 0
     symbols: set[str] = set()
     horizons: set[int] = set()
+    horizon_symbols: dict[int, set[str]] = {}
     for row in rows:
         if str(row.get("decision_date") or "")[:10] != decision_date:
             wrong_date_count += 1
@@ -118,6 +119,7 @@ def load_single_date_forecasts(
         keys.add(key)
         symbols.add(symbol)
         horizons.add(horizon)
+        horizon_symbols.setdefault(horizon, set()).add(symbol)
         if not isinstance(row.get("forecast"), Mapping):
             raise ValueError(f"forecast_payload_missing:{symbol}:{horizon}")
     return rows, {
@@ -129,14 +131,12 @@ def load_single_date_forecasts(
         "horizons": sorted(horizons),
         "duplicate_symbol_horizon_count": duplicate_count,
         "wrong_decision_date_row_count": wrong_date_count,
-        "exact_193x5_grain": (
-            len(rows) == EXPECTED_ROW_COUNT
-            and len(keys) == EXPECTED_ROW_COUNT
-            and len(symbols) == EXPECTED_SYMBOL_COUNT
-            and horizons == set(EXPECTED_HORIZONS)
-            and duplicate_count == 0
-            and wrong_date_count == 0
-        ),
+        "active_horizons": sorted(horizons),
+        "active_horizon_count": len(horizons),
+        "per_horizon_symbol_counts": {str(h): len(v) for h, v in sorted(horizon_symbols.items())},
+        "expected_row_count": EXPECTED_SYMBOL_COUNT * len(horizons),
+        "exact_193x_active_horizon_grain": bool(horizons) and len(symbols) == EXPECTED_SYMBOL_COUNT and len(rows) == EXPECTED_SYMBOL_COUNT * len(horizons) and all(len(v) == EXPECTED_SYMBOL_COUNT for v in horizon_symbols.values()) and all(h in EXPECTED_HORIZONS for h in horizons) and duplicate_count == 0 and wrong_date_count == 0,
+        "exact_193x5_grain": len(rows) == EXPECTED_ROW_COUNT and len(keys) == EXPECTED_ROW_COUNT and len(symbols) == EXPECTED_SYMBOL_COUNT and horizons == set(EXPECTED_HORIZONS) and duplicate_count == 0 and wrong_date_count == 0,
     }
 
 
@@ -178,8 +178,8 @@ def materialize_single_date_opportunity(
     forecasts, forecast_stats = load_single_date_forecasts(forecast_path, decision_date)
     state_by_symbol, state_stats = load_single_date_state(state_path, decision_date)
     blockers: list[str] = []
-    if not forecast_stats["exact_193x5_grain"]:
-        blockers.append("forecast_not_exact_193x5_single_date_grain")
+    if not forecast_stats["exact_193x_active_horizon_grain"]:
+        blockers.append("forecast_not_exact_193x_active_horizon_grain")
     if state_stats["symbol_count"] != EXPECTED_SYMBOL_COUNT:
         blockers.append("state_symbol_count_not_193")
     if state_stats["duplicate_symbol_count"]:
@@ -290,6 +290,9 @@ def materialize_single_date_opportunity(
             "horizons": sorted({p["horizon_days"] for p in payloads}),
             "duplicate_symbol_horizon_count": len(payloads) - len(keys),
             "exact_193x5_grain": len(payloads) == len(keys) == EXPECTED_ROW_COUNT,
+            "active_horizons": forecast_stats["active_horizons"],
+            "active_horizon_count": forecast_stats["active_horizon_count"],
+            "exact_193x_active_horizon_grain": forecast_stats["exact_193x_active_horizon_grain"],
         },
         "formula_failure_count": formula_failure_count,
         "unset_field_counts": unset_counts,
